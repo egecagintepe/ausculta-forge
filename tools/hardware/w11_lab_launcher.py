@@ -56,6 +56,7 @@ class LiveHardwareAdapter:
     run_phantom_experiment: Callable[..., dict[str, Any]]
     analyze_coupling: Callable[[Path], dict[str, Any]]
     play_wav_async: Callable[[Path], None]
+    stop_playback: Callable[[], None] = lambda: None
     prompt_fn: Callable[[str], str] = input
 
 
@@ -63,6 +64,12 @@ def _default_play_wav_async(wav_path: Path) -> None:
     import winsound
 
     winsound.PlaySound(str(wav_path), winsound.SND_FILENAME | winsound.SND_ASYNC)
+
+
+def _default_stop_playback() -> None:
+    import winsound
+
+    winsound.PlaySound(None, winsound.SND_PURGE)
 
 
 def build_default_adapter() -> LiveHardwareAdapter:
@@ -114,6 +121,7 @@ def build_default_adapter() -> LiveHardwareAdapter:
         run_phantom_experiment=_phantom_wrapper,
         analyze_coupling=analyze_coupling_wav,
         play_wav_async=_default_play_wav_async,
+        stop_playback=_default_stop_playback,
         prompt_fn=input,
     )
 
@@ -270,17 +278,21 @@ def run_live_campaign(
 
     # TEST 01: Guided 3-tap coupling + 5 consecutive valid captures
     if "TEST_01" not in state["completed_stages"]:
-        hw.prompt_fn("TEST 01: Perform 3-tap coupling & 5x commissioning. Press ENTER to start...")
-        tap_ok, tap_rec = _record_and_validate("test01_3tap", 10.0)
-        coupling_res = hw.analyze_coupling(Path(tap_rec["raw_wav_path"])) if tap_ok else {"verdict": "FAIL"}
-        ok_5x = tap_ok
+        hw.prompt_fn("TEST 01: Perform 3-tap coupling (taps at 2-3s, 4-5s, 6-7s) & 5x commissioning. Press ENTER...")
+        def _print_tap_cues() -> None:
+            print("  [3-TAP CUES] 0-2s SILENT | 2-3s TAP 1 | 3-4s SILENT | 4-5s TAP 2 | 5-6s SILENT | 6-7s TAP 3 | 7-10s SILENT")
+        tap_ok, tap_rec = _record_and_validate("test01_3tap", 10.0, on_capture_started=_print_tap_cues)
+        coupling_res = hw.analyze_coupling(Path(tap_rec["raw_wav_path"])) if tap_ok else {"coupling_verified": False}
+        coupling_ok = bool(coupling_res.get("coupling_verified", False))
+        ok_5x = tap_ok and coupling_ok
         comm_records = [tap_rec]
-        for i in range(1, 6):
-            ok, rec = _record_and_validate(f"test01_comm_{i}", 10.0)
-            comm_records.append(rec)
-            if not ok:
-                ok_5x = False
-                break
+        if ok_5x:
+            for i in range(1, 6):
+                ok, rec = _record_and_validate(f"test01_comm_{i}", 10.0)
+                comm_records.append(rec)
+                if not ok:
+                    ok_5x = False
+                    break
         if not ok_5x:
             state["completed_stages"]["TEST_01"] = {
                 "verdict": "FAIL",
@@ -292,7 +304,7 @@ def run_live_campaign(
             return {
                 "final_state": "LAB_FAILED",
                 "exit_code": 1,
-                "reason": "TEST_01_COMMISSIONING_FAILED",
+                "reason": "TEST_01_COUPLING_OR_COMMISSIONING_FAILED",
                 "state": state,
                 "evidence_zip": zip_info,
             }
@@ -320,16 +332,24 @@ def run_live_campaign(
     if "TEST_03" not in state["completed_stages"]:
         hw.prompt_fn("TEST 03: Amp ON, safe level. Press ENTER to play 20-500 Hz chirp...")
         sweep_ref = generate_log_sweep_wav(sdir / "test03_sweep_ref.wav", duration_s=10.0)
-        ok, rec = _record_and_validate(
-            "test03_sweep_cap",
-            10.0,
-            on_capture_started=lambda: hw.play_wav_async(sweep_ref),
-        )
-        t03 = analyze_test03_frequency_response(Path(rec["raw_wav_path"]), sweep_ref) if ok else {"verdict": "FAIL"}
+        playback_err: list[str] = []
+        def _play_sweep() -> None:
+            try:
+                hw.play_wav_async(sweep_ref)
+            except Exception as exc:
+                playback_err.append(str(exc))
+        try:
+            ok, rec = _record_and_validate("test03_sweep_cap", 10.0, on_capture_started=_play_sweep)
+        finally:
+            hw.stop_playback()
+        if playback_err:
+            t03 = {"verdict": "FAIL", "reason": f"PLAYBACK_ERROR: {playback_err[0]}"}
+        else:
+            t03 = analyze_test03_frequency_response(Path(rec["raw_wav_path"]), sweep_ref) if ok else {"verdict": "FAIL"}
         state["completed_stages"]["TEST_03"] = t03
         _save_state()
 
-    # TEST 04: W09/W10 Official Q01 & P01
+    # TEST 04: W09/W10 Official Q01 & P01 (20-500 Hz band-limited RMS + full-band preserved)
     if "TEST_04" not in state["completed_stages"]:
         hw.prompt_fn("TEST 04: Press ENTER to run Q01 & P01 feasibility gate...")
         q01_ok, q01_rec = _record_and_validate("test04_q01", 10.0)
@@ -337,7 +357,7 @@ def run_live_campaign(
             sr_q, x_q = load_wav_float(Path(q01_rec["raw_wav_path"]))
             dual_q = compute_dual_window_metrics(x_q, sr_q)
             q01_pass = (
-                dual_q["full_record"]["rms_fs"] < Q01_MAX_RMS_FS
+                dual_q["full_record"]["rms_20_500_hz"] < Q01_MAX_RMS_FS
                 and dual_q["full_record"]["near_clip_pct"] < Q01_MAX_NEAR_CLIP_PCT
             )
             p01_res = hw.run_phantom_experiment(
@@ -364,25 +384,36 @@ def run_live_campaign(
         hw.prompt_fn("TEST 05: Press ENTER to run 10-repeat physical PCG campaign...")
         ref_pcg = REPO_ROOT / EXPECTED_REF_WAV_REL
         trials = []
+        valid_wav_paths: list[str] = []
         for i in range(1, 11):
-            ok, rec = _record_and_validate(
-                f"test05_rep_{i}",
-                10.0,
-                on_capture_started=lambda: hw.play_wav_async(ref_pcg),
-            )
-            if ok:
+            pb_err: list[str] = []
+            def _play_pcg() -> None:
+                try:
+                    hw.play_wav_async(ref_pcg)
+                except Exception as exc:
+                    pb_err.append(str(exc))
+            try:
+                ok, rec = _record_and_validate(f"test05_rep_{i}", 10.0, on_capture_started=_play_pcg)
+            finally:
+                hw.stop_playback()
+            if ok and not pb_err:
                 sr, x = load_wav_float(Path(rec["raw_wav_path"]))
                 dual = compute_dual_window_metrics(x, sr)
+                valid_wav_paths.append(str(rec["raw_wav_path"]))
                 trials.append({
                     "attempt": i,
                     "session_id": rec.get("session_id", f"rep_{i}"),
                     "sha256": rec["sha256"],
+                    "raw_wav_path": str(rec["raw_wav_path"]),
                     "valid": True,
                     "rms_20_500_hz": dual["steady_state"]["rms_20_500_hz"],
                 })
             else:
-                trials.append({"attempt": i, "valid": False, "reason": rec.get("reason", "INVALID")})
-        state["completed_stages"]["TEST_05"] = analyze_test05_repeatability(trials)
+                reason = f"PLAYBACK_ERROR: {pb_err[0]}" if pb_err else rec.get("reason", "INVALID")
+                trials.append({"attempt": i, "valid": False, "reason": reason})
+        t05_res = analyze_test05_repeatability(trials)
+        t05_res["valid_wav_paths"] = valid_wav_paths
+        state["completed_stages"]["TEST_05"] = t05_res
         _save_state()
 
     # TEST 06: USB / Buffer Stress (multiple controlled captures)
@@ -403,13 +434,9 @@ def run_live_campaign(
 
     # TEST 07: Controlled Artifact Evaluation on a confirmed clean physical PCG capture
     if "TEST_07" not in state["completed_stages"]:
-        rep_records = [
-            sdir / f"test05_rep_{i}" / "raw.wav"
-            for i in range(1, 11)
-            if (sdir / f"test05_rep_{i}" / "raw.wav").is_file()
-        ]
-        if rep_records:
-            t07 = generate_test07_artifact_variants(rep_records[0], sdir / "test07_artifacts")
+        t05_paths = [Path(p) for p in state.get("completed_stages", {}).get("TEST_05", {}).get("valid_wav_paths", []) if Path(p).is_file()]
+        if t05_paths:
+            t07 = generate_test07_artifact_variants(t05_paths[0], sdir / "test07_artifacts")
         else:
             t07 = {"verdict": "FAIL", "reason": "NO_CLEAN_PCG_CAPTURE_AVAILABLE"}
         state["completed_stages"]["TEST_07"] = t07

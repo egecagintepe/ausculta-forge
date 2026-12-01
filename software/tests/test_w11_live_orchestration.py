@@ -136,7 +136,7 @@ def _make_mock_adapter(
             discover_ports=_discover,
             record_session=_record,
             run_phantom_experiment=_run_phantom,
-            analyze_coupling=lambda p: {"verdict": "PASS"},
+            analyze_coupling=lambda p: {"verdict": "PASS", "coupling_verified": True},
             play_wav_async=_play_async,
             prompt_fn=_prompt,
         ),
@@ -179,3 +179,53 @@ def test_mocked_live_p01_fail_preserves_evidence_and_continues(tmp_path: Path) -
     assert res["state"]["completed_stages"]["TEST_04"]["verdict"] == "FAIL"
     assert "TEST_05" in res["state"]["completed_stages"]
     assert "TEST_07" in res["state"]["completed_stages"]
+
+
+def test_test01_fails_when_coupling_not_verified(tmp_path: Path) -> None:
+    adapter, _ = _make_mock_adapter(tmp_path, mode="healthy")
+    adapter.analyze_coupling = lambda p: {"coupling_verified": False}
+    res = launcher.run_live_campaign("Ege", adapter=adapter, session_dir=tmp_path / "s", zip_out_dir=tmp_path / "z")
+    assert res["final_state"] == "LAB_FAILED"
+    assert res["exit_code"] == 1
+
+
+def test_test07_uses_nested_session_subdir_raw_wav_path(tmp_path: Path) -> None:
+    adapter, _ = _make_mock_adapter(tmp_path, mode="healthy")
+    orig_record = adapter.record_session
+
+    def _nested_record(port: str, duration_s: float, output_dir: Path, role: str = "cap", on_capture_started=None) -> dict:
+        return orig_record(port, duration_s, output_dir / "nested_session_id", role, on_capture_started)
+
+    adapter.record_session = _nested_record
+    adapter.analyze_coupling = lambda p: {"coupling_verified": True}
+    res = launcher.run_live_campaign("Ege", adapter=adapter, session_dir=tmp_path / "s", zip_out_dir=tmp_path / "z")
+    assert res["exit_code"] == 0
+    assert res["state"]["completed_stages"]["TEST_07"]["verdict"] in ("PASS", "PARTIAL")
+
+
+def test_q01_20_500hz_band_limited_vs_broadband_rms() -> None:
+    from pcg_core.metrology.w11_suite import Q01_MAX_RMS_FS, compute_dual_window_metrics
+    t = np.arange(10 * NOMINAL_FS, dtype=np.float64) / NOMINAL_FS
+    # 2 Hz sub-band drift (RMS ~0.014 > 0.005) + 100 Hz quiet floor (RMS ~0.0007 < 0.005)
+    sig = 0.02 * np.sin(2.0 * np.pi * 2.0 * t) + 0.001 * np.sin(2.0 * np.pi * 100.0 * t)
+    dual = compute_dual_window_metrics(sig, NOMINAL_FS)
+    assert dual["full_record"]["rms_fs"] > Q01_MAX_RMS_FS
+    assert dual["full_record"]["rms_20_500_hz"] < Q01_MAX_RMS_FS
+
+
+def test_playback_error_fails_stage_and_stops_playback(tmp_path: Path) -> None:
+    adapter, _ = _make_mock_adapter(tmp_path, mode="healthy")
+    adapter.analyze_coupling = lambda p: {"coupling_verified": True}
+    stopped = {"count": 0}
+
+    def _fail_play(p: Path) -> None:
+        raise RuntimeError("Audio device disconnected")
+
+    def _stop() -> None:
+        stopped["count"] += 1
+
+    adapter.play_wav_async = _fail_play
+    adapter.stop_playback = _stop
+    res = launcher.run_live_campaign("Ege", adapter=adapter, session_dir=tmp_path / "s", zip_out_dir=tmp_path / "z")
+    assert res["state"]["completed_stages"]["TEST_03"]["verdict"] == "FAIL"
+    assert stopped["count"] >= 1
