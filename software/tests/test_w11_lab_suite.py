@@ -50,21 +50,28 @@ def test_dual_window_metrics_preserves_full_and_steady_state() -> None:
 
 
 def test_test02_bounded_10s_marked_partial(tmp_path: Path) -> None:
-    wav_p = tmp_path / "quiet_10s.wav"
     rng = np.random.default_rng(42)
-    x = 0.001 * rng.standard_normal(10 * NOMINAL_FS)
-    wavfile.write(str(wav_p), NOMINAL_FS, (x * 32767.0).astype(np.int16))
-    res = analyze_test02_quiet_floor([wav_p, wav_p, wav_p], condition="AMP_OFF", target_duration_s=30.0)
+    paths = []
+    for i in range(3):
+        wav_p = tmp_path / f"quiet_10s_{i}.wav"
+        x = 0.001 * rng.standard_normal(10 * NOMINAL_FS)
+        wavfile.write(str(wav_p), NOMINAL_FS, (x * 32767.0).astype(np.int16))
+        paths.append(wav_p)
+    res = analyze_test02_quiet_floor(paths, condition="AMP_OFF", target_duration_s=30.0)
     assert res["bounded_10s_limitation"] is True
     assert res["verdict"] == "PARTIAL"
 
 
 def test_test03_frequency_response(tmp_path: Path) -> None:
-    wav_p = tmp_path / "sweep.wav"
+    ref_p = tmp_path / "sweep_ref.wav"
+    cap_p = tmp_path / "sweep_cap.wav"
     t = np.arange(5 * NOMINAL_FS, dtype=np.float64) / NOMINAL_FS
-    x = 0.2 * np.sin(2.0 * np.pi * 100.0 * t)
-    wavfile.write(str(wav_p), NOMINAL_FS, (x * 32767.0).astype(np.int16))
-    res = analyze_test03_frequency_response(wav_p)
+    f_inst = 20.0 * (500.0 / 20.0) ** (t / 5.0)
+    x_ref = 0.2 * np.sin(2.0 * np.pi * f_inst * t)
+    x_cap = 0.16 * np.sin(2.0 * np.pi * f_inst * t)
+    wavfile.write(str(ref_p), NOMINAL_FS, (x_ref * 32767.0).astype(np.int16))
+    wavfile.write(str(cap_p), NOMINAL_FS, (x_cap * 32767.0).astype(np.int16))
+    res = analyze_test03_frequency_response(cap_p, reference_wav=ref_p)
     assert res["verdict"] == "PASS"
     assert res["label"] == "UNCLIBRATED_DIGITAL_SYSTEM_RESPONSE"
     assert res["relative_level_vs_100hz_db"]["100"] == 0.0

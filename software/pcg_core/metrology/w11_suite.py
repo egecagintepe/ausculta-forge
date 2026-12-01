@@ -199,10 +199,19 @@ def analyze_test02_quiet_floor(
     wav_paths: list[Path],
     condition: str,
     target_duration_s: float = 30.0,
+    min_replicate_duration_s: float = 9.5,
 ) -> dict[str, Any]:
-    """TEST 02: W05 digital quiet noise floor across >=3 repeats."""
+    """TEST 02: W05 digital quiet noise floor across >=3 distinct repeats."""
     replicates = []
+    seen_hashes: set[str] = set()
+    duplicate_detected = False
+
     for p in wav_paths:
+        file_hash = sha256_file(p)
+        if file_hash in seen_hashes:
+            duplicate_detected = True
+        seen_hashes.add(file_hash)
+
         sr, x = load_wav_float(p)
         validity = check_capture_validity(x, sr)
         dual = compute_dual_window_metrics(x, sr, settle_s=1.0)
@@ -211,21 +220,33 @@ def analyze_test02_quiet_floor(
         band_mask = (freqs >= 20.0) & (freqs <= 500.0)
         replicates.append({
             "file": str(p),
+            "sha256": file_hash,
             "duration_s": round(dur_s, 3),
+            "meets_min_10s": dur_s >= min_replicate_duration_s,
+            "meets_30s_target": dur_s >= target_duration_s,
             "validity": validity,
             "dual_window": dual,
             "psd_20_500_mean": round(float(np.mean(psd[band_mask])) if np.any(band_mask) else 0.0, 12),
         })
 
-    all_valid = all(r["validity"]["valid"] for r in replicates)
-    max_dur = max((r["duration_s"] for r in replicates), default=0.0)
-    is_bounded_10s = max_dur < target_duration_s
-    verdict = "PARTIAL" if (all_valid and is_bounded_10s) else ("PASS" if all_valid else "FAIL")
+    all_valid = all(r["validity"]["valid"] for r in replicates) and len(replicates) >= 3
+    all_meet_min = all(r["meets_min_10s"] for r in replicates)
+    all_meet_30s = all(r["meets_30s_target"] for r in replicates)
+    is_bounded_10s = not all_meet_30s
+
+    if duplicate_detected or not all_valid or not all_meet_min:
+        verdict = "FAIL"
+    elif is_bounded_10s:
+        verdict = "PARTIAL"
+    else:
+        verdict = "PASS"
 
     return {
         "experiment_id": "TEST_02_QUIET_FLOOR",
         "condition": condition,
         "replicate_count": len(replicates),
+        "unique_sha256_count": len(seen_hashes),
+        "duplicate_detected": duplicate_detected,
         "bounded_10s_limitation": is_bounded_10s,
         "verdict": verdict,
         "replicates": replicates,
@@ -237,30 +258,55 @@ def analyze_test03_frequency_response(
     reference_wav: Path | None = None,
     mode: str = "LOG_SWEEP_20_500HZ",
 ) -> dict[str, Any]:
-    """TEST 03: W06/W08 uncalibrated digital-system frequency response."""
+    """TEST 03: W06/W08 paired reference/capture uncalibrated digital-system response."""
     sr, x = load_wav_float(captured_wav)
     validity = check_capture_validity(x, sr)
     dual = compute_dual_window_metrics(x, sr)
-    freqs, psd = welch(x, fs=sr, nperseg=min(8192, max(256, len(x))))
 
-    # Extract level at stepped frequencies relative to 100 Hz
-    def _band_db(f_hz: float) -> float:
-        mask = (freqs >= f_hz * 0.9) & (freqs <= f_hz * 1.1)
-        val = float(np.max(psd[mask])) if np.any(mask) else 1e-18
-        return float(10.0 * np.log10(max(val, 1e-18)))
+    if reference_wav is None or not reference_wav.is_file():
+        return {
+            "experiment_id": "TEST_03_FREQUENCY_RESPONSE",
+            "mode": mode,
+            "label": "UNCLIBRATED_DIGITAL_SYSTEM_RESPONSE",
+            "validity": validity,
+            "dual_window": dual,
+            "verdict": "FAIL",
+            "failure_reason": "MISSING_PAIRED_REFERENCE_WAV",
+            "limitations": "Paired reference stimulus WAV is required for transfer/coherence estimation.",
+        }
 
-    ref_100_db = _band_db(100.0)
-    rel_levels = {str(f): round(_band_db(float(f)) - ref_100_db, 2) for f in STEPPED_FREQS_HZ}
+    sr_ref, x_ref = load_wav_float(reference_wav)
+    n_min = min(len(x), len(x_ref))
+    if n_min < 512 or sr_ref != sr:
+        return {
+            "experiment_id": "TEST_03_FREQUENCY_RESPONSE",
+            "mode": mode,
+            "label": "UNCLIBRATED_DIGITAL_SYSTEM_RESPONSE",
+            "validity": validity,
+            "dual_window": dual,
+            "verdict": "FAIL",
+            "failure_reason": f"REFERENCE_MISMATCH (sr_ref={sr_ref}, sr={sr}, n_min={n_min})",
+        }
 
-    coh_mean = None
-    if reference_wav is not None and reference_wav.is_file():
-        sr_ref, x_ref = load_wav_float(reference_wav)
-        n_min = min(len(x), len(x_ref))
-        if n_min >= 512 and sr_ref == sr:
-            f_c, c_xy = coherence(x_ref[:n_min], x[:n_min], fs=sr, nperseg=min(4096, n_min // 2))
-            mask_c = (f_c >= 20.0) & (f_c <= 500.0)
-            coh_mean = round(float(np.mean(c_xy[mask_c])) if np.any(mask_c) else 0.0, 4)
+    from scipy.signal import csd
 
+    nperseg = min(4096, max(256, n_min // 4))
+    f_c, c_xy = coherence(x_ref[:n_min], x[:n_min], fs=sr, nperseg=nperseg)
+    _, p_xx = welch(x_ref[:n_min], fs=sr, nperseg=nperseg)
+    _, p_xy = csd(x_ref[:n_min], x[:n_min], fs=sr, nperseg=nperseg)
+    h_mag = np.abs(p_xy) / np.maximum(p_xx, 1e-18)
+
+    def _transfer_db(f_hz: float) -> float:
+        mask = (f_c >= f_hz * 0.9) & (f_c <= f_hz * 1.1)
+        val = float(np.median(h_mag[mask])) if np.any(mask) else 1e-9
+        return float(20.0 * np.log10(max(val, 1e-9)))
+
+    ref_100_db = _transfer_db(100.0)
+    rel_levels = {str(f): round(_transfer_db(float(f)) - ref_100_db, 2) for f in STEPPED_FREQS_HZ}
+    mask_c = (f_c >= 20.0) & (f_c <= 500.0)
+    coh_mean = round(float(np.mean(c_xy[mask_c])) if np.any(mask_c) else 0.0, 4)
+
+    verdict = "PASS" if (validity["valid"] and coh_mean >= 0.25) else "FAIL"
     return {
         "experiment_id": "TEST_03_FREQUENCY_RESPONSE",
         "mode": mode,
@@ -270,7 +316,8 @@ def analyze_test03_frequency_response(
         "relative_level_vs_100hz_db": rel_levels,
         "low_freq_rolloff_20_vs_100_db": round(rel_levels["20"], 2),
         "welch_coherence_20_500hz": coh_mean,
-        "verdict": "PASS" if validity["valid"] else "FAIL",
+        "limitations": "Uncalibrated PC-audio-to-phantom chain; phase/lag subject to host audio buffer jitter.",
+        "verdict": verdict,
     }
 
 
@@ -278,11 +325,30 @@ def analyze_test05_repeatability(
     trial_metrics: list[dict[str, Any]],
     protocol: str = "STATIONARY_FIXTURE",
 ) -> dict[str, Any]:
-    """TEST 05: W11 repeatability statistics across >=10 valid physical captures."""
-    valid_trials = [t for t in trial_metrics if t.get("valid", False)]
-    invalid_trials = [t for t in trial_metrics if not t.get("valid", False)]
-    n_valid = len(valid_trials)
+    """TEST 05: W11 repeatability statistics across >=10 distinct valid physical captures."""
+    seen_ids: set[str] = set()
+    seen_hashes: set[str] = set()
+    valid_trials = []
+    invalid_trials = []
 
+    for t in trial_metrics:
+        sid = str(t.get("session_id", ""))
+        fhash = str(t.get("sha256", ""))
+        is_dup = (sid and sid in seen_ids) or (fhash and fhash in seen_hashes)
+        if sid:
+            seen_ids.add(sid)
+        if fhash:
+            seen_hashes.add(fhash)
+
+        if t.get("valid", False) and not is_dup:
+            valid_trials.append(t)
+        else:
+            t_copy = dict(t)
+            if is_dup:
+                t_copy["invalid_reason"] = "DUPLICATE_SESSION_OR_SHA256"
+            invalid_trials.append(t_copy)
+
+    n_valid = len(valid_trials)
     rms_vals = np.array([float(t["rms_20_500_hz"]) for t in valid_trials], dtype=np.float64)
     if n_valid >= 2:
         mean_val = float(np.mean(rms_vals))
@@ -292,9 +358,7 @@ def analyze_test05_repeatability(
         ci95 = [round(mean_val - 1.96 * se, 6), round(mean_val + 1.96 * se, 6)]
     elif n_valid == 1:
         mean_val = float(rms_vals[0])
-        sd_val = 0.0
-        cv_pct = 0.0
-        ci95 = [round(mean_val, 6), round(mean_val, 6)]
+        sd_val, cv_pct, ci95 = 0.0, 0.0, [round(mean_val, 6), round(mean_val, 6)]
     else:
         mean_val, sd_val, cv_pct, ci95 = 0.0, 0.0, 0.0, [0.0, 0.0]
 
@@ -311,6 +375,23 @@ def analyze_test05_repeatability(
         "ci95_rms_20_500_hz": ci95,
         "verdict": verdict,
         "invalid_attempts": invalid_trials,
+    }
+
+
+def analyze_test06_usb_stress(sessions: list[dict[str, Any]]) -> dict[str, Any]:
+    """TEST 06: Evaluate real USB/firmware telemetry counters across stress captures."""
+    total_crc = sum(int(s.get("crc_errors", 0)) for s in sessions)
+    total_drops = sum(int(s.get("in_stream_drops", 0)) for s in sessions)
+    total_samples = sum(int(s.get("sample_count", 0)) for s in sessions)
+    verdict = "PASS" if (len(sessions) >= 1 and total_crc == 0 and total_drops == 0 and total_samples > 0) else "FAIL"
+    return {
+        "experiment_id": "TEST_06_USB_STRESS",
+        "session_count": len(sessions),
+        "total_samples": total_samples,
+        "total_crc_errors": total_crc,
+        "total_in_stream_drops": total_drops,
+        "verdict": verdict,
+        "sessions": sessions,
     }
 
 
@@ -343,25 +424,45 @@ def generate_test07_artifact_variants(
     hum_path = output_dir / "derived_artifact_50hz_hum.wav"
     wavfile.write(str(hum_path), sr, (x_hum * 32767.0).astype(np.int16))
 
+    def _evaluate_quality(sig: np.ndarray) -> dict[str, Any]:
+        near_clip_pct = float(100.0 * np.sum(np.abs(sig) >= 0.98) / max(1, len(sig)))
+        w = max(1, sr // 2)
+        win_rms = [float(np.sqrt(np.mean(sig[k : k + w] ** 2))) for k in range(0, len(sig) - w + 1, w)]
+        min_to_med = (min(win_rms) / max(float(np.median(win_rms)), 1e-9)) if win_rms else 1.0
+        freqs, psd = welch(sig, fs=sr, nperseg=min(4096, max(256, len(sig))))
+        hum_band = (freqs >= 48.0) & (freqs <= 52.0)
+        tot_band = (freqs >= 20.0) & (freqs <= 500.0)
+        hum_ratio = float(np.sum(psd[hum_band]) / max(float(np.sum(psd[tot_band])), 1e-18))
+        return {
+            "clipping_detected": near_clip_pct >= 0.05,
+            "near_clip_pct": round(near_clip_pct, 4),
+            "contact_loss_detected": min_to_med < 0.25,
+            "min_to_median_rms": round(min_to_med, 4),
+            "hum_50hz_detected": hum_ratio >= 0.20,
+            "hum_50hz_ratio": round(hum_ratio, 4),
+        }
+
+    orig_eval = _evaluate_quality(x)
+    clip_eval = _evaluate_quality(x_clip)
+    loss_eval = _evaluate_quality(x_loss)
+    hum_eval = _evaluate_quality(x_hum)
+
+    fp_on_clean = any([orig_eval["clipping_detected"], orig_eval["contact_loss_detected"], orig_eval["hum_50hz_detected"]])
+    tp_all = clip_eval["clipping_detected"] and loss_eval["contact_loss_detected"] and hum_eval["hum_50hz_detected"]
+    verdict = "PASS" if (tp_all and not fp_on_clean) else "PARTIAL"
+
     return {
         "experiment_id": "TEST_07_ARTIFACT_EVALUATION",
         "source_type": "SOFTWARE_INJECTED_ARTIFACT",
         "parent_real_capture": str(clean_wav),
+        "clean_baseline_eval": orig_eval,
+        "false_positive_on_clean": fp_on_clean,
         "variants": {
-            "clipping": {
-                "path": str(clip_path),
-                "near_clip_pct": round(float(100.0 * np.sum(np.abs(x_clip) >= 0.98) / len(x_clip)), 4),
-            },
-            "contact_loss": {
-                "path": str(loss_path),
-                "dropout_window_s": [3.0, 6.0],
-            },
-            "hum_50hz": {
-                "path": str(hum_path),
-                "injected_freq_hz": [50.0, 100.0],
-            },
+            "clipping": {"path": str(clip_path), "eval": clip_eval},
+            "contact_loss": {"path": str(loss_path), "eval": loss_eval},
+            "hum_50hz": {"path": str(hum_path), "eval": hum_eval},
         },
-        "verdict": "PASS",
+        "verdict": verdict,
     }
 
 
