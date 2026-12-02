@@ -173,20 +173,99 @@ def run_endurance_session(
                     "elapsed_s": round(time.monotonic() - start_host_time, 2),
                 })
     else:
-        # Physical serial acquisition path
+        # Physical serial acquisition path using CanonicalSessionEngine + O(1) disk-backed WAV writer
         if not port:
             writer.close()
             return {
                 "status": "FAILED_MISSING_PORT",
                 "error": "A valid COM port is required for live hardware capture.",
             }
-        # In live mode without hardware connected, return NOT_EXECUTED
-        writer.close()
-        return {
-            "status": "NOT_EXECUTED",
-            "reason": f"Physical 30-minute endurance capture on {port} requires operator confirmation and connected hardware.",
-            "manifest_template_prepared": True,
-        }
+
+        import threading
+        from pcg_app.canonical.engine import CanonicalSessionEngine
+        from pcg_app.device_runtime import packet_to_sample_block
+
+        done_evt = threading.Event()
+        host_rx_timestamps: list[float] = []
+        interrupted = False
+        capture_error: Optional[str] = None
+
+        def _on_audio(pkt: Any) -> None:
+            nonlocal frames_received, samples_received, sequence_gaps, last_seq
+            nonlocal first_device_timestamp_us, last_device_timestamp_us
+            now_m = time.monotonic()
+            host_rx_timestamps.append(now_m)
+            blk = packet_to_sample_block(pkt) if not hasattr(pkt, "samples") else pkt
+            writer.write_samples(np.asarray(blk.samples, dtype=np.float32))
+            seq = int(blk.sequence)
+            if last_seq >= 0 and seq != (last_seq + 1):
+                sequence_gaps += max(1, seq - last_seq - 1) if seq > last_seq else 1
+            last_seq = seq
+            ts_us = int(round(float(blk.timestamp_s) * 1_000_000.0))
+            if first_device_timestamp_us is None:
+                first_device_timestamp_us = ts_us
+            last_device_timestamp_us = ts_us
+            frames_received += 1
+            samples_received += int(len(blk.samples))
+            if progress_callback and (frames_received % 100 == 0 or samples_received >= target_samples):
+                progress_callback({
+                    "frames_received": frames_received,
+                    "total_expected_frames": total_expected_frames,
+                    "samples_received": samples_received,
+                    "target_samples": target_samples,
+                    "elapsed_s": round(now_m - start_host_time, 2),
+                })
+            if samples_received >= target_samples:
+                done_evt.set()
+
+        def _on_disc(reason: str) -> None:
+            nonlocal capture_error
+            if samples_received < target_samples and capture_error is None:
+                capture_error = f"DISCONNECTED: {reason}"
+            done_evt.set()
+
+        engine = CanonicalSessionEngine(on_audio_packet=_on_audio, on_disconnect=_on_disc)
+
+        try:
+            engine.connect(port, timeout_s=4.0).result(timeout=6.0)
+            engine.start_acquisition(target_samples=target_samples, source_mode=0).result(timeout=5.0)
+            done_evt.wait(timeout=max(30.0, target_seconds + 30.0))
+        except KeyboardInterrupt:
+            interrupted = True
+        except Exception as exc:
+            capture_error = str(exc)
+        finally:
+            try:
+                engine.stop_acquisition().result(timeout=3.0)
+            except Exception:
+                pass
+            try:
+                engine.disconnect()
+            except Exception:
+                pass
+            crc_errors = int(getattr(engine, "crc_errors", 0))
+
+        if capture_error and samples_received == 0:
+            writer.close()
+            return {
+                "status": "FAILED_OR_BLOCKED",
+                "error": capture_error,
+                "port": port,
+                "target_samples": target_samples,
+                "raw_wav_path": str(wav_path),
+            }
+        if interrupted:
+            writer.close()
+            return {
+                "status": "INTERRUPTED_PARTIAL_PRESERVED",
+                "port": port,
+                "samples_received": samples_received,
+                "frames_received": frames_received,
+                "sequence_gaps": sequence_gaps,
+                "crc_errors": crc_errors,
+                "raw_wav_path": str(wav_path),
+                "raw_wav_sha256": _sha256_file(wav_path),
+            }
 
     writer.close()
     end_host_time = time.monotonic()

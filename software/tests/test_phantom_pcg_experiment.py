@@ -524,3 +524,91 @@ class TestIntegrityAndAntiFalsePassGuards:
         assert report["gates"]["data_integrity"]["pass"] is False
         assert "FAILED_FIRMWARE_DROPS" in report["gates"]["data_integrity"]["status"]
         assert report["gates"]["overall_pass"] is False
+
+
+class TestAlignmentStartupMaskRegressions:
+    """Regression tests for startup_mask_s in estimate_phantom_alignment."""
+
+    @staticmethod
+    def _make_pcg_burst_ref(fs: int = 8000, duration_s: float = 6.0) -> np.ndarray:
+        n = int(fs * duration_s)
+        t = np.arange(n, dtype=np.float64) / fs
+        sig = np.zeros(n, dtype=np.float64)
+        for center in [1.0, 1.8, 2.6, 3.4, 4.2]:
+            env = np.exp(-0.5 * ((t - center) / 0.03) ** 2)
+            sig += 0.3 * env * np.sin(2 * np.pi * 65.0 * (t - center))
+        return sig.astype(np.float32)
+
+    def test_known_time_offset_with_startup_mask(self):
+        from pcg_core.phantom import estimate_phantom_alignment
+
+        fs = 8000
+        ref = self._make_pcg_burst_ref(fs=fs, duration_s=6.0)
+        delay_samp = int(0.25 * fs)  # +250 ms
+        cap = np.zeros_like(ref)
+        cap[delay_samp:] = 0.5 * ref[:-delay_samp]
+
+        _, _, align, _ = estimate_phantom_alignment(ref, cap, fs, startup_mask_s=0.5)
+        assert abs(align.estimated_delay_ms - 250.0) <= 2.0
+        assert align.normalized_cross_correlation > 0.9
+
+    def test_startup_transient_ignored_for_lag_estimation(self):
+        from pcg_core.phantom import estimate_phantom_alignment
+
+        fs = 8000
+        ref = self._make_pcg_burst_ref(fs=fs, duration_s=6.0)
+        delay_samp = int(0.32 * fs)  # +320 ms
+        cap = np.zeros_like(ref)
+        cap[delay_samp:] = 0.1 * ref[:-delay_samp]
+        # Inject large 0.0-0.4s I2S startup transient that would hijack raw correlation
+        t_tr = np.arange(int(0.4 * fs), dtype=np.float64) / fs
+        cap[: len(t_tr)] += (0.9 * np.exp(-t_tr / 0.08) * np.sin(2 * np.pi * 45.0 * t_tr)).astype(np.float32)
+
+        _, _, align_masked, _ = estimate_phantom_alignment(ref, cap, fs, startup_mask_s=0.5)
+        assert abs(align_masked.estimated_delay_ms - 320.0) <= 2.0
+        assert align_masked.normalized_cross_correlation > 0.85
+
+    def test_quiet_signal_does_not_fabricate_alignment(self):
+        from pcg_core.phantom import estimate_phantom_alignment
+
+        fs = 8000
+        ref = self._make_pcg_burst_ref(fs=fs, duration_s=4.0)
+        cap = np.zeros_like(ref)
+
+        _, _, align, _ = estimate_phantom_alignment(ref, cap, fs, startup_mask_s=0.5)
+        assert align.normalized_cross_correlation == 0.0
+        assert align.sync_status == "SYNC_FAILED"
+
+    def test_polarity_inverted_signal_preserves_signed_ncc(self):
+        import scipy.signal
+        from pcg_core.phantom import estimate_phantom_alignment
+
+        fs = 8000
+        rng = np.random.default_rng(7)
+        n = int(fs * 6.0)
+        # Wideband asymmetric cardiac-band signal so a half-cycle shift cannot invert polarity
+        raw = rng.normal(0.0, 0.25, size=n)
+        sos = scipy.signal.butter(4, [25.0, 220.0], btype="bandpass", fs=fs, output="sos")
+        ref = scipy.signal.sosfiltfilt(sos, raw).astype(np.float32)
+        delay_samp = int(0.20 * fs)
+        cap = np.zeros_like(ref)
+        cap[delay_samp:] = -0.5 * ref[:-delay_samp]
+
+        _, _, align, _ = estimate_phantom_alignment(ref, cap, fs, startup_mask_s=0.5)
+        # Signed correlation must never be flipped to positive to force PASS
+        assert align.normalized_cross_correlation < 0.35
+        assert align.sync_status != "SYNCHRONIZED"
+
+    def test_low_snr_signal_does_not_falsely_pass(self):
+        from pcg_core.phantom import estimate_phantom_alignment
+
+        fs = 8000
+        rng = np.random.default_rng(42)
+        ref = self._make_pcg_burst_ref(fs=fs, duration_s=6.0)
+        delay_samp = int(0.25 * fs)
+        cap = rng.normal(0.0, 0.05, size=len(ref)).astype(np.float32)
+        cap[delay_samp:] += 0.03 * ref[:-delay_samp]
+
+        _, _, align, _ = estimate_phantom_alignment(ref, cap, fs, startup_mask_s=0.5)
+        assert align.normalized_cross_correlation < 0.35
+        assert align.sync_status == "SYNC_FAILED"

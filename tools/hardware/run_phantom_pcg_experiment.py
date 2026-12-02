@@ -994,12 +994,14 @@ def execute_phantom_pcg_experiment(
 
     # 5. Bandpass Filtering & Time Alignment
     print("\n[5/6] Aligning source and captured signals via cross-correlation...")
+    startup_mask_s = 0.5 if (is_physical and len(captured_samples) > target_sample_rate_hz * 2) else 0.0
     aligned_ref, aligned_cap, alignment_res, _latency_decomp = estimate_phantom_alignment(
         reference=stim_samples,
         captured=captured_samples,
         sample_rate_hz=target_sample_rate_hz,
         pipeline_buffer_delay_ms=0.0,
         target_band_hz=(20.0, 500.0),
+        startup_mask_s=startup_mask_s,
     )
 
     sos_band = scipy.signal.butter(4, [20.0, 500.0], btype="bandpass", fs=target_sample_rate_hz, output="sos")
