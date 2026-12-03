@@ -110,7 +110,7 @@ def test_usb_backpressure_suite_tracks_stalls_and_drops(tmp_path):
         stalls_ms=(0.0, 20.0, 100.0, 500.0),
         target_samples=20 * 256,
         output_json=tmp_path / "bp.json",
-        engine_factory=lambda: _FakeEngine(total_frames=20),
+        engine_factory=lambda **kw: _FakeEngine(total_frames=20, **kw),
         sleep_fn=_fake_sleep,
     )
     assert len(rep["suite"]) == 4
@@ -123,7 +123,7 @@ def test_usb_backpressure_suite_tracks_stalls_and_drops(tmp_path):
         port="COM99",
         stalls_ms=(100.0,),
         target_samples=20 * 256,
-        engine_factory=lambda: _FakeEngine(total_frames=20, drop_at=5),
+        engine_factory=lambda **kw: _FakeEngine(total_frames=20, drop_at=5, **kw),
         sleep_fn=_fake_sleep,
     )
     assert rep_drop["suite"][0]["sequence_gaps"] >= 1

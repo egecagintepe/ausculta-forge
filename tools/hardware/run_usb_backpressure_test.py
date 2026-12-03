@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
+import threading
 import time
 from typing import Any, Callable, Optional
 
@@ -15,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "software"))
 
 from pcg_app.canonical.engine import CanonicalSessionEngine
-from pcg_app.device_runtime import TransportConfig, TransportFactory, TransportType
+from pcg_app.device_runtime import packet_to_sample_block
 
 
 def run_backpressure_trial(
@@ -23,35 +24,21 @@ def run_backpressure_trial(
     stall_ms: float,
     target_samples: int = 48000,
     stall_every_n_frames: int = 10,
-    engine_factory: Optional[Callable[[], Any]] = None,
+    engine_factory: Optional[Callable[..., Any]] = None,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
     """Run one controlled host-read stall trial and record requested vs observed stalls."""
-    if engine_factory is None:
-        engine = CanonicalSessionEngine(
-            transport_factory=TransportFactory(),
-            transport_config=TransportConfig(
-                transport_type=TransportType.CDC_ACM,
-                port=port,
-                baudrate=115200,
-                timeout_s=0.25,
-            ),
-            target_samples=target_samples,
-            source_mode=0,
-            expected_sample_rate_hz=48000,
-        )
-    else:
-        engine = engine_factory()
-
     frames = 0
     samples = 0
     last_seq = -1
     seq_gaps = 0
     observed_stalls_ms: list[float] = []
     err: Optional[str] = None
+    done_evt = threading.Event()
 
-    def _on_frame(pkt: Any, blk: Any) -> None:
+    def _on_audio(pkt: Any) -> None:
         nonlocal frames, samples, last_seq, seq_gaps
+        blk = packet_to_sample_block(pkt) if not hasattr(pkt, "samples") else pkt
         seq = int(blk.sequence)
         if last_seq >= 0 and seq != last_seq + 1:
             seq_gaps += max(1, seq - last_seq - 1) if seq > last_seq else 1
@@ -62,21 +49,32 @@ def run_backpressure_trial(
             t0 = time.monotonic()
             sleep_fn(stall_ms / 1000.0)
             observed_stalls_ms.append(round((time.monotonic() - t0) * 1000.0, 2))
+        if samples >= target_samples:
+            done_evt.set()
+
+    def _on_disc(reason: str) -> None:
+        nonlocal err
+        if samples < target_samples and err is None:
+            err = f"DISCONNECTED: {reason}"
+        done_evt.set()
+
+    factory = engine_factory if engine_factory is not None else CanonicalSessionEngine
+    engine = factory(on_audio_packet=_on_audio, on_disconnect=_on_disc)
 
     t_start = time.monotonic()
     try:
-        engine.open_and_hello()
-        engine.start_stream(on_frame=_on_frame)
-        engine.wait_complete(timeout_s=max(15.0, (target_samples / 48000.0) + 15.0))
+        engine.connect(port, timeout_s=4.0).result(timeout=6.0)
+        engine.start_acquisition(target_samples=target_samples, source_mode=0).result(timeout=5.0)
+        done_evt.wait(timeout=max(15.0, (target_samples / 48000.0) + 15.0))
     except Exception as exc:
         err = str(exc)
     finally:
         try:
-            engine.stop_stream()
+            engine.stop_acquisition().result(timeout=3.0)
         except Exception:
             pass
         try:
-            engine.close()
+            engine.disconnect()
         except Exception:
             pass
 
@@ -102,7 +100,7 @@ def run_backpressure_suite(
     stalls_ms: tuple[float, ...] = (0.0, 20.0, 100.0, 500.0),
     target_samples: int = 48000,
     output_json: Optional[Path] = None,
-    engine_factory: Optional[Callable[[], Any]] = None,
+    engine_factory: Optional[Callable[..., Any]] = None,
     sleep_fn: Callable[[float], None] = time.sleep,
 ) -> dict[str, Any]:
     """Run nominal, 20ms, 100ms, 500ms stall suite plus post-stress clean recovery."""
