@@ -1,0 +1,20 @@
+{
+  "correction_id": "OPERATOR_CORRECTION_20261202_WINDOWS_100PCT",
+  "recorded_at_utc": "2026-12-02T10:21:30.740751+00:00",
+  "operators": [
+    "Kaan",
+    "Ozan",
+    "Ege"
+  ],
+  "correction": "Operator confirmed that Windows master output volume was 100% during EVERY physical experiment on 2026-12-02, including all prior PCG (trial_20261202_100032_8f89f3, trial_20261202_101416_1bcb7c) and 120/240 Hz (trial_20261202_100504_afccf5) runs. The earlier assumption of 5-10% Windows playback volume is invalidated.",
+  "affected_prior_trials_preserved_untouched": [
+    "trial_20261202_100032_8f89f3",
+    "trial_20261202_100504_afccf5",
+    "trial_20261202_101416_1bcb7c"
+  ],
+  "notes": [
+    "Original raw WAVs, session JSONs, and official reports are preserved untouched.",
+    "PAM8403 hardware gain is a separate uncalibrated potentiometer variable.",
+    "Windows master volume remains 100%; do not propose increasing Windows volume to 20-25% or raising PAM8403 gain."
+  ]
+}
