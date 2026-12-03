@@ -1,97 +1,134 @@
-# AuscultaForge — Smart Digital Stethoscope (`EEE495 / EEE496`)
+<div align="center">
 
-**Phonocardiographic (`20–500 Hz`) Acquisition, Signal Processing & Quality Metrology Platform**  
-Department of Electrical and Electronics Engineering — Senior Design Project (`SDP4`)
+# AuscultaForge
+
+**Smart Digital Stethoscope — Phonocardiographic (`20–500 Hz`) Acquisition, DSP & Quality Metrology Platform**
+
+[![Course](https://img.shields.io/badge/EEE495%20%2F%20EEE496-SDP4%20Senior%20Design-0f766e?style=flat-square)](docs/sdp/)
+[![MCU](https://img.shields.io/badge/MCU-ESP32--S3--N16R8-1d4ed8?style=flat-square&logo=espressif&logoColor=white)](firmware/)
+[![Firmware](https://img.shields.io/badge/ESP--IDF-v5.5.1-2563eb?style=flat-square)](firmware/)
+[![Audio](https://img.shields.io/badge/I2S-INMP441%20%7C%2048%20kHz%2024--bit-0284c7?style=flat-square)](firmware/main/i2s_source.c)
+[![Backend](https://img.shields.io/badge/Backend-Python%203.11%20%7C%20FastAPI-059669?style=flat-square&logo=python&logoColor=white)](software/pcg_app/)
+[![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript%20%2B%20Vite-0ea5e9?style=flat-square&logo=react&logoColor=white)](software/frontend/)
+
+</div>
 
 > [!NOTE]
 > **Engineering Prototype & Non-Clinical Notice:**
-> AuscultaForge is an undergraduate engineering instrumentation platform for cardiac phonocardiography (**PCG**, `20–500 Hz`). It is **not** a certified medical device, makes **no** clinical or diagnostic claims, excludes lung auscultation and human-subject trials, and conducts all physical validation on an acoustic phantom and bench test rigs.
+> AuscultaForge is an undergraduate electrical and electronics engineering instrumentation platform focused on cardiac phonocardiography (**PCG**, `20–500 Hz`). It is **not** a certified medical device, makes **no** diagnostic claims, excludes lung auscultation and human-subject recordings, and conducts all physical characterization on an acoustic phantom and bench test rigs.
 
 ---
 
-## 1. Project Purpose & Scope
+## Overview & Scope
 
-AuscultaForge implements an end-to-end digital stethoscope acquisition and characterization pipeline:
+AuscultaForge provides a reproducible end-to-end digital stethoscope pipeline from acoustic transduction to quantitative signal-quality metrology:
 
-- **Acoustic Modality:** Cardiac phonocardiography (**PCG**) focused on the `20–500 Hz` band (`20–600 Hz` extended development filter preset).
-- **Phantom-Only Physical Testing:** Acoustic validation uses a controlled excitation chain (laptop AUX -> `PAM8403` amplifier -> 12-ohm exciter -> silicone breast phantom -> stethoscope chestpiece/tubing -> `INMP441` MEMS microphone).
-- **Module Ownership (`SDP4`):**
-  - **Module A (Kaan):** Acoustic transducer selection, analog/phantom rig, chestpiece coupling, and physical bench characterization.
-  - **Module B (Ozan):** Embedded acquisition (`ESP32-S3`), I2S DMA driver, Profile B framing, native USB CDC-ACM transport, timing/endurance, and stress verification.
-  - **Module C (Ege Çağın Tepe):** Host runtime (`CanonicalSessionEngine`), FastAPI/WebSocket bridge, React/Vite desktop workstation, DSP/filtering, quality assessment, automated test suites, and integration.
+- **Cardiac Phonocardiography (`20–500 Hz`):** Centered on S1/S2 heart-sound characterization (`20–600 Hz` extended development filter preset).
+- **Phantom-Based Acoustic Characterization:** Controlled excitation chain (`PC AUX` $\rightarrow$ `PAM8403` amplifier $\rightarrow$ `12 Ω` exciter $\rightarrow$ silicone breast phantom $\rightarrow$ stethoscope chestpiece & tubing $\rightarrow$ `INMP441` MEMS microphone).
+- **Deterministic Embedded Streaming:** `48 kHz` mono `24-bit` (in `32-bit` I2S slot) acquisition on `ESP32-S3-N16R8` over native TinyUSB `CDC-ACM` using binary **Profile B** framing (`256` samples/frame, `CRC-32`, monotonic sequence, microsecond timestamps, 72-byte firmware telemetry).
+- **Real-Time Host DSP & Persistence:** Single-owner USB session engine (`CanonicalSessionEngine`), causal SOS Butterworth filtering (`StreamingBandpass`), Welch PSD, cross-correlation alignment (`estimate_phantom_alignment`), coherence & S1/S2 correspondence, multidimensional signal-quality evaluation (`assess_signal_quality`), and `float32` WAV + `SHA-256` sidecar persistence (`SessionRecorder`).
 
 ---
 
-## 2. System Architecture & Components
+## System Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Physical["Physical & Acoustic Layer"]
-    PH["Silicone Phantom + Stethoscope Chestpiece"] --> MIC["INMP441 Digital MEMS Mic (I2S: BCLK=4, WS=5, DIN=6, L/R=GND)"]
-    G1SRC["Deterministic G1 Generator (source_mode=1)"]
+  subgraph Physical["Physical & Acoustic Bench"]
+    EXC["PC AUX -> PAM8403 -> 12Ω Exciter"] --> PH["Silicone Phantom + Stethoscope"]
+    PH --> MIC["INMP441 Digital MEMS Mic (I2S: BCLK=4, WS=5, DIN=6, L/R=GND)"]
+    G1["Deterministic G1 Generator (source_mode=1)"]
   end
 
-  subgraph MCU["Embedded Unit: ESP32-S3-N16R8"]
-    I2S["I2S DMA Driver (48 kHz, 24-in-32)"] --> ACQ["Acquisition Seam (source_mode 0 or 1)"]
-    G1SRC --> ACQ
+  subgraph MCU["Embedded Unit: ESP32-S3-N16R8 (ESP-IDF v5.5.1)"]
+    MIC --> I2S["I2S DMA Driver (48 kHz, 24-in-32)"]
+    I2S --> ACQ["Acquisition Seam (source_mode 0 / 1)"]
+    G1 --> ACQ
     ACQ --> FRM["Profile B Packetizer (256 samples/frame, CRC-32, Seq)"]
     FRM --> USB["TinyUSB Native USB CDC-ACM (VID 0x303A / PID 0x4001)"]
   end
 
-  subgraph Host["Windows Host & AuscultaForge App"]
+  subgraph Host["Windows Host & Workstation"]
     USB --> ENG["CanonicalSessionEngine (Single-Owner USB Worker)"]
     ENG --> API["FastAPI REST + WebSocket Bridge (:8000)"]
-    ENG --> CLI["Hardware Runners (tools/hardware/)"]
-    API --> DSP["SampleBlock DSP (StreamingBandpass, Welch PSD, SignalQuality)"]
+    ENG --> CLI["Hardware & Metrology Runners (tools/hardware/)"]
+    API --> DSP["SampleBlock DSP (Bandpass, Welch PSD, SignalQuality)"]
     DSP --> REC["Float32 raw.wav + session.json + SHA-256"]
     API --> UI["React + Vite Desktop UI (:3000)"]
   end
 ```
 
-### Core Components
-- **Firmware (`firmware/`):** ESP-IDF v5.5.1 C/FreeRTOS firmware supporting deterministic G1 (`source_mode=1`) and live I2S INMP441 (`source_mode=0`) streaming at `48 kHz` mono over TinyUSB CDC-ACM (`Profile B`, 256 samples/frame, `CRC-32`, monotonic sequence & microsecond timestamps).
-- **DSP & Metrology (`software/pcg_core/`):** Causal SOS Butterworth filtering (`StreamingBandpass`), Welch PSD, cross-correlation alignment (`estimate_phantom_alignment`), coherence & S1/S2 envelope correspondence, multidimensional signal-quality assessment (`assess_signal_quality`), and `SessionRecorder` (`float32` WAV + `SHA-256`).
-- **Desktop Application (`software/pcg_app/` & `software/frontend/`):** Single-owner USB session engine, FastAPI + WebSocket server (`:8000`), and React/Vite Device Center & Lab Mode UI (`:3000`).
-- **Hardware & Lab Runners (`tools/hardware/`):** Phantom PCG validation (`run_phantom_pcg_experiment.py`), W11 lab launcher (`w11_lab_launcher.py`), `O(1)` disk-backed endurance logger (`run_endurance_session.py`), USB backpressure harness (`run_usb_backpressure_test.py`), and guided contact-loss runner (`run_contact_loss_guided.py`).
+---
+
+## Key Features & Modules
+
+| Layer | Technology & Components | Capabilities |
+| :--- | :--- | :--- |
+| **Module A — Acoustic & Hardware** *(Kaan)* | `INMP441` MEMS Mic, `PAM8403`, `12 Ω` Exciter, RTV-2 Silicone Phantom, Dual-Head Stethoscope | Controlled acoustic phantom excitation, quiet-floor characterization, relative `20–500 Hz` swept response, digital headroom, and 10-repeat physical campaigns. |
+| **Module B — Embedded & USB** *(Ozan)* | `ESP32-S3-N16R8`, `ESP-IDF v5.5.1`, `I2S DMA`, `TinyUSB CDC-ACM`, `Profile B` | Deterministic `G1` (`source_mode=1`) and live `I2S` (`source_mode=0`) streaming at `48 kHz`, `CRC-32` integrity, sequence/timestamp continuity, and `O(1)` endurance/backpressure tooling. |
+| **Module C — Software, DSP & UI** *(Ege Çağın Tepe)* | `Python 3.11`, `FastAPI`, `SciPy/NumPy`, `React + TypeScript + Vite` | Single-owner USB runtime, causal SOS Butterworth DSP, Welch PSD, S1/S2 envelope correspondence, multidimensional quality checks, automated test suites, and `SHA-256` evidence packaging. |
 
 ---
 
-## 3. Syllabus Structure (`W01–W14`)
+## Hardware Pinout & Wire Protocol
 
-- **W01–W04 (Foundation & Design):** Team roles, cardiac-band and MCU/protocol studies, quality metric prototyping, component selection, and requirements specification.
-- **W05–W08 (Bring-up & Acquisition):** Live streaming UI/recording, `48 kHz` real-input acquisition, packet-loss detection, frequency response, latency, and endurance infrastructure.
-- **W09–W12 (Phantom & Quality Validation):** Synchronized clinical PCG (`40058_AV.wav`) phantom feasibility, quality-detector calibration, repeatability, USB stress, and mains-interference checks.
-- **W13–W14 (Integration & Final Review):** Hardware/embedded/software chapters, baseline characterization, and integrated system rehearsal.
-
-> Detailed weekly execution status, compliance matrices, and lab reports are indexed in [`docs/sdp/`](docs/sdp/) and [`docs/lab/2026-12-02/`](docs/lab/2026-12-02/).
+| Signal | ESP32-S3 GPIO | INMP441 Pin | Notes |
+| :--- | :---: | :---: | :--- |
+| **Power** | `3V3` / `GND` | `VDD` / `GND` | Strictly `3.3 V` (`5 V` damages INMP441) |
+| **Channel Select** | `GND` | `L/R` | Left I2S slot (`slot = 0`) |
+| **Bit Clock (BCLK)** | `GPIO 4` | `SCK` | `48 kHz` $\times$ `64` (`3.072 MHz`) |
+| **Word Select (LRCLK)** | `GPIO 5` | `WS` | `48 kHz` frame clock |
+| **Serial Data (DOUT)** | `GPIO 6` | `SD` | `24-bit` two's complement in `32-bit` slot |
 
 ---
 
-## 4. Quick Setup & Running (Windows)
+## Quick Start (Windows)
 
 ```powershell
 # 1. Automated environment setup (.venv, Python & frontend dependencies)
 .\scripts\handoff\windows_setup.ps1
 
-# 2. Passive preflight & manifest verification
+# 2. Passive environment & firmware manifest verification
 .\scripts\handoff\windows_preflight.ps1
 
-# 3. Launch Desktop App (FastAPI :8000 + React UI :3000)
+# 3. Launch Desktop Workstation (FastAPI :8000 + React UI :3000)
 .\scripts\dev.ps1
 ```
 
 ### Automated Verification
 ```powershell
+# Core Python, protocol & hardware-harness suites
 .\.venv\Scripts\python.exe -m pytest -q --ignore=research/ml/tests/test_pipeline.py
+
+# Frontend lint, tests & production build
 Push-Location software/frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build; Pop-Location
 ```
 
 ---
 
-## 5. Repository Layout
+## Repository Structure
 
-- `firmware/` — ESP32-S3 C/FreeRTOS firmware, C host unit tests, and staged release/rollback manifests.
-- `software/` — Python DSP/metrology (`pcg_core`), USB/FastAPI runtime (`pcg_app`), React frontend (`frontend`), and pytest suites (`tests`).
-- `tools/` — Hardware experiment runners (`tools/hardware/`) and Profile A/B protocol laboratory (`tools/protocol_lab/`).
-- `docs/` — SDP4 weekly submissions, syllabus compliance matrices, architecture specs, and dated lab reports.
-- `data/` — Clinical reference PCG datasets (`40058_AV.wav`) and manifests.
+```text
+ausculta-forge/
+├── firmware/           # ESP-IDF v5.5.1 C/FreeRTOS firmware, C host unit tests & release manifests
+├── software/
+│   ├── pcg_core/       # DSP, Welch PSD, phantom alignment, S1/S2 correspondence & quality metrology
+│   ├── pcg_app/        # Single-owner USB engine, FastAPI + WebSocket bridge & session persistence
+│   ├── frontend/       # React + TypeScript + Vite desktop workstation
+│   └── tests/          # Automated unit, integration & fault-injection test suites
+├── tools/
+│   ├── hardware/       # Phantom PCG, sweep, endurance, USB backpressure & lab runners
+│   └── protocol_lab/   # Profile A/B binary wire codec & verification tools
+├── docs/               # Architecture specs, protocol docs, SDP4 submissions & lab reports
+├── scripts/            # Windows setup, preflight & delivery packaging scripts
+└── data/               # Reference clinical PCG datasets (e.g., CirCor 40058_AV.wav)
+```
+
+---
+
+## Team & License
+
+- **Module A (Hardware & Acoustics):** Kaan (`@kaan0443-crypto`)
+- **Module B (Embedded & USB):** Ozan (`@0zan0`)
+- **Module C (Software, DSP & Integration):** Ege Çağın Tepe (`@egecagintepe`)
+- **Course:** EEE495 / EEE496 Senior Design Project (`SDP4`)

@@ -4,7 +4,7 @@ AuscultaForge — Delivery ZIP Extraction and Smoke Verification Script
 
 1. Extracts AuscultaForge_Lab_Delivery_20261125.zip into a clean temp folder.
 2. Verifies presence and SHA-256 of reference PCG stimulus (40058_AV.wav).
-3. Verifies presence of LAPTOP_PROMPT.md, START_HERE_2026-11-25.md, AGENTS.md,
+3. Verifies presence of START_HERE_2026-11-25.md,
    and Ozan's REV04 DOCX/XLSX.
 4. Verifies presence of clean .git and git branch status.
 5. Runs workflow in simulation mode (-Simulate) using the extracted worktree and system/existing python.
@@ -65,8 +65,6 @@ def main() -> None:
     print("\n[2/5] Checking critical files in extracted package...")
     critical_files = [
         extracted_repo / "START_HERE_2026-11-25.md",
-        extracted_repo / "LAPTOP_PROMPT.md",
-        extracted_repo / "AGENTS.md",
         extracted_repo / "tools/hardware/run_lab_phantom_workflow.ps1",
         extracted_repo / "tools/hardware/run_phantom_pcg_experiment.py",
         extracted_repo / "docs/sdp/week-09/submissions/module-b-ozan/W09_B_system-design-technical-specification_REV04_2026-11-20.docx",

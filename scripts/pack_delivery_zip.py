@@ -4,7 +4,7 @@ AuscultaForge — Portable Lab Delivery Package Builder (25 Nov 2026)
 
 Packages the repository at HEAD (feature/rev04-evidence-integration) for
 zero-configuration transfer to a Windows lab laptop:
-1. All files tracked in Git at HEAD (including LAPTOP_PROMPT.md, START_HERE_2026-11-25.md).
+1. All files tracked in Git at HEAD (including START_HERE_2026-11-25.md).
 2. Clean .git directory preserving commit 12c439e and branch tracking.
 3. Reference PCG stimulus: data/raw/week6_real_pcg_20261026/circor/40058_AV.wav.
 4. Strictly excludes .venv, node_modules, build directories, *.zip, and caches.

@@ -10,18 +10,10 @@
 | Rol | Sorumlu | Görevler |
 | :--- | :--- | :--- |
 | **Modül A — Donanım & Ölçüm Lideri** | **Kaan** | Kart/mikrofon ön-arka fotoğrafları, lehimleme kalitesi kontrolü, güçsüz süreklilik/kısa devre ölçümü, 3.3V multimetre ölçümü, pin doğrulaması, fiziksel uyaran. |
-| **Modül B — Bilgisayar & Ajan Operatörü** | **Ozan** | GitHub'dan projeyi **Download ZIP** ile indirip klasöre açma (**Git gerekmez**), Antigravity ajanına [AGENT_WEDNESDAY_2026-11-18.md](AGENT_WEDNESDAY_2026-11-18.md) görevini verme, PowerShell & Device Center'ı yönetme ve bitişte tek teslim `.zip` dosyasını Ege'ye gönderme. |
+| **Modül B — Bilgisayar & CLI Operatörü** | **Ozan** | GitHub'dan projeyi **Download ZIP** ile indirip klasöre açma (**Git gerekmez**), PowerShell üzerinden `tools/hardware/wednesday_lab.py` komutlarını ve Device Center'ı yönetme ve bitişte tek teslim `.zip` dosyasını Ege'ye gönderme. |
 
 > [!CAUTION]
 > **ALTIN KURAL:** Aynı anda yalnızca **TEK** program (ya CLI aracı ya Backend `:8000`) COM portuna bağlanabilir. CLI çalıştırırken tarayıcı Device Center'dan **Disconnect** yapın veya Backend'i durdurun. Önceki `COM10` numarası kalıcı değildir; her bağlantıda portu yeniden tespit edin!
-
----
-
-## ADIM 0 — Kendi Antigravity Ajanınızı Başlatın
-
-Bilgisayarınızda Antigravity'yi açın ve ajana tam olarak şu komutu verin:
-
-> `docs/handoff/AGENT_WEDNESDAY_2026-11-18.md dosyasını baştan sona oku ve kurulum ile Çarşamba lab akışını tools/hardware/wednesday_lab.py üzerinden sırayla yönet. Fiziksel fotoğraf ve multimetre ölçümlerini bizden tek seferde iste; insan onayı olmadan kesinlikle flash/reset/BOOT yapma.`
 
 ---
 
@@ -31,7 +23,6 @@ Bilgisayarınızda Antigravity'yi açın ve ajana tam olarak şu komutu verin:
 1. Tarayıcıdan `https://github.com/egecagintepe/ausculta-forge` sayfasına gidin.
 2. Yeşil **`Code`** butonuna tıklayın $\to$ **`Download ZIP`** seçin.
 3. İndirilen ZIP dosyasını sağ tıklayıp **Ayıkla / Extract** diyerek boşluksuz ve Türkçe karaktersiz **`C:\pcg_starter`** klasörüne çıkartın *(içinde `docs\handoff\` doğrudan görünsün; `C:\pcg_starter\ausculta-forge-main\` şeklinde iç içe kaldıysa içindeki dosyaları `C:\pcg_starter` altına taşıyın)*.
-4. Antigravity uygulamasında bu klasörü (`C:\pcg_starter`) açın.
 
 *(Seçenek B — Git yüklüyse: `git clone https://github.com/egecagintepe/ausculta-forge.git C:\pcg_starter`)*
 
