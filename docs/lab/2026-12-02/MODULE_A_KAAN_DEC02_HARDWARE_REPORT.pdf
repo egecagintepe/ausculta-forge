@@ -1,0 +1,274 @@
+%PDF-1.4
+%ASF1
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 5190 >>
+stream
+0.080 0.170 0.280 rg 0 793 595.28 48 re f
+1.000 1.000 1.000 rg BT /F2 11 Tf 1 0 0 1 44.00 811.00 Tm (AUSCULTAFORGE) Tj ET
+1.000 1.000 1.000 rg BT /F1 8 Tf 1 0 0 1 481.36 811.00 Tm (EEE495 / Module A) Tj ET
+0.020 0.440 0.480 rg 44 785 95 3 re f
+0.850 0.880 0.900 RG 0.7 w 44 52 m 551 52 l S
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 44.00 34.00 Tm (SOURCE-BASED TECHNICAL REPORT  |  02 DEC 2026) Tj ET
+0.370 0.430 0.510 rg BT /F2 8 Tf 1 0 0 1 508.80 34.00 Tm (PAGE 1 / 3) Tj ET
+0.080 0.170 0.280 rg BT /F2 24 Tf 1 0 0 1 44.00 751.00 Tm (Hardware & Acoustic) Tj ET
+0.080 0.170 0.280 rg BT /F2 24 Tf 1 0 0 1 44.00 722.00 Tm (Validation Report) Tj ET
+0.370 0.430 0.510 rg BT /F1 10 Tf 1 0 0 1 45.00 699.00 Tm (Module A  |  Kaan \(@kaan0443-crypto\)  |  Lab session: 02 December 2026) Tj ET
+0.020 0.440 0.480 rg 44 678 507 1.5 re f
+0.940 0.970 0.980 rg 44 599 119 65 re f
+0.840 0.900 0.920 RG 0.6 w 44 599 119 65 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 55.00 647.00 Tm (PCG SNR) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 55.00 622.00 Tm (12.26 dB) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 55.00 608.00 Tm (P01: PASS) Tj ET
+0.940 0.970 0.980 rg 173 599 119 65 re f
+0.840 0.900 0.920 RG 0.6 w 173 599 119 65 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 184.00 647.00 Tm (REPEATABILITY) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 184.00 622.00 Tm (1.59%) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 184.00 608.00 Tm (RMS CV / 10 runs) Tj ET
+0.940 0.970 0.980 rg 302 599 119 65 re f
+0.840 0.900 0.920 RG 0.6 w 302 599 119 65 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 313.00 647.00 Tm (VALID REPEATS) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 313.00 622.00 Tm (10 / 10) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 313.00 608.00 Tm (Early W11) Tj ET
+0.940 0.970 0.980 rg 431 599 120 65 re f
+0.840 0.900 0.920 RG 0.6 w 431 599 120 65 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 442.00 647.00 Tm (LOSS / CRC) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 442.00 622.00 Tm (0 / 0) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 442.00 608.00 Tm (23 captures) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 577.00 Tm (1. Objective and measured setup) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 568 m 551 568 l S
+0.090 0.160 0.250 rg BT /F1 9.5 Tf 1 0 0 1 45.00 552.00 Tm (Characterize the physical acoustic phantom and digital acquisition chain using real laboratory) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.5 Tf 1 0 0 1 45.00 538.00 Tm (measurements. Original raw files are preserved; this PDF is a formatted summary of the GitHub source) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.5 Tf 1 0 0 1 45.00 524.00 Tm (report.) Tj ET
+0.020 0.440 0.480 rg BT /F2 9.7 Tf 1 0 0 1 45.00 500.00 Tm (Signal path) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.5 Tf 1 0 0 1 45.00 481.00 Tm (Laptop Realtek 3.5 mm AUX \(Windows 100%\) -> PAM8403 \(fixed gain\) -> 12-ohm exciter -> RTV2 silicone) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.5 Tf 1 0 0 1 45.00 467.00 Tm (phantom -> stethoscope -> experimental bag coupling -> INMP441 -> ESP32-S3 / USB COM10.) Tj ET
+0.940 0.970 0.980 rg 44 386 507 56 re f
+0.090 0.160 0.250 rg BT /F2 9.4 Tf 1 0 0 1 54.00 428.00 Tm (INMP441: VDD 3.3 V  |  L/R = GND  |  SCK = GPIO4) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.4 Tf 1 0 0 1 54.00 409.00 Tm (WS = GPIO5  |  SD = GPIO6  |  DC supply nominal 5 V) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 360.00 Tm (2. Quiet reference / 20-500 Hz) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 351 m 551 351 l S
+0.370 0.430 0.510 rg BT /F1 9.1 Tf 1 0 0 1 45.00 338.00 Tm (Steady-state RMS, 1-10 s, full-scale units \(FS\); three separate sessions each.) Tj ET
+0.700 0.750 0.800 RG 0.75 w 55 247 m 543 247 l S
+0.210 0.520 0.580 rg 62 247 50 46.494 re f
+0.090 0.160 0.250 rg BT /F2 8.2 Tf 1 0 0 1 70.93 299.49 Tm (0.000738) Tj ET
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 77.20 233.00 Tm (OFF-1) Tj ET
+0.210 0.520 0.580 rg 142 247 50 35.784000000000006 re f
+0.090 0.160 0.250 rg BT /F2 8.2 Tf 1 0 0 1 150.93 288.78 Tm (0.000568) Tj ET
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 157.20 233.00 Tm (OFF-2) Tj ET
+0.210 0.520 0.580 rg 222 247 50 51.407999999999994 re f
+0.090 0.160 0.250 rg BT /F2 8.2 Tf 1 0 0 1 230.93 304.41 Tm (0.000816) Tj ET
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 237.20 233.00 Tm (OFF-3) Tj ET
+0.830 0.560 0.260 rg 302 247 50 45.486 re f
+0.090 0.160 0.250 rg BT /F2 8.2 Tf 1 0 0 1 310.93 298.49 Tm (0.000722) Tj ET
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 319.16 233.00 Tm (ON-1) Tj ET
+0.830 0.560 0.260 rg 382 247 50 60.416999999999994 re f
+0.090 0.160 0.250 rg BT /F2 8.2 Tf 1 0 0 1 390.93 313.42 Tm (0.000959) Tj ET
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 399.16 233.00 Tm (ON-2) Tj ET
+0.830 0.560 0.260 rg 462 247 50 49.644 re f
+0.090 0.160 0.250 rg BT /F2 8.2 Tf 1 0 0 1 470.93 302.64 Tm (0.000788) Tj ET
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 479.16 233.00 Tm (ON-3) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 45.00 210.00 Tm (Formal Q01: 1 PASS and 2 FAIL per power condition because I2S startup transients affected full-record) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 45.00 198.00 Tm (criteria. Steady-state values are diagnostic; no official results are overwritten.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 6010 >>
+stream
+0.080 0.170 0.280 rg 0 793 595.28 48 re f
+1.000 1.000 1.000 rg BT /F2 11 Tf 1 0 0 1 44.00 811.00 Tm (AUSCULTAFORGE) Tj ET
+1.000 1.000 1.000 rg BT /F1 8 Tf 1 0 0 1 481.36 811.00 Tm (EEE495 / Module A) Tj ET
+0.020 0.440 0.480 rg 44 785 95 3 re f
+0.850 0.880 0.900 RG 0.7 w 44 52 m 551 52 l S
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 44.00 34.00 Tm (SOURCE-BASED TECHNICAL REPORT  |  02 DEC 2026) Tj ET
+0.370 0.430 0.510 rg BT /F2 8 Tf 1 0 0 1 508.80 34.00 Tm (PAGE 2 / 3) Tj ET
+0.080 0.170 0.280 rg BT /F2 20 Tf 1 0 0 1 44.00 751.00 Tm (Physical test results) Tj ET
+0.370 0.430 0.510 rg BT /F1 9.5 Tf 1 0 0 1 44.00 728.00 Tm (Measured on 02 Dec 2026 | Full raw evidence retained in the local lab archive) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 700.00 Tm (3. Physical transmission: known test tones) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 691 m 551 691 l S
+0.090 0.160 0.250 rg BT /F1 9.5 Tf 1 0 0 1 45.00 676.00 Tm (Known 120/240 Hz stimulus physically transmitted through the phantom and detected by INMP441.) Tj ET
+0.080 0.170 0.280 rg 44 624 507 25 re f
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 52.00 633.00 Tm (TEST) Tj ET
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 270.00 633.00 Tm (RESULT) Tj ET
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 423.00 633.00 Tm (VERDICT) Tj ET
+0.960 0.970 0.980 rg 44 596 507 29 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 611.00 Tm (120 Hz response) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 270.00 611.00 Tm (+26.85 dB) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 423.00 611.00 Tm (VERIFIED) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 592 m 551 592 l S
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 582.00 Tm (240 Hz response) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 270.00 582.00 Tm (+30.70 dB) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 423.00 582.00 Tm (VERIFIED) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 563 m 551 563 l S
+0.960 0.970 0.980 rg 44 538 507 29 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 553.00 Tm (Coherence / signed NCC) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 270.00 553.00 Tm (0.6234 / 0.36483) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 423.00 553.00 Tm (TRANSMISSION) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 534 m 551 534 l S
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 497.00 Tm (4. Physical PCG - formal acceptance check) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 488 m 551 488 l S
+0.080 0.170 0.280 rg 44 465 507 25 re f
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 52.00 474.00 Tm (MEASURE) Tj ET
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 264.00 474.00 Tm (OBSERVED) Tj ET
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 407.00 474.00 Tm (THRESHOLD / STATUS) Tj ET
+0.960 0.970 0.980 rg 44 436 507 30 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 452.00 Tm (20-500 Hz SNR) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 264.00 452.00 Tm (12.26 dB) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 407.00 452.00 Tm (>= 12 / PASS) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 432 m 551 432 l S
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 422.00 Tm (Signed NCC) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 264.00 422.00 Tm (0.02345) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 407.00 422.00 Tm (>= 0.35 / FAIL) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 402 m 551 402 l S
+0.960 0.970 0.980 rg 44 376 507 30 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 392.00 Tm (Coherence \(20-250 Hz\)) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 264.00 392.00 Tm (0.3054) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 407.00 392.00 Tm (>= 0.40 / FAIL) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 372 m 551 372 l S
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 362.00 Tm (S1/S2 correspondence) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 264.00 362.00 Tm (58.82%) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 407.00 362.00 Tm (>= 70% / INCONCLUSIVE) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 342 m 551 342 l S
+0.990 0.940 0.910 rg 44 293 507 24 re f
+0.660 0.200 0.190 rg BT /F2 9.3 Tf 1 0 0 1 54.00 301.00 Tm (Overall P01 outcome: PHYSICAL_GATE_INCONCLUSIVE) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 45.00 278.00 Tm (The successful acoustic transfer and SNR do not by themselves establish waveform fidelity. The report) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 45.00 265.00 Tm (associates the low similarity with possible coupling/phase effects; no isolated root cause is claimed.) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 216.00 Tm (5. Relative frequency response and headroom) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 207 m 551 207 l S
+0.080 0.170 0.280 rg 44 183 507 25 re f
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 52.00 192.00 Tm (PHYSICAL MEASUREMENT) Tj ET
+1.000 1.000 1.000 rg BT /F2 8.4 Tf 1 0 0 1 324.00 192.00 Tm (RESULT) Tj ET
+0.960 0.970 0.980 rg 44 156 507 27 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 169.00 Tm (Three logarithmic 20-500 Hz sweeps) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 324.00 169.00 Tm (All full-band intervals captured) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 152 m 551 152 l S
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 142.00 Tm (Sweep coherence \(runs 1, 2, 3\)) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 324.00 142.00 Tm (0.391 / 0.409 / 0.3957) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 125 m 551 125 l S
+0.960 0.970 0.980 rg 44 102 507 27 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 115.00 Tm (Sweep run-to-run spread) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 324.00 115.00 Tm (< 1.6 dB) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 98 m 551 98 l S
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 52.00 88.00 Tm (Digital headroom / three levels) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 324.00 88.00 Tm (22.74-24.39 dB) Tj ET
+0.890 0.920 0.930 RG 0.6 w 44 71 m 551 71 l S
+0.090 0.160 0.250 rg BT /F1 8 Tf 1 0 0 1 45.00 55.00 Tm (Response is RELATIVE_END_TO_END_FREQUENCY_RESPONSE, not calibrated sensor-only H1\(f\); an independent electrical reference) Tj ET
+0.090 0.160 0.250 rg BT /F1 8 Tf 1 0 0 1 45.00 44.00 Tm (was not measured.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 6104 >>
+stream
+0.080 0.170 0.280 rg 0 793 595.28 48 re f
+1.000 1.000 1.000 rg BT /F2 11 Tf 1 0 0 1 44.00 811.00 Tm (AUSCULTAFORGE) Tj ET
+1.000 1.000 1.000 rg BT /F1 8 Tf 1 0 0 1 481.36 811.00 Tm (EEE495 / Module A) Tj ET
+0.020 0.440 0.480 rg 44 785 95 3 re f
+0.850 0.880 0.900 RG 0.7 w 44 52 m 551 52 l S
+0.370 0.430 0.510 rg BT /F1 8 Tf 1 0 0 1 44.00 34.00 Tm (SOURCE-BASED TECHNICAL REPORT  |  02 DEC 2026) Tj ET
+0.370 0.430 0.510 rg BT /F2 8 Tf 1 0 0 1 508.80 34.00 Tm (PAGE 3 / 3) Tj ET
+0.080 0.170 0.280 rg BT /F2 20 Tf 1 0 0 1 44.00 751.00 Tm (Repeatability, limits & evidence) Tj ET
+0.370 0.430 0.510 rg BT /F1 9.5 Tf 1 0 0 1 44.00 728.00 Tm (Early Week 11 repeatability executed during academic Week 10) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 697.00 Tm (6. Ten-repeat PCG measurement) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 688 m 551 688 l S
+0.940 0.970 0.980 rg 44 609 119 64 re f
+0.840 0.900 0.920 RG 0.6 w 44 609 119 64 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 55.00 656.00 Tm (RMS MEAN) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 55.00 631.00 Tm (0.002635) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 55.00 618.00 Tm (20-500 Hz / FS) Tj ET
+0.940 0.970 0.980 rg 173 609 119 64 re f
+0.840 0.900 0.920 RG 0.6 w 173 609 119 64 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 184.00 656.00 Tm (SAMPLE SD) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 184.00 631.00 Tm (0.000042) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 184.00 618.00 Tm (steady RMS / FS) Tj ET
+0.940 0.970 0.980 rg 302 609 119 64 re f
+0.840 0.900 0.920 RG 0.6 w 302 609 119 64 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 313.00 656.00 Tm (RMS CV) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 313.00 631.00 Tm (1.59%) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 313.00 618.00 Tm (repeatability PASS) Tj ET
+0.940 0.970 0.980 rg 431 609 120 64 re f
+0.840 0.900 0.920 RG 0.6 w 431 609 120 64 re S
+0.370 0.430 0.510 rg BT /F2 8.2 Tf 1 0 0 1 442.00 656.00 Tm (S1/S2 MEAN) Tj ET
+0.020 0.440 0.480 rg BT /F2 21 Tf 1 0 0 1 442.00 631.00 Tm (76.47%) Tj ET
+0.370 0.430 0.510 rg BT /F1 7.3 Tf 1 0 0 1 442.00 618.00 Tm (10/10 >= 70%) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.4 Tf 1 0 0 1 45.00 587.00 Tm (RMS 95% CI: +/-0.000026 FS. Mean SNR: 11.704 dB \(SD 0.151 dB\). These ten captures validate) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.4 Tf 1 0 0 1 45.00 573.00 Tm (repeatability of the tested setup; they do NOT overturn the separate formal P01 acceptance result.) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 523.00 Tm (7. Instrumentation and technical limitations) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 514 m 551 514 l S
+0.020 0.440 0.480 rg 48 501 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 499.00 Tm (Guided three-tap coupling TEST 01 failed twice \(COUPLING_UNVERIFIED\); the verdict remains FAIL.) Tj ET
+0.020 0.440 0.480 rg 48 484 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 482.00 Tm (Two Q01 failures per power state are linked to the 0-0.5 s I2S startup transient; full-file) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 469.00 Tm (criteria differ from stable-window diagnostics.) Tj ET
+0.020 0.440 0.480 rg 48 454 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 452.00 Tm (DC supply produced audible hum when powered; it may confound comparison of OFF and powered-silent) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 439.00 Tm (conditions.) Tj ET
+0.020 0.440 0.480 rg 48 424 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 422.00 Tm (Plastic-bag microphone coupling was an experimental fixture. Phase response and repeatable sealed) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 409.00 Tm (coupling still require characterization.) Tj ET
+0.020 0.440 0.480 rg 48 394 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 392.00 Tm (Digital headroom and relative sweep are not calibrated analog Vout/Vin or absolute acoustic) Tj ET
+0.090 0.160 0.250 rg BT /F1 9.2 Tf 1 0 0 1 63.00 379.00 Tm (pressure measurements.) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 340.00 Tm (8. Evidence, repository and traceability) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 331 m 551 331 l S
+0.090 0.160 0.250 rg BT /F1 8.7 Tf 1 0 0 1 45.00 317.00 Tm (Source document: docs/lab/2026-12-02/MODULE_A_KAAN_DEC02_HARDWARE_REPORT.md) Tj ET
+0.090 0.160 0.250 rg BT /F1 8.7 Tf 1 0 0 1 45.00 300.00 Tm (Physical archive: experiments/w11_lab/dec02_final_campaign/ \(local archive, not pushed as WAV) Tj ET
+0.090 0.160 0.250 rg BT /F1 8.7 Tf 1 0 0 1 45.00 287.00 Tm (files\).) Tj ET
+0.090 0.160 0.250 rg BT /F1 8.7 Tf 1 0 0 1 45.00 270.00 Tm (Archive name: AuscultaForge_Dec02_Complete_W01_W10_Package_20261202_105244.zip) Tj ET
+0.090 0.160 0.250 rg BT /F1 8.7 Tf 1 0 0 1 45.00 253.00 Tm (Archive SHA-256: 440e70a4e6fa555a583e0810d8ac5ee6fc8d41c1dd0b2d82aa77f16745cbd47c) Tj ET
+0.080 0.170 0.280 rg BT /F2 12.5 Tf 1 0 0 1 44.00 213.00 Tm (9. Forward plan and academic status) Tj ET
+0.850 0.890 0.910 RG 0.8 w 44 204 m 551 204 l S
+0.020 0.440 0.480 rg 48 192 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 63.00 190.00 Tm (Optimize the acoustic coupling and PCG alignment / DSP; keep all original raw files and acceptance) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 63.00 178.00 Tm (scores.) Tj ET
+0.020 0.440 0.480 rg 48 164 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 63.00 162.00 Tm (Complete qualified P01 retest, instrumented latency, continuous endurance and physical USB stress) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 63.00 150.00 Tm (in a later session.) Tj ET
+0.020 0.440 0.480 rg 48 136 4 4 re f
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 63.00 134.00 Tm (Technical execution documented; advisor decisions for the original analog-only requirements remain) Tj ET
+0.090 0.160 0.250 rg BT /F1 9 Tf 1 0 0 1 63.00 122.00 Tm (separate.) Tj ET
+0.370 0.430 0.510 rg BT /F3 8.6 Tf 1 0 0 1 44.00 75.00 Tm (Prepared as a formatted PDF of the existing Module A report.) Tj ET
+0.370 0.430 0.510 rg BT /F3 8.2 Tf 1 0 0 1 44.00 62.00 Tm (Source-reported results preserved; no new physical measurements performed.) Tj ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000000438 00000 n 
+0000000590 00000 n 
+0000005831 00000 n 
+0000005983 00000 n 
+0000012044 00000 n 
+0000012198 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+18354
+%%EOF
