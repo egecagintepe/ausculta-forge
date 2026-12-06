@@ -1,6 +1,12 @@
 # Module A -- Acquisition Hardware and Characterisation
 ## Submission Folder -- Week 9
 
+## Updated submission — 6 December 2026
+
+- [Updated phantom PCG feasibility report](W09_A_phantom-pcg-feasibility_v01.pdf) — The 2 December follow-up documents tone transmission, coupling limitations and the PCG acceptance checks. The SNR criterion passed. The overall P01 result remains inconclusive.
+
+The original 18 November breadboard record is retained below. This is the first PDF in this weekly folder.
+
 | Field | Value |
 |---|---|
 | **Owner** | Kaan |
