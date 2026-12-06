@@ -1,6 +1,12 @@
 # Module A - Acquisition Hardware and Characterisation
 ## Week 6 submission - Kaan
 
+## Updated submission — 6 December 2026
+
+- [Updated hardware measurement report](W06_A_first-transducer-lab-update-report_v02.pdf) — The 2 December session added six quiet captures, three 20–500 Hz sweeps and three digital stimulus levels. The report documents relative sweep results and digital headroom. Controlled acquisition gain and calibrated cutoff points remain open.
+
+The November integration report and its dated evidence remain available below.
+
 **Status: PARTIAL - first-transducer integration documented; controlled gain and bandwidth measurements remain OPEN.**
 
 **Updated:** 25 November 2026. Laboratory work is recorded on its actual dates (18 and 25 November), after the original Week 6 window of 26 October-1 November. The later work is not backdated.
@@ -11,7 +17,7 @@
 - [English laboratory update report](W06_A_first-transducer-lab-update-report_v01.pdf) - approved report, internal revision 2.0; first repository file version v01; nine pages and four supplied laboratory photographs.
 - [Open work and later-week completion register](W06_A_open-work-and-handoff_v01.md) - original task week, current status, owner/support and required closure evidence.
 
-## Current evidence
+## Earlier evidence — 25 November 2026
 
 INMP441/ESP32-S3 integration was documented. On 25 November, an exciter/cardboard/RTV-2 silicone/stethoscope phantom path was assembled and exercised with a reference PCG. The positive exploratory run supports initial physical transmission. Q01 remains FAIL and P01 remains NOT YET ACCEPTED in the team's recorded protocol. Controlled acquisition gain/bandwidth and the Week 8 swept whole-chain response remain unmeasured.
 
