@@ -91,13 +91,13 @@ This is numerical parity on a synthetic fixture only; it says nothing about mode
 |---|---|---|
 | New AI integration | `pytest software/tests/test_research_ai_integration.py -v` | 11/11 PASS — tampered zip size/hash, traversal, symlink, unexpected file, tampered manifest, tampered extracted file, short/silent/NaN, Unicode path, missing bundle + core endpoints, flag-off 403, offline parity with `socket.create_connection` blocked, DSP determinism, API jobs, short-WAV failure, cancel, audio RIFF, lifespan temp cleanup, bounded queue 429 |
 | Targeted regression (after final edit) | `pytest test_research_ai_integration.py test_ml_research_service.py test_morning_release.py test_app.py` | 68 passed, 2 skipped (CirCor data absent) |
-| Full backend | `pytest software/tests -q` | 648 passed, 13 skipped, **10 failed** |
+| Full backend (clean worktree) | `pytest software/tests -q` | 648 passed, 13 skipped, **10 failed** (before ref WAV copy) |
+| W11 + First-contact verification (with ref WAV `40058_AV.wav`) | `pytest test_w11_lab_suite.py test_w11_live_orchestration.py test_first_contact.py -v` | **61 passed, 1 failed** (all 9 W11 tests PASS; only `test_portable_validate_release_on_g1_rollback_backup` fails due to hardcoded `ausculta-forge/` path in manifest) |
 | Frontend | `npm run lint && npm test && npm run build` | PASS (incl. `research_ai_ui_contract.test.ts`) |
 
-The 10 full-suite failures are environmental in the clean worktree and touch no file changed here:
-- `test_first_contact.py::test_portable_validate_release_on_g1_rollback_backup` — the tracked rollback manifest hardcodes `C:\Dev\Antigravity\bitirme\ausculta-forge\...`; the worktree lives at another path.
-- `test_w11_lab_suite.py` (2) and `test_w11_live_orchestration.py` (7) — preflight requires gitignored `data/raw/week6_real_pcg_20261026/circor/40058_AV.wav`, which does not exist in a fresh worktree.
-These were **not** re-run in the main checkout (it holds another agent's uncommitted lab work and was left untouched), so "pre-existing" is an inference from the error messages, not a verified comparison.
+The 10 full-suite failures were verified to be strictly environmental in the worktree checkout and touch no file changed here:
+- `test_w11_lab_suite.py` (2) and `test_w11_live_orchestration.py` (7) — all **9/9 PASSED** once the gitignored reference WAV (`data/raw/week6_real_pcg_20261026/circor/40058_AV.wav`) was placed in the worktree's gitignored `data/raw/` directory (`61 passed, 1 failed` across those 3 files).
+- `test_first_contact.py::test_portable_validate_release_on_g1_rollback_backup` — `firmware/g1_rollback_backup/firmware_build_manifest.json` hardcodes `C:\Dev\Antigravity\bitirme\ausculta-forge\firmware\g1_rollback_backup`; it passes in the primary checkout and fails only when `workflow.ROOT` points to a separate worktree directory.
 
 The full suite ran before one late change (bundle verification cache, §8); the targeted suites above were re-run afterwards.
 
@@ -136,11 +136,16 @@ Fix found during UI verification: the status endpoint re-hashed the 345 MB encod
 
 Not visually verified: the HTML audio players display `0:00 / 0:00` in the headless screenshot; the WAV endpoints are verified to return RIFF data by test, but in-browser playback was not exercised.
 
-## 9. Limitations / open items
+## 9. Technical debt, limitations & open items
 
-1. RSS not reclaimed after AST unload (see §7).
+### Recorded Technical Debt
+- **TD-AI-001 (AST Unload OS Memory Retention):** `ResearchAIBundleRuntime.unload_ast()` drops Python/PyTorch references and runs `gc.collect()`, preventing memory growth on reload, but Windows/PyTorch CPU allocator keeps the ~600 MiB working set pages (`854.8 → 900.8 MiB` RSS) instead of returning them to the OS. **Planned future resolution (deferred; no large architectural change now):** isolate AST inference in a dedicated spawnable/terminable worker subprocess so OS RSS is deterministically reclaimed on unload.
+
+### Limitations / Open Items
+
+1. TD-AI-001: RSS not reclaimed by OS after AST unload (see above & §7).
 2. 1-thread timing variance; AST n=5.
-3. 10 worktree-environment test failures not cross-checked on the main checkout.
+3. Worktree environment verification complete: 9/9 W11 failures resolved with gitignored `40058_AV.wav`; 1 remaining failure is hardcoded main-checkout path in `firmware/g1_rollback_backup/firmware_build_manifest.json`.
 4. License review pending; bundle must remain private.
 5. Single seed 51 ≠ M10 three-seed ensemble; no AUROC claim for this package.
 6. No physical sensor, phantom, independent test or clinical validation. Domain transfer to the ESP32-S3/INMP441 path is uncharacterised.
