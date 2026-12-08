@@ -1,0 +1,139 @@
+{
+  "status": "M4_STABILITY_VALIDATION_COMPLETE",
+  "research_only": true,
+  "test_evaluated": false,
+  "train_patients": 607,
+  "validation_patients": 133,
+  "validation_linked_groups": 123,
+  "summary": {
+    "frozen": {
+      "auroc": {
+        "mean": 0.8179705215419503,
+        "sd_across_seeds": 0.0015431584567819632,
+        "per_seed": [
+          0.8168367346938775,
+          0.8173469387755102,
+          0.8197278911564627
+        ]
+      },
+      "average_precision": {
+        "mean": 0.7039611818388348,
+        "sd_across_seeds": 0.004664732445069639,
+        "per_seed": [
+          0.7025757734194679,
+          0.7001460915303812,
+          0.7091616805666552
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.7047619047619048,
+        "sd_across_seeds": 0.0047619047619048005,
+        "per_seed": [
+          0.7,
+          0.7047619047619047,
+          0.7095238095238096
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.5716446533236096,
+        "sd_across_seeds": 0.013614445528408124,
+        "per_seed": [
+          0.5581395348837209,
+          0.5714285714285714,
+          0.5853658536585366
+        ]
+      }
+    },
+    "lora": {
+      "auroc": {
+        "mean": 0.8526077097505668,
+        "sd_across_seeds": 0.01684131502781311,
+        "per_seed": [
+          0.8331632653061224,
+          0.8625850340136054,
+          0.8620748299319727
+        ]
+      },
+      "average_precision": {
+        "mean": 0.7382123269047872,
+        "sd_across_seeds": 0.011968682954361922,
+        "per_seed": [
+          0.7318198724448324,
+          0.7307971561992859,
+          0.7520199520702436
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.7150793650793652,
+        "sd_across_seeds": 0.028826572418514315,
+        "per_seed": [
+          0.7357142857142858,
+          0.6821428571428572,
+          0.7273809523809525
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.5883597883597883,
+        "sd_across_seeds": 0.05592469952052406,
+        "per_seed": [
+          0.6222222222222222,
+          0.5238095238095238,
+          0.6190476190476191
+        ]
+      }
+    }
+  },
+  "paired_auroc_delta_per_seed": [
+    0.01632653061224487,
+    0.04523809523809519,
+    0.04234693877550999
+  ],
+  "paired_auroc_delta_mean": 0.034637188208616686,
+  "paired_linked_group_bootstrap_95pct_ci": [
+    0.006630291005291007,
+    0.06911160213243553
+  ],
+  "bootstrap_valid_replicates": 1000,
+  "gpu": "NVIDIA L4",
+  "session_seconds": 910.0204692259999,
+  "signature": {
+    "config": {
+      "seeds": [
+        51,
+        73,
+        97
+      ],
+      "epochs": 12,
+      "batch_patients": 4,
+      "clips_per_patient": 4,
+      "clip_seconds": 4,
+      "fs": 16000,
+      "rank": 8,
+      "alpha": 16,
+      "head_lr": 0.0003,
+      "lora_lr": 5e-05,
+      "max_session_seconds": 2400,
+      "patience": 5,
+      "min_delta": 0.0001,
+      "warmup_fraction": 0.1,
+      "minimum_lr_fraction": 0.1,
+      "grad_clip": 1.0,
+      "weight_decay": 0.001
+    },
+    "base": "facebook/wav2vec2-base",
+    "base_revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+    "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+    "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+    "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cu130"
+  },
+  "training_source_sha256": "c3966a44491caf61ddcf1cc34c6fb53ca4d0cbb16eae9d808d9a2e5b1ec20216",
+  "limitations": [
+    "Validation-only comparison; selection bias remains",
+    "Four deterministic 4s clips per patient; not complete recordings",
+    "Speech pretrained; no physical or clinical validation",
+    "Same validation used for epoch selection and analysis; test locked",
+    "Development follow-up motivated by v2 seed instability; not confirmatory. Compare paired arms within v3; do not select only the best seed."
+  ]
+}

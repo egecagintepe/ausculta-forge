@@ -1,0 +1,5 @@
+# M5 interruption and recovery — 2026-12-08
+
+Operator output: Wav2Vec2 feature extraction completed for 607 train and 133 validation patients; three classifier runs finished, best validation AUROC (rounded log values) seed 51 0.8116, seed 73 0.8180, seed 97 0.8167. AST revision f826b80d28226b62986cc218e5cec390b1096902 loaded, 86,187,264 encoder parameters. First AST feature extraction failed with KeyError: 'input_features'; exit code 1. No AST score produced, no held-out test evaluated.
+
+Root cause: ASTFeatureExtractor returns input_values, and ASTModel.forward expects input_values (see https://huggingface.co/docs/transformers/model_doc/audio-spectrogram-transformer). Fix only this call, retain original training source and use separate repair source plus provenance record. Preserve dataset signature, Wav2Vec2 feature cache and completed runs. Existing cache/checkpoint verification remains enabled. No changes to the experiment design. Original source git blob 018386468927f55b527fc2fca382079246a6a8b4. Repair not yet executed in Colab.

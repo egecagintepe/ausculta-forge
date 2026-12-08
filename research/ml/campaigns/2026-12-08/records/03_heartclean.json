@@ -1,0 +1,160 @@
+{
+  "provenance": "Transcribed from operator-pasted Colab final audit; not an independent rerun",
+  "research_only": true,
+  "test_evaluated": false,
+  "status": "M2_PILOT_VALIDATION_COMPLETE",
+  "model": "ResidualUNet1D-v1",
+  "parameters": 298337,
+  "best_epoch": 8,
+  "completed_epochs": 8,
+  "stop_reason": "epoch_limit",
+  "training_records": 2096,
+  "validation_pairs": 468,
+  "metrics": {
+    "noisy": {
+      "mean_snr_db": 4.871794923586189,
+      "mean_si_sdr_db": 4.868743542858995,
+      "mean_rmse": 0.7751552631512175
+    },
+    "classical_bandpass": {
+      "mean_snr_db": 3.336506520517846,
+      "mean_si_sdr_db": 1.8518679743869038,
+      "mean_rmse": 0.8073652958948303
+    },
+    "learned": {
+      "mean_snr_db": 12.13015235086785,
+      "mean_si_sdr_db": 11.753067179670888,
+      "mean_rmse": 0.2858830736381989
+    }
+  },
+  "frozen_m1_preservation_probe": {
+    "recorded_reference": {
+      "s1_f1": 0.9387236206458175,
+      "s2_f1": 0.9443456162642948,
+      "event_f1_mean": 0.9415346184550561,
+      "frame_macro_f1": 0.8907378992394006,
+      "event_counts": [
+        [
+          1846,
+          174,
+          67
+        ],
+        [
+          1858,
+          147,
+          72
+        ]
+      ]
+    },
+    "noisy": {
+      "s1_f1": 0.7033237587197374,
+      "s2_f1": 0.731585518102372,
+      "event_f1_mean": 0.7174546384110547,
+      "frame_macro_f1": 0.7963742018638955,
+      "event_counts": [
+        [
+          1714,
+          1247,
+          199
+        ],
+        [
+          1758,
+          1118,
+          172
+        ]
+      ]
+    },
+    "classical_bandpass": {
+      "s1_f1": 0.7104773713577185,
+      "s2_f1": 0.730857024278896,
+      "event_f1_mean": 0.7206671978183072,
+      "frame_macro_f1": 0.7960340685622695,
+      "event_counts": [
+        [
+          1719,
+          1207,
+          194
+        ],
+        [
+          1761,
+          1128,
+          169
+        ]
+      ]
+    },
+    "learned": {
+      "s1_f1": 0.8793526238352133,
+      "s2_f1": 0.8908554572271387,
+      "event_f1_mean": 0.885104040531176,
+      "frame_macro_f1": 0.860342770933534,
+      "event_counts": [
+        [
+          1793,
+          372,
+          120
+        ],
+        [
+          1812,
+          326,
+          118
+        ]
+      ]
+    }
+  },
+  "noise_type_mean_snr_improvement_db": {
+    "white": {
+      "n": 94,
+      "noisy": 0,
+      "classical_bandpass": -0.329699260623242,
+      "learned": 5.758287165958822
+    },
+    "colored": {
+      "n": 94,
+      "noisy": 0,
+      "classical_bandpass": -1.8865350499677753,
+      "learned": 4.843731319146109
+    },
+    "hum": {
+      "n": 94,
+      "noisy": 0,
+      "classical_bandpass": -2.3236677371478365,
+      "learned": 11.630195637284796
+    },
+    "motion": {
+      "n": 93,
+      "noisy": 0,
+      "classical_bandpass": -1.5334973968851744,
+      "learned": 8.334217115954822
+    },
+    "mixed": {
+      "n": 93,
+      "noisy": 0,
+      "classical_bandpass": -1.6037518520237761,
+      "learned": 5.72044039440197
+    }
+  },
+  "linked_group_paired_snr_gain_vs_classical": {
+    "groups": 130,
+    "mean_db": 9.077435240161254,
+    "bootstrap_95pct_ci_db": [
+      8.562394921296582,
+      9.575380049147672
+    ]
+  },
+  "gpu": "NVIDIA L4",
+  "peak_gpu_allocated_gib": 0.5116000175476074,
+  "session_seconds": 92.996419427,
+  "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+  "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+  "m1_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+  "cpu_export_sha256": "cf1320e3596b8994abaaf9890be56c0642bc9d510b88f1633afc23e30d5d0fb4",
+  "limitations": [
+    "Original recordings are imperfect reference proxies; synthetic additive corruption only",
+    "Development validation only; test remains closed",
+    "Frozen M1 probe uses labels and the same validation campaign, not external verification",
+    "Noncausal offline model; no claim of physical or clinical performance",
+    "Contact loss and clipping require quality flags, not waveform hallucination",
+    "No LoRA in this experiment"
+  ],
+  "drive_path": "runs/heartclean_resunet_pilot_v1"
+}

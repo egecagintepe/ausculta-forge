@@ -1,0 +1,32 @@
+{
+  "config": {
+    "seeds": [
+      51,
+      73,
+      97
+    ],
+    "epochs": 12,
+    "batch_patients": 4,
+    "clips_per_patient": 4,
+    "clip_seconds": 4,
+    "fs": 16000,
+    "rank": 8,
+    "alpha": 16,
+    "head_lr": 0.0003,
+    "lora_lr": 5e-05,
+    "max_session_seconds": 2400,
+    "patience": 5,
+    "min_delta": 0.0001,
+    "warmup_fraction": 0.1,
+    "minimum_lr_fraction": 0.1,
+    "grad_clip": 1.0,
+    "weight_decay": 0.001
+  },
+  "base": "facebook/wav2vec2-base",
+  "base_revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+  "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+  "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+  "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+  "transformers": "5.24.1",
+  "torch": "2.14.1+cu130"
+}
