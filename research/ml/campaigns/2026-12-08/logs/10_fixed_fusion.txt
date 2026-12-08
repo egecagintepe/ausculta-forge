@@ -1,0 +1,524 @@
+Verified wav2vec2 all three seeds
+Verified ast all three seeds
+
+=== FINAL M7 FIXED FUSION AUDIT ===
+{
+  "status": "M7_FIXED_FUSION_VALIDATION_COMPLETE",
+  "research_only": true,
+  "test_evaluated": false,
+  "training_performed": false,
+  "validation_patients": 133,
+  "validation_linked_groups": 123,
+  "validation_positive_patients": 28,
+  "mean_seed_metrics": {
+    "wav2vec2": {
+      "auroc": {
+        "mean": 0.8526077097505668,
+        "sd_across_seeds": 0.01684131502781311,
+        "per_seed": [
+          0.8331632653061224,
+          0.8625850340136054,
+          0.8620748299319727
+        ]
+      },
+      "average_precision": {
+        "mean": 0.7382123269047872,
+        "sd_across_seeds": 0.011968682954361922,
+        "per_seed": [
+          0.7318198724448324,
+          0.7307971561992859,
+          0.7520199520702436
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.7150793650793652,
+        "sd_across_seeds": 0.028826572418514315,
+        "per_seed": [
+          0.7357142857142858,
+          0.6821428571428572,
+          0.7273809523809525
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.5883597883597883,
+        "sd_across_seeds": 0.05592469952052406,
+        "per_seed": [
+          0.6222222222222222,
+          0.5238095238095238,
+          0.6190476190476191
+        ]
+      },
+      "sensitivity_at_0_5": {
+        "mean": 0.4523809523809524,
+        "sd_across_seeds": 0.054554472558998104,
+        "per_seed": [
+          0.5,
+          0.39285714285714285,
+          0.4642857142857143
+        ]
+      },
+      "specificity_at_0_5": {
+        "mean": 0.9777777777777779,
+        "sd_across_seeds": 0.010997147984564325,
+        "per_seed": [
+          0.9714285714285714,
+          0.9714285714285714,
+          0.9904761904761905
+        ]
+      },
+      "brier_score": {
+        "mean": 0.10964082675015357,
+        "sd_across_seeds": 0.004639508495517226,
+        "per_seed": [
+          0.106281232429373,
+          0.11493447000297927,
+          0.10770677781810843
+        ]
+      }
+    },
+    "ast": {
+      "auroc": {
+        "mean": 0.882312925170068,
+        "sd_across_seeds": 0.005802286431711628,
+        "per_seed": [
+          0.8758503401360543,
+          0.8840136054421769,
+          0.8870748299319728
+        ]
+      },
+      "average_precision": {
+        "mean": 0.8206080241790191,
+        "sd_across_seeds": 0.013339113933507774,
+        "per_seed": [
+          0.8052985372983434,
+          0.8267976160507748,
+          0.8297279191879388
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.7837301587301587,
+        "sd_across_seeds": 0.051964433444034376,
+        "per_seed": [
+          0.7273809523809525,
+          0.794047619047619,
+          0.8297619047619047
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.7059873594828002,
+        "sd_across_seeds": 0.07967211760906162,
+        "per_seed": [
+          0.6190476190476191,
+          0.723404255319149,
+          0.7755102040816326
+        ]
+      },
+      "sensitivity_at_0_5": {
+        "mean": 0.5833333333333334,
+        "sd_across_seeds": 0.10910894511799618,
+        "per_seed": [
+          0.4642857142857143,
+          0.6071428571428571,
+          0.6785714285714286
+        ]
+      },
+      "specificity_at_0_5": {
+        "mean": 0.9841269841269842,
+        "sd_across_seeds": 0.0054985739922821944,
+        "per_seed": [
+          0.9904761904761905,
+          0.9809523809523809,
+          0.9809523809523809
+        ]
+      },
+      "brier_score": {
+        "mean": 0.08403675936185355,
+        "sd_across_seeds": 0.013374319295262484,
+        "per_seed": [
+          0.09943100196987258,
+          0.07740518369540207,
+          0.07527409242028599
+        ]
+      }
+    },
+    "fusion": {
+      "auroc": {
+        "mean": 0.879591836734694,
+        "sd_across_seeds": 0.016859909838630963,
+        "per_seed": [
+          0.860204081632653,
+          0.8877551020408164,
+          0.8908163265306123
+        ]
+      },
+      "average_precision": {
+        "mean": 0.8101200630762215,
+        "sd_across_seeds": 0.027127761620006772,
+        "per_seed": [
+          0.7788932342738897,
+          0.8235935422624088,
+          0.8278734126923661
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.7619047619047619,
+        "sd_across_seeds": 0.010309826235528995,
+        "per_seed": [
+          0.7678571428571428,
+          0.75,
+          0.7678571428571428
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.6873385012919897,
+        "sd_across_seeds": 0.01790233392836052,
+        "per_seed": [
+          0.6976744186046512,
+          0.6666666666666666,
+          0.6976744186046512
+        ]
+      },
+      "sensitivity_at_0_5": {
+        "mean": 0.5238095238095237,
+        "sd_across_seeds": 0.020619652471058052,
+        "per_seed": [
+          0.5357142857142857,
+          0.5,
+          0.5357142857142857
+        ]
+      },
+      "specificity_at_0_5": {
+        "mean": 1.0,
+        "sd_across_seeds": 0.0,
+        "per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "brier_score": {
+        "mean": 0.08660864895582172,
+        "sd_across_seeds": 0.006733544450501651,
+        "per_seed": [
+          0.09425832534487402,
+          0.08398899092374569,
+          0.08157863059884543
+        ]
+      }
+    }
+  },
+  "by_seed": {
+    "wav2vec2": {
+      "51": {
+        "auroc": 0.8331632653061224,
+        "average_precision": 0.7318198724448324,
+        "balanced_accuracy_at_0_5": 0.7357142857142858,
+        "f1_at_0_5": 0.6222222222222222,
+        "sensitivity_at_0_5": 0.5,
+        "specificity_at_0_5": 0.9714285714285714,
+        "brier_score": 0.106281232429373,
+        "confusion_matrix_tn_fp_fn_tp": [
+          102,
+          3,
+          14,
+          14
+        ]
+      },
+      "73": {
+        "auroc": 0.8625850340136054,
+        "average_precision": 0.7307971561992859,
+        "balanced_accuracy_at_0_5": 0.6821428571428572,
+        "f1_at_0_5": 0.5238095238095238,
+        "sensitivity_at_0_5": 0.39285714285714285,
+        "specificity_at_0_5": 0.9714285714285714,
+        "brier_score": 0.11493447000297927,
+        "confusion_matrix_tn_fp_fn_tp": [
+          102,
+          3,
+          17,
+          11
+        ]
+      },
+      "97": {
+        "auroc": 0.8620748299319727,
+        "average_precision": 0.7520199520702436,
+        "balanced_accuracy_at_0_5": 0.7273809523809525,
+        "f1_at_0_5": 0.6190476190476191,
+        "sensitivity_at_0_5": 0.4642857142857143,
+        "specificity_at_0_5": 0.9904761904761905,
+        "brier_score": 0.10770677781810843,
+        "confusion_matrix_tn_fp_fn_tp": [
+          104,
+          1,
+          15,
+          13
+        ]
+      }
+    },
+    "ast": {
+      "51": {
+        "auroc": 0.8758503401360543,
+        "average_precision": 0.8052985372983434,
+        "balanced_accuracy_at_0_5": 0.7273809523809525,
+        "f1_at_0_5": 0.6190476190476191,
+        "sensitivity_at_0_5": 0.4642857142857143,
+        "specificity_at_0_5": 0.9904761904761905,
+        "brier_score": 0.09943100196987258,
+        "confusion_matrix_tn_fp_fn_tp": [
+          104,
+          1,
+          15,
+          13
+        ]
+      },
+      "73": {
+        "auroc": 0.8840136054421769,
+        "average_precision": 0.8267976160507748,
+        "balanced_accuracy_at_0_5": 0.794047619047619,
+        "f1_at_0_5": 0.723404255319149,
+        "sensitivity_at_0_5": 0.6071428571428571,
+        "specificity_at_0_5": 0.9809523809523809,
+        "brier_score": 0.07740518369540207,
+        "confusion_matrix_tn_fp_fn_tp": [
+          103,
+          2,
+          11,
+          17
+        ]
+      },
+      "97": {
+        "auroc": 0.8870748299319728,
+        "average_precision": 0.8297279191879388,
+        "balanced_accuracy_at_0_5": 0.8297619047619047,
+        "f1_at_0_5": 0.7755102040816326,
+        "sensitivity_at_0_5": 0.6785714285714286,
+        "specificity_at_0_5": 0.9809523809523809,
+        "brier_score": 0.07527409242028599,
+        "confusion_matrix_tn_fp_fn_tp": [
+          103,
+          2,
+          9,
+          19
+        ]
+      }
+    },
+    "fusion": {
+      "51": {
+        "auroc": 0.860204081632653,
+        "average_precision": 0.7788932342738897,
+        "balanced_accuracy_at_0_5": 0.7678571428571428,
+        "f1_at_0_5": 0.6976744186046512,
+        "sensitivity_at_0_5": 0.5357142857142857,
+        "specificity_at_0_5": 1.0,
+        "brier_score": 0.09425832534487402,
+        "confusion_matrix_tn_fp_fn_tp": [
+          105,
+          0,
+          13,
+          15
+        ]
+      },
+      "73": {
+        "auroc": 0.8877551020408164,
+        "average_precision": 0.8235935422624088,
+        "balanced_accuracy_at_0_5": 0.75,
+        "f1_at_0_5": 0.6666666666666666,
+        "sensitivity_at_0_5": 0.5,
+        "specificity_at_0_5": 1.0,
+        "brier_score": 0.08398899092374569,
+        "confusion_matrix_tn_fp_fn_tp": [
+          105,
+          0,
+          14,
+          14
+        ]
+      },
+      "97": {
+        "auroc": 0.8908163265306123,
+        "average_precision": 0.8278734126923661,
+        "balanced_accuracy_at_0_5": 0.7678571428571428,
+        "f1_at_0_5": 0.6976744186046512,
+        "sensitivity_at_0_5": 0.5357142857142857,
+        "specificity_at_0_5": 1.0,
+        "brier_score": 0.08157863059884543,
+        "confusion_matrix_tn_fp_fn_tp": [
+          105,
+          0,
+          13,
+          15
+        ]
+      }
+    }
+  },
+  "three_seed_ensemble_metrics": {
+    "wav2vec2": {
+      "auroc": 0.8520408163265306,
+      "average_precision": 0.7454663005946636,
+      "balanced_accuracy_at_0_5": 0.7452380952380953,
+      "f1_at_0_5": 0.6511627906976745,
+      "sensitivity_at_0_5": 0.5,
+      "specificity_at_0_5": 0.9904761904761905,
+      "brier_score": 0.10597814929751787,
+      "confusion_matrix_tn_fp_fn_tp": [
+        104,
+        1,
+        14,
+        14
+      ]
+    },
+    "ast": {
+      "auroc": 0.8833333333333334,
+      "average_precision": 0.8264155402711384,
+      "balanced_accuracy_at_0_5": 0.7583333333333333,
+      "f1_at_0_5": 0.6666666666666666,
+      "sensitivity_at_0_5": 0.5357142857142857,
+      "specificity_at_0_5": 0.9809523809523809,
+      "brier_score": 0.08065705244540954,
+      "confusion_matrix_tn_fp_fn_tp": [
+        103,
+        2,
+        13,
+        15
+      ]
+    },
+    "fusion": {
+      "auroc": 0.8836734693877552,
+      "average_precision": 0.819388235129507,
+      "balanced_accuracy_at_0_5": 0.7678571428571428,
+      "f1_at_0_5": 0.6976744186046512,
+      "sensitivity_at_0_5": 0.5357142857142857,
+      "specificity_at_0_5": 1.0,
+      "brier_score": 0.08517897133690204,
+      "confusion_matrix_tn_fp_fn_tp": [
+        105,
+        0,
+        13,
+        15
+      ]
+    }
+  },
+  "ensemble_group_bootstrap_95pct_auroc_ci": {
+    "wav2vec2": [
+      0.7415428450054616,
+      0.9320509744653586
+    ],
+    "ast": [
+      0.7700002976190475,
+      0.9623339052218362
+    ],
+    "fusion": [
+      0.7844795331925875,
+      0.956710395757049
+    ]
+  },
+  "paired_ensemble_comparisons": {
+    "fusion_minus_ast": {
+      "auroc_delta": 0.0003401360544217358,
+      "paired_group_bootstrap_95pct_ci": [
+        -0.05595826131276861,
+        0.05351611735649784
+      ]
+    },
+    "fusion_minus_wav2vec2": {
+      "auroc_delta": 0.031632653061224536,
+      "paired_group_bootstrap_95pct_ci": [
+        -0.006095829170829334,
+        0.0742959829333823
+      ]
+    },
+    "ast_minus_wav2vec2": {
+      "auroc_delta": 0.0312925170068028,
+      "paired_group_bootstrap_95pct_ci": [
+        -0.04868149801109377,
+        0.11554994417099627
+      ]
+    }
+  },
+  "error_complementarity_at_0_5": {
+    "both_correct": 114,
+    "ast_only_correct": 4,
+    "wav2vec2_only_correct": 4,
+    "both_wrong": 11,
+    "prediction_disagreement": 8,
+    "probability_pearson_r": 0.8132469269166731
+  },
+  "bootstrap_valid_replicates": 2000,
+  "signature": {
+    "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+    "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+    "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+    "inputs": {
+      "wav2vec2": {
+        "run": "heartresearch_wav2vec2_lora_stability_v3",
+        "audit_sha256": "7604caae2183aa4f65b6b9e4ffb14c421100010b59ad327c4fceffc0aa6d96b8",
+        "source_sha256": "c3966a44491caf61ddcf1cc34c6fb53ca4d0cbb16eae9d808d9a2e5b1ec20216",
+        "seeds": {
+          "51": {
+            "predictions_sha256": "10e0674a9d089b3547b42b47cce4254ded9fe481627a3bb1cddd45e6d4ad0964",
+            "checkpoint_sha256": "607c45e9b4868aa91783b3119873f18dfdb839715744a98ff21117b78979dd24",
+            "best_epoch": 6
+          },
+          "73": {
+            "predictions_sha256": "cdef6b32e2bcce11ba7d719eeea6197b14d91d1a658052c57fc6ff434660636e",
+            "checkpoint_sha256": "fb8e84de918fb792f1c027c75b171d1cbcdd1b94fc85ef14bd13ab364bb4ea70",
+            "best_epoch": 6
+          },
+          "97": {
+            "predictions_sha256": "a90378b6572c050b60dcfcd04ec10ceeb21b8c428ef1444de9659fc4cdf6a2e7",
+            "checkpoint_sha256": "5a861bca631c80df68286523d8aafc79c1a54233d8528f74106746eb36dc1678",
+            "best_epoch": 9
+          }
+        }
+      },
+      "ast": {
+        "run": "heartresearch_ast_lora_pilot_v1",
+        "audit_sha256": "343b589e67dfbb7d13d956c6a3a0bcbf220cc5741cec70cbfccf8e9643d23c57",
+        "source_sha256": "3477d3506e240d64bd0f430e6e7a53b9e03f9ce38f8d4904687cd6f4ee466c2c",
+        "seeds": {
+          "51": {
+            "predictions_sha256": "23300a8d08915155af626e3a66bc27b63386bdee5ca1b2ef6da467fe59c5b029",
+            "checkpoint_sha256": "64c2a3ce78385480ed7a10933942ce392162b86e847e6d005a96ebd00cbe28a9",
+            "best_epoch": 5
+          },
+          "73": {
+            "predictions_sha256": "f7efa26613ff437f07455eefcd570de0a9981a492c151602bca33b298893b005",
+            "checkpoint_sha256": "f1f57171d487a585018edba365f2c3cb944e14fe26b7d2cad5a122d7a3209824",
+            "best_epoch": 8
+          },
+          "97": {
+            "predictions_sha256": "ce25854fbe7a50380f1680fc5ce0a7627304d4e112ede32628a258322ce2aad1",
+            "checkpoint_sha256": "c1d73259e95eacf10c3c03ebbce664a707c168e33c5fb14215958050727f9daf",
+            "best_epoch": 7
+          }
+        }
+      }
+    },
+    "seed_ids": [
+      51,
+      73,
+      97
+    ],
+    "fusion_weights": {
+      "wav2vec2": 0.5,
+      "ast": 0.5
+    },
+    "threshold": 0.5,
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 719,
+    "training_source_sha256": "be5f7c997889eaa3e0efd07e6662f114bc4b4798682c4703b18e069b5dfc9dc9",
+    "test_evaluated": false
+  },
+  "session_seconds": 7.64472901299996,
+  "limitations": [
+    "Development validation only, reused for prior model selection",
+    "Fixed equal weights chosen as an exploratory recipe, not optimized here",
+    "Weighted-BCE model outputs are not necessarily calibrated probabilities",
+    "Seed ensembles and mean individual-seed metrics are distinct estimands",
+    "Intervals are conditional on saved trained models and sampled linked validation groups; not training-seed population uncertainty or adjusted for multiple comparisons",
+    "Six-model fusion may be costly for desktop deployment",
+    "No clinical or physical sensor claims; held-out test remains locked"
+  ]
+}
+Saved: /content/drive/MyDrive/AuscultaForge_AI/runs/heartresearch_fixed_fusion_v1
+
+Exit code: 0
