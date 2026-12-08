@@ -1032,7 +1032,6 @@ DSP Filter: Preset ${filterPreset} (Active DSP Pipeline)`;
         onToggleFullscreen={handleToggleFullscreen}
         backendConnected={backendConnected}
         deviceState={deviceRuntimeState?.state ?? 'absent'}
-        sampleRate={sampleRate}
         isRecording={isRecording}
         recordingElapsedSeconds={recordingElapsedSeconds}
         recordingSessionId={recordingSessionId}

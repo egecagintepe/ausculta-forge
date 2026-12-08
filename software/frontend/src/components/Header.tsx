@@ -20,7 +20,6 @@ interface HeaderProps {
   onToggleFullscreen: () => void;
   backendConnected?: boolean;
   deviceState?: string;
-  sampleRate?: number;
   isRecording?: boolean;
   recordingElapsedSeconds?: number;
   recordingSessionId?: string | null;
@@ -35,7 +34,6 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleFullscreen,
   backendConnected = false,
   deviceState = 'absent',
-  sampleRate,
   isRecording = false,
   recordingElapsedSeconds = 0,
   recordingSessionId,
@@ -113,29 +111,9 @@ export const Header: React.FC<HeaderProps> = ({
         color: 'var(--on-surface)'
       }}
     >
-      {/* Left: Concentric Emblem & Application Title */}
       <div className="flex items-center gap-2">
-        {/* Concentric Circle Scientific Emblem (from Stitch Reference) */}
-        <div className="w-5 h-5 relative flex items-center justify-center">
-          <svg viewBox="0 0 100 100" className="w-5 h-5 text-[var(--accent-metal)]">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="4 3" opacity="0.6" />
-            <circle cx="50" cy="50" r="38" fill="none" stroke="var(--accent-oxblood)" strokeWidth="3" />
-            <circle cx="50" cy="50" r="26" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.5" />
-            <circle cx="50" cy="50" r="14" fill="var(--accent-oxblood)" />
-            <circle cx="50" cy="50" r="6" fill="var(--surface-card)" />
-            <line x1="50" y1="2" x2="50" y2="14" stroke="currentColor" strokeWidth="3" />
-            <line x1="50" y1="86" x2="50" y2="98" stroke="currentColor" strokeWidth="3" />
-            <line x1="2" y1="50" x2="14" y2="50" stroke="currentColor" strokeWidth="3" />
-            <line x1="86" y1="50" x2="98" y2="50" stroke="currentColor" strokeWidth="3" />
-          </svg>
-        </div>
-
-        <span className="font-mono-code text-[11px] uppercase tracking-widest font-bold text-[var(--accent-metal)]">
-          Acoustic Phonocardiography
-        </span>
-        <span className="font-sans-ui text-xs font-semibold text-[var(--on-surface)] ml-1">
-          Smart Digital Stethoscope
-        </span>
+        <img src="/brand/logo-mark.svg" width="20" height="20" alt="" />
+        <span className="font-sans-ui text-xs font-semibold">AuscultaForge</span>
       </div>
 
       {/* Right: Telemetry status, Theme, Diagnostics, Window controls */}

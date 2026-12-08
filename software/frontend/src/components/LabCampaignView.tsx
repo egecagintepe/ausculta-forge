@@ -55,7 +55,7 @@ export function LabCampaignView({ backendConnected }: { backendConnected: boolea
 
   const completed = new Set(attempts.filter(attempt => attempt.status === 'VIRTUAL_PASS').map(attempt => attempt.step_id)).size;
   return (
-    <section className="mx-auto max-w-5xl space-y-5 p-5 md:p-8 text-[var(--on-surface)]">
+    <section className="mx-auto w-full max-w-4xl space-y-5 p-5 md:p-8 text-[var(--on-surface)]">
       <header className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div>
           <div className="flex items-center gap-2 text-sm text-[var(--on-surface-variant)]"><FlaskConical size={16} /> {tr('Virtual rehearsal', 'Sanal prova')}</div>
@@ -98,7 +98,7 @@ export function LabCampaignView({ backendConnected }: { backendConnected: boolea
                 <p className="mt-1 text-xs text-[var(--on-surface-variant)]">
                   {running === step.id ? tr('Running', 'Çalışıyor') : latest?.status ?? tr('Awaiting rehearsal', 'Prova bekleniyor')}
                   {' · '}{tr('Physical evidence pending', 'Fiziksel kanıt bekleniyor')}
-                  {history.length ? ` · ${history.length} ${tr('attempts', 'deneme')}` : ''}
+                  {history.length ? ` · ${history.length} ${tr(history.length === 1 ? 'attempt' : 'attempts', 'deneme')}` : ''}
                 </p>
                 <p className="mt-1 text-xs text-[var(--on-surface-variant)]">
                   {tr('Fixture', 'Sanal veri')}: {step.scenario.replaceAll('_', ' ')}
