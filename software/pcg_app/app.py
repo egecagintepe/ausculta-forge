@@ -33,6 +33,7 @@ from .state import StreamManager
 from .device_runtime import DeviceRuntime, DeviceState
 from .analysis_service import AnalysisService
 from .virtual_bench import VirtualBenchRunner
+from .lab_campaign import campaign_steps, export_campaign, list_attempts, run_attempt
 from .protocol import (
     make_hello_message,
     make_stream_state_message,
@@ -255,6 +256,17 @@ def create_app(
         channels: Optional[int] = 1
         timeout_s: Optional[float] = 3.0
 
+    def enforce_firmware_target(engine, source_mode: int, target_samples: int) -> None:
+        if engine.is_simulated:
+            return
+        caps = engine.session.device_capabilities
+        is_g3 = caps is not None and (caps.firmware_version_major, caps.firmware_version_minor) == (1, 2)
+        ceiling = 345600000 if is_g3 else 480000
+        if not 0 < target_samples <= ceiling:
+            raise HTTPException(status_code=400, detail=f"Requested sample count exceeds firmware limit ({ceiling}).")
+        if source_mode == 0 and target_samples % 256:
+            raise HTTPException(status_code=400, detail="Live acquisition requires a multiple of 256 samples.")
+
     class ResearchPredictRequest(BaseModel):
         file_paths: list[str] = Field(..., min_length=1, max_length=4, description="1 to 4 PCG WAV recordings belonging to the patient")
         model_id: Optional[str] = Field(default="af_murmur_mil_1.0", description="ID of the research model")
@@ -338,14 +350,14 @@ def create_app(
         from .device_runtime import DeviceCapabilities, DeviceSamplePacket
         from .diagnostics.flight_recorder import get_flight_recorder
 
+        if manager.recorder.is_recording:
+            raise HTTPException(status_code=409, detail="Stop the active recording before changing USB devices.")
         # If an engine is currently running, disconnect it first
         if manager.device_runtime.canonical_engine and manager.device_runtime.canonical_engine.is_running:
             try:
                 manager.device_runtime.canonical_engine.disconnect(timeout_s=1.0).result(timeout=1.0)
             except Exception as exc:
                 raise HTTPException(status_code=409, detail=f"Previous USB owner has not closed: {exc}. Retry after disconnect.")
-        if manager.recorder.is_recording:
-            manager.handle_device_disconnect("Changing USB connection")
 
         loop = asyncio.get_running_loop()
 
@@ -461,6 +473,7 @@ def create_app(
         src_mode = p.source_mode if p.source_mode is not None else 1
         tgt_samples = p.target_samples if p.target_samples is not None else 480000
         rate = p.sample_rate_hz or 48000
+        enforce_firmware_target(engine, src_mode, tgt_samples)
 
         try:
             fut = engine.start_acquisition(
@@ -626,6 +639,14 @@ def create_app(
         if manager.recorder.is_recording:
             raise HTTPException(status_code=409, detail="A recording session is already active.")
 
+        enforce_firmware_target(engine, req.source_mode, req.target_samples)
+        reference = None
+        if req.experiment_type == "PHYSICAL_PHANTOM" and req.play_reference and not engine.is_simulated:
+            from .hardware_workflow import ROOT
+
+            reference = (ROOT / (req.reference_path or "data/raw/week6_real_pcg_20261026/circor/40058_AV.wav")).resolve()
+            if reference.suffix.lower() != ".wav" or not reference.is_file() or not reference.is_relative_to(ROOT.resolve()):
+                raise HTTPException(status_code=400, detail="Select a WAV playback reference inside the project.")
         rate = 48000
         manager.source_type = "hardware"
         manager.active_source_name = ("SOFTWARE SIMULATION: " if engine.is_simulated else "Physical USB: ") + str(engine.port_name)
@@ -664,16 +685,13 @@ def create_app(
 
         ack_timestamp_utc = datetime.now(timezone.utc).isoformat()
         playback_active = False
-        if req.experiment_type == "PHYSICAL_PHANTOM" and req.play_reference and not engine.is_simulated:
-            from .hardware_workflow import ROOT
-            ref_path = (ROOT / (req.reference_path or "data/raw/week6_real_pcg_20261026/circor/40058_AV.wav")).resolve()
-            if ref_path.is_file():
-                try:
-                    import winsound
-                    winsound.PlaySound(str(ref_path), winsound.SND_FILENAME | winsound.SND_ASYNC)
-                    playback_active = True
-                except Exception:
-                    playback_active = False
+        if reference is not None:
+            try:
+                import winsound
+                winsound.PlaySound(str(reference), winsound.SND_FILENAME | winsound.SND_ASYNC)
+                playback_active = True
+            except Exception:
+                playback_active = False
 
         manager.device_runtime._state = DeviceState.STREAMING
 
@@ -692,11 +710,12 @@ def create_app(
         )
 
         async def _monitor_bounded_capture() -> None:
-            term_reason = "completed"
+            term_reason = "capture_timeout"
+            deadline = time.monotonic() + req.target_samples / rate + 15.0
             try:
-                while True:
+                while time.monotonic() < deadline:
                     await asyncio.sleep(0.1)
-                    if not manager.recorder.is_recording:
+                    if not manager.recorder.is_recording or manager.recorder.session_id != sid:
                         return
                     accepted = engine.session.counters.host_samples_accepted
                     if accepted >= req.target_samples:
@@ -715,18 +734,32 @@ def create_app(
                 except Exception:
                     pass
 
+            if engine.is_running and engine.state.value == "STREAMING":
+                try:
+                    final = await asyncio.wrap_future(engine.stop_acquisition(timeout_s=4.0))
+                    counters = engine.session
+                    if term_reason == "completed" and (
+                        final is None or final.error_code or final.dropped_samples or final.dma_overflow_events
+                        or final.ring_overflow_events or final.usb_timeout_events
+                        or counters.decoder.total_frames_corrupted or counters.host_index_discontinuities
+                        or final.generated_samples != req.target_samples
+                        or final.fully_queued_samples != req.target_samples
+                        or manager.recorder.total_samples != req.target_samples
+                    ):
+                        term_reason = "integrity_error"
+                except Exception:
+                    term_reason = "stop_unconfirmed"
+            elif term_reason == "completed":
+                term_reason = "stop_unconfirmed"
+            if reference is not None and not playback_active and term_reason == "completed":
+                term_reason = "stimulus_unavailable"
+
             meta = None
-            if manager.recorder.is_recording:
+            if manager.recorder.is_recording and manager.recorder.session_id == sid:
                 try:
                     meta = manager.stop_recording(termination_reason=term_reason)
                 except Exception:
                     meta = None
-
-            if engine.is_running and engine.state.value == "STREAMING":
-                try:
-                    await asyncio.wrap_future(engine.stop_acquisition(timeout_s=4.0))
-                except Exception:
-                    pass
 
             manager.is_streaming = False
             if manager.device_runtime.state == DeviceState.STREAMING:
@@ -1106,6 +1139,25 @@ def create_app(
                 return res.to_dict()
             except ValueError as e:
                 raise HTTPException(status_code=400, detail=str(e))
+
+    @app.get("/api/lab/campaign")
+    def api_lab_campaign() -> dict[str, Any]:
+        root = Path(manager.sessions_dir).resolve().parent / "lab-rehearsals"
+        return {"steps": campaign_steps(), "attempts": list_attempts(root)}
+
+    @app.post("/api/lab/campaign/{step}/rehearse")
+    def api_lab_rehearse(step: str) -> dict[str, Any]:
+        root = Path(manager.sessions_dir).resolve().parent / "lab-rehearsals"
+        if step not in {entry["id"] for entry in campaign_steps()}:
+            raise HTTPException(status_code=404, detail="Unknown laboratory step.")
+        return run_attempt(root, step)
+
+    @app.get("/api/lab/campaign/export")
+    def api_lab_export() -> Response:
+        root = Path(manager.sessions_dir).resolve().parent / "lab-rehearsals"
+        return Response(export_campaign(root), media_type="application/zip", headers={
+            "Content-Disposition": 'attachment; filename="auscultaforge-lab-rehearsal.zip"',
+        })
 
     @app.get("/api/sessions")
     def api_list_sessions() -> list[dict[str, Any]]:

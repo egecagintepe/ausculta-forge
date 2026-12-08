@@ -14,20 +14,25 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "software")]
 
-from pcg_app.wednesday_orchestrator import run_hello_handshake
-from pcg_core.metrology.w11_suite import load_wav_float, sha256_file
+from pcg_app.wednesday_orchestrator import record_g2_session, run_hello_handshake
+from pcg_core.metrology.w11_suite import analyze_test02_quiet_floor, load_wav_float, sha256_file
 from pcg_core.scientific.signal_quality import assess_signal_quality
 from tools.hardware.run_endurance_session import run_endurance_session
-from tools.hardware.run_phantom_pcg_experiment import run_quiet_baseline_session
+from tools.hardware.run_phantom_pcg_experiment import PlaybackController, run_quiet_baseline_session
+from tools.hardware.run_dec02_final_campaign import _analyze_bounded_sweep, _generate_bounded_chirp
 from tools.hardware.run_usb_backpressure_test import run_backpressure_suite
 
 
 STEPS = {
+    "preflight": "Kaan ve Ozan, gerçek fixtürü, cihazı, USB veri kablosunu ve INMP441 3,3 V bağlantısını doğrulayın.",
+    "g2_reference": "Düzeneği sabit ve sessiz tutun. Ege, G2 ile 10 saniye referans kaydı alır.",
     "usb": "Ozan, G2 geri dönüş imajını hazır tut. Ege, CDC portunu doğrula ve G2 USB stresini çalıştır.",
     "g3": "Ozan, onaylı G3 imajını elle yükle. Kurtarma ve G2 geri dönüş kontrolünü elle yap. Kurtarma sonrası G3 CDC portunu doğrula.",
     "endurance": "Ege, tek 30 dakikalık oturumu başlat. Ozan, UART kuyruk ve bellek kaydını sakla.",
     "latency": "Kaan ve Ozan, aynı saat tabanında DAC/AUX darbesi ve I2S verisini kaydet. "
                "PAM8403 BTL çıkışına topraklı prob BAĞLAMA. Hesaplanan süre AUX-I2S içindir.",
+    "q01": "Kaan, sessiz OFF ve ON koşullarını ayrı ayrı doğrular. Her koşulda üç kesintisiz 30 s kayıt alınır.",
+    "sweep": "Kaan, sabit kuplajı ve güvenli oynatma düzeyini doğrular. Ege, 20–500 Hz göreli tarama uygular.",
     "p01": "Kaan, fantom kuplajını ve güvenli oynatma seviyesini doğrula. "
            "Ege, eşleşen sessiz taban kaydını al ve P01'i çalıştır.",
     "contact": "Kaan, 3–5 s arası hafif temas kaybı uygula ve teması geri getir. Ege, işaretli aralığı kaydet.",
@@ -60,13 +65,30 @@ def run(output: Path, port: str | None, live: bool) -> int:
     if not live:
         return 0
 
-    active = "usb"
+    active = "preflight"
     try:
         if not ask(active):
+            return 1
+        fixture = input("Fixtür ve bağlantı kimliği > ").strip()
+        if not fixture:
+            raise ValueError("Fixtür ve bağlantı kimliği gerekli.")
+        operator = input("Operatör(ler) > ").strip()
+        if not operator:
+            raise ValueError("Operatör bilgisi gerekli.")
             return 1
         g2 = run_hello_handshake(port)
         if not g2["firmware_version"].startswith("1.1."):
             raise RuntimeError(f"G2 HELLO 1.1.x bekleniyor. Bildirilen sürüm {g2['firmware_version']}.")
+        save(active, "OPERATOR_SETUP_ATTESTED_HELLO_VERIFIED", fixture=fixture, operator=operator, identity=g2)
+        active = "g2_reference"
+        if not ask(active):
+            return 1
+        g2_reference = run_quiet_baseline_session(port, output / "g2_reference", operator=operator)
+        save(active, "REFERENCE_RECORDED", evidence=g2_reference)
+
+        active = "usb"
+        if not ask(active):
+            return 1
         usb = run_backpressure_suite(port, output_json=output / "g2_usb.json")
         save(active, usb["status"], identity=g2, report="g2_usb.json")
         if not usb["recovery"] or usb["recovery"]["status"] != "PASS":
@@ -84,7 +106,7 @@ def run(output: Path, port: str | None, live: bool) -> int:
         active = "endurance"
         if not ask(active):
             return 1
-        endurance = run_endurance_session(output / "g3_endurance", port=port)
+        endurance = run_endurance_session(output / "g3_endurance", port=port, operator=operator)
         save(active, endurance["status"], report="g3_endurance/endurance_manifest.json")
 
         active = "latency"
@@ -101,6 +123,45 @@ def run(output: Path, port: str | None, live: bool) -> int:
                  endpoint="AUX-to-I2S", count=len(values), median_ms=float(np.median(values)),
                  p95_ms=float(np.percentile(values, 95)), max_ms=float(np.max(values)),
                  uncertainty_ms=uncertainty)
+
+        active = "q01"
+        if ask(active):
+            conditions = {}
+            for condition in ("OFF", "ON"):
+                note = input(f"Kaan, sessiz {condition} koşulunu doğrulayıp ölçüm notunu yazın > ").strip()
+                if not note:
+                    raise ValueError("Sessiz ölçüm koşulu kaydedilmeli.")
+                captures = [
+                    run_quiet_baseline_session(port, output / "q01" / condition / str(i + 1),
+                                               operator=operator, notes=note, target_duration_s=30.0)
+                    for i in range(3)
+                ]
+                conditions[condition] = analyze_test02_quiet_floor(
+                    [Path(capture["raw_wav_path"]) for capture in captures], condition,
+                )
+            save(active, "PASS" if all(value["verdict"] == "PASS" for value in conditions.values())
+                 else "CRITERIA_NOT_MET", conditions=conditions)
+
+        active = "sweep"
+        if ask(active):
+            stimulus = output / "sweep" / "stimulus.wav"
+            stimulus_info = _generate_bounded_chirp(stimulus)
+            runs = []
+            for i in range(3):
+                player = PlaybackController(stimulus)
+                try:
+                    capture = record_g2_session(root=ROOT, port=port, role=f"relative_sweep_{i+1}",
+                                                target_samples=480000, capture_timeout_s=25.0,
+                                                sessions_dir=output / "sweep" / str(i+1),
+                                                on_capture_started=player.start)
+                finally:
+                    player.stop()
+                if player.playback_error:
+                    raise RuntimeError(player.playback_error)
+                wav = Path(capture["raw_wav_path"])
+                runs.append({"wav": str(wav), "sha256": sha256_file(wav),
+                             "metrics": _analyze_bounded_sweep(wav, stimulus)})
+            save(active, "RELATIVE_RESPONSE_RECORDED", stimulus=stimulus_info, runs=runs)
 
         active = "p01"
         if ask(active):
@@ -152,7 +213,7 @@ def run(output: Path, port: str | None, live: bool) -> int:
         save(active, "ERROR", error=str(exc))
         return 1
 
-    required = ("usb", "g3", "endurance", "latency", "p01", "contact")
+    required = ("preflight", "g2_reference", "usb", "g3", "endurance", "latency", "q01", "sweep", "p01", "contact")
     pending = {"NOT_EXECUTED", "ERROR", "FAIL", "FAILED", "CRITERIA_NOT_MET", "INTERRUPTED",
                "INTERRUPTED_PARTIAL_PRESERVED", "CAPTURE_REVIEW_REQUIRED"}
     return int(any(state["steps"][step]["status"] in pending for step in required))

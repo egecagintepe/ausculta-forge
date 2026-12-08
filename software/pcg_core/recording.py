@@ -765,7 +765,10 @@ def verify_session_integrity(
     elif not sample_rate_match:
         status = "sample_rate_mismatch"
         details = f"Sample rate mismatch: metadata recorded {meta_fs} Hz, WAV header declares {wav_fs} Hz."
-    elif term_reason in ("device_disconnected", "stream_interrupted", "error"):
+    elif term_reason in (
+        "device_disconnected", "stream_interrupted", "error", "capture_timeout", "incomplete_stream_ended",
+        "integrity_error", "stop_unconfirmed", "stimulus_unavailable", "start_failed",
+    ):
         status = "interrupted_valid"
         details = f"Integrity verified (SHA-256 and samples match), but session ended with reason {term_reason!r}."
     else:
