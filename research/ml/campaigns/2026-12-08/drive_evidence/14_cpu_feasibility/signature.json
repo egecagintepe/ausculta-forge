@@ -1,0 +1,17 @@
+{
+  "m10_audit_sha256": "31133ff4b898ec9b3f6efe02c706b473c8e5cce21f7dc968af923b9287dfc442",
+  "m9_audit_sha256": "cd46f6214df68e92ea8c1c7ebaf2d79eb1e1e8179d29619a0599e1d917b9f0a7",
+  "ast_checkpoint_sha256": "64c2a3ce78385480ed7a10933942ce392162b86e847e6d005a96ebd00cbe28a9",
+  "ast_seed": 51,
+  "m1_model_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+  "m2_model_sha256": "cf1320e3596b8994abaaf9890be56c0642bc9d510b88f1633afc23e30d5d0fb4",
+  "m3_model_sha256": "1123e8c2a29e0ff2e6a11654c15923b99482927a9e84f7f5b0a51752e822a795",
+  "base_revision": "f826b80d28226b62986cc218e5cec390b1096902",
+  "selection": "8 evenly spaced sorted validation patient IDs, no label filtering beyond original M9",
+  "thread_counts": [
+    1,
+    2
+  ],
+  "source_sha256": "93302c856e7e7ab83f2773dcc886a3d3f7d8b1e4d11ff12053e6fe317fdd4d83",
+  "test_evaluated": false
+}
