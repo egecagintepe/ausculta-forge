@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "windows_native": true,
+  "model_absent_core_working": true,
+  "unicode_data_path": true,
+  "auth_protected": true,
+  "backend_restart": true,
+  "persistent_history": true,
+  "backend_cleanup": true,
+  "installer_executed": false,
+  "confirmed_device": "SIMULATED_ESP32_S3",
+  "samples": 480000,
+  "duration_nominal_s": 10,
+  "termination": "completed",
+  "wav_sha256": "dbc8817223b481c9e2247c0851d2e9b0a9ec9e60b4d57805ffc63f217883a17c",
+  "session_manifest": true,
+  "analysis": true,
+  "replay": true,
+  "real_reference_opened": true,
+  "virtual_campaign": "7/7",
+  "evidence_zip": true
+}
