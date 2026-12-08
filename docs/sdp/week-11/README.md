@@ -15,3 +15,7 @@
 
 - See [decisions.md](decisions.md) and [`PROGRESS_ASOF_2026-11-17.md`](../PROGRESS_ASOF_2026-11-17.md).
 - Physical repeatability measurements await phantom + live G2 recordings.
+
+## 8 Aralık hazırlık durumu
+
+Kaan'ın 2 Aralık 10 tekrar kanıtı mevcut. Ege'nin G3 ve host hazırlığı çevrimdışı doğrulandı. Ozan'ın USB stres, geri dönüş ve 30 dakika fiziksel kabulü ile Kaan'ın yeni kuplaj ve temas kaybı ölçümleri laboratuvar turunda açık. [Week 11 kapanış ve kampanya](../../lab/2026-12-08/W11_PRELAB_CLOSEOUT.md)

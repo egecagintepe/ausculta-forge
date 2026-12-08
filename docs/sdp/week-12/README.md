@@ -15,3 +15,7 @@
 
 - See [decisions.md](decisions.md) and [`PROGRESS_ASOF_2026-11-17.md`](../PROGRESS_ASOF_2026-11-17.md).
 - Keep synthetic quality-detection verification strictly separated from future physical mains/artifact recordings.
+
+## Week 11 devri
+
+Kaan eşleşmiş sessiz taban, 50 Hz karşılaştırması ve fiziksel kuplajı kaydeder. Ozan G2/G3 kimliğini, geri dönüşü, fiziksel dayanımı ve protokol kanıtını inceler. Ege arşiv sağlandığında 2 Aralık DSP karşılaştırmasını tekrar üretir ve yeni fiziksel temas kaybını ayrı kanıt olarak değerlendirir. [Fiziksel kabul kapıları](../../lab/2026-12-08/W11_PRELAB_CLOSEOUT.md)

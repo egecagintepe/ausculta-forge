@@ -15,13 +15,14 @@ from typing import Any
 
 import numpy as np
 import scipy.signal
-from scipy.io import wavfile
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "software"))
 
 from pcg_app.wednesday_orchestrator import record_g2_session
+from pcg_core.metrology.w11_suite import load_wav_float
+from pcg_core.scientific.contact_loss import contact_loss_intervals
 from pcg_core.scientific.signal_quality import assess_signal_quality
 from tools.hardware.run_phantom_pcg_experiment import PlaybackController
 
@@ -42,8 +43,10 @@ def _run_countdown() -> None:
 
 
 def evaluate_contact_loss_wav(wav_path: Path) -> dict[str, Any]:
-    sr, x = wavfile.read(str(wav_path))
-    xf = x.astype(np.float64) / (32767.0 if x.dtype == np.int16 else 1.0)
+    sr, xf = load_wav_float(wav_path)
+    config_path = REPO_ROOT / "docs/lab/2026-12-08/contact_loss_candidate.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    intervals = contact_loss_intervals(xf, sr, **config["parameters"])
     sos = scipy.signal.butter(4, [20.0, 500.0], btype="bandpass", fs=sr, output="sos")
     xb = scipy.signal.sosfiltfilt(sos, xf)
 
@@ -64,13 +67,15 @@ def evaluate_contact_loss_wav(wav_path: Path) -> dict[str, Any]:
         "loss_to_contact_rms_ratio": drop_ratio,
         "window_detector_loss_is_silent": bool(q_loss.morphology_evidence["is_silent"]),
         "window_detector_normal_is_silent": bool(q_norm.morphology_evidence["is_silent"]),
+        "offline_calibrated_intervals_s": intervals,
+        "offline_calibrated_intersects_cue": any(min(end, 5) > max(start, 3) for start, end in intervals),
         "contact_drop_observed": bool(r_loss < 0.7 * min(r_norm1, r_norm2)),
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", default="COM10")
+    parser.add_argument("--port", required=True)
     parser.add_argument("--operator", default="Kaan_Ozan_Ege")
     parser.add_argument("--out-dir", type=Path, default=REPO_ROOT / "experiments/w11_lab/dec02_contact_loss")
     args = parser.parse_args()
