@@ -37,6 +37,11 @@
     ],
     "resources": [
       "../../dist_backend/auscultaforge-backend/**/*"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "compression": "zlib"
+      }
+    }
   }
 }
