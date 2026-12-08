@@ -1,0 +1,149 @@
+{
+  "status": "M5_ENCODER_PROBE_VALIDATION_COMPLETE",
+  "research_only": true,
+  "test_evaluated": false,
+  "train_patients": 607,
+  "validation_patients": 133,
+  "validation_linked_groups": 123,
+  "summary": {
+    "wav2vec2": {
+      "auroc": {
+        "mean": 0.8154195011337869,
+        "sd_across_seeds": 0.003407024762203344,
+        "per_seed": [
+          0.8115646258503402,
+          0.8180272108843538,
+          0.8166666666666667
+        ]
+      },
+      "average_precision": {
+        "mean": 0.7040484828412334,
+        "sd_across_seeds": 0.0014484111717666106,
+        "per_seed": [
+          0.7057158700334989,
+          0.7031018295806177,
+          0.7033277489095836
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.6952380952380951,
+        "sd_across_seeds": 1.3597399555105182e-16,
+        "per_seed": [
+          0.6952380952380952,
+          0.6952380952380952,
+          0.6952380952380952
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.5454545454545454,
+        "sd_across_seeds": 0.0,
+        "per_seed": [
+          0.5454545454545454,
+          0.5454545454545454,
+          0.5454545454545454
+        ]
+      }
+    },
+    "ast": {
+      "auroc": {
+        "mean": 0.8665532879818594,
+        "sd_across_seeds": 0.0017119805975670593,
+        "per_seed": [
+          0.8649659863945578,
+          0.8683673469387755,
+          0.866326530612245
+        ]
+      },
+      "average_precision": {
+        "mean": 0.7865745988408838,
+        "sd_across_seeds": 0.006437424671368386,
+        "per_seed": [
+          0.7792363217101764,
+          0.7912697505466243,
+          0.7892177242658502
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.7333333333333334,
+        "sd_across_seeds": 0.041239304942116105,
+        "per_seed": [
+          0.7095238095238096,
+          0.780952380952381,
+          0.7095238095238096
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.6272809394760613,
+        "sd_across_seeds": 0.07259905823956274,
+        "per_seed": [
+          0.5853658536585366,
+          0.7111111111111111,
+          0.5853658536585366
+        ]
+      }
+    }
+  },
+  "paired_auroc_delta_ast_minus_wav2vec2_per_seed": [
+    0.053401360544217624,
+    0.05034013605442167,
+    0.04965986394557831
+  ],
+  "paired_auroc_delta_mean": 0.051133786848072536,
+  "paired_linked_group_bootstrap_95pct_ci": [
+    -0.029286703093870874,
+    0.13743322713454298
+  ],
+  "bootstrap_valid_replicates": 1000,
+  "gpu": "NVIDIA L4",
+  "session_seconds": 65.59628474199963,
+  "signature": {
+    "config": {
+      "seeds": [
+        51,
+        73,
+        97
+      ],
+      "epochs": 12,
+      "batch_patients": 4,
+      "clips_per_patient": 4,
+      "clip_seconds": 4,
+      "fs": 16000,
+      "head_lr": 0.0003,
+      "weight_decay": 0.001,
+      "warmup_fraction": 0.1,
+      "minimum_lr_fraction": 0.1,
+      "grad_clip": 1.0,
+      "patience": 5,
+      "min_delta": 0.0001,
+      "encoder_batch_clips": 4,
+      "max_session_seconds": 2400
+    },
+    "models": {
+      "wav2vec2": "facebook/wav2vec2-base",
+      "ast": "MIT/ast-finetuned-audioset-10-10-0.4593"
+    },
+    "revisions": {
+      "wav2vec2": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+      "ast": "f826b80d28226b62986cc218e5cec390b1096902"
+    },
+    "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+    "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+    "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cu130",
+    "recipe": "paired_frozen_bag_mean_v1",
+    "ast_pooling": "official_pooler_output",
+    "wav2vec2_pooling": "mean_last_hidden_state"
+  },
+  "training_source_sha256": "45fbe59e1b885c1c09c3c08bca465f55b6d438611c9c1a1e73681cf3f0a54471",
+  "limitations": [
+    "Development validation only; test remains locked",
+    "Frozen encoders only; AST LoRA not trained here",
+    "Same patient clips and head, different encoder-native preprocessing and pooling; comparison is of end-to-end frozen representation recipes, not architecture alone",
+    "Four deterministic 4s clips may miss local murmurs; AST pads clips to its pretrained spectrogram length",
+    "4 kHz original recordings upsampled to 16 kHz; no extra information",
+    "Pretraining corpora differ; overlap with public recordings has not been independently audited",
+    "Do not equate these head-only results with M4 v3 adapted LoRA",
+    "No clinical or physical sensor claims"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "original_git_blob": "018386468927f55b527fc2fca382079246a6a8b4",
+  "repair_source_sha256": "45fbe59e1b885c1c09c3c08bca465f55b6d438611c9c1a1e73681cf3f0a54471",
+  "reason": "AST feature extractor/model use input_values, not input_features",
+  "wav2vec2_cache_policy": "unchanged signature and verified existing cache/checkpoints",
+  "test_evaluated": false
+}
