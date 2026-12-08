@@ -1,0 +1,31 @@
+{
+  "run_id": "af_ai_preflight_20261208",
+  "status": "PREFLIGHT_ONLY_NOT_TRAINED",
+  "environment": {
+    "timestamp_utc": "2026-12-08T08:40:47.449065+00:00",
+    "python": "3.13.18",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch_version": "2.14.1+cpu",
+    "numpy_version": "2.4.6",
+    "transformers_version": "5.24.1",
+    "peft_version": "0.22.0",
+    "cuda_device": null,
+    "cuda_device_memory_gb": null,
+    "repo_commit": "c48b41c4c156f499e4c0fd347dc8deeadb93ea18"
+  },
+  "historical_model_id": "af_murmur_mil_1.0",
+  "historical_metrics_record_sha256": "7c788a5fef982eead586e3de44c16c2216481b45eb94100becccfadf8c245a30",
+  "historical_test_count": 132,
+  "model_bytes_verified_here": false,
+  "official_dataset_csv_downloaded": true,
+  "compute_units_planned": {
+    "audit_and_reproducibility": 25,
+    "segmentation": 75,
+    "denoising": 110,
+    "quality_detector": 55,
+    "lora_representation": 70,
+    "cpu_release": 25,
+    "reserve": 40
+  },
+  "ethics": "research_only_no_clinical_claims"
+}

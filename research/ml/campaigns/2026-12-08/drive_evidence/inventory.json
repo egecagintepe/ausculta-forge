@@ -1,0 +1,97 @@
+[
+  {
+    "path": "00_preflight/af_ai_preflight_20261208_manifest.json",
+    "bytes": 1031,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "01_data/circor_data_audit_v1.json",
+    "bytes": 1375,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "01_data/circor_archive_v1.json",
+    "bytes": 196,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "02_heartseg/pilot_summary.json",
+    "bytes": 3012,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "02_heartseg/history.json",
+    "bytes": 13778,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "02_heartseg/validation_envelope_baseline.json",
+    "bytes": 824,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "02_heartseg/signature.json",
+    "bytes": 726,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "03_heartclean/pilot_summary.json",
+    "bytes": 4042,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "03_heartclean/history.json",
+    "bytes": 1983,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "03_heartclean/signature.json",
+    "bytes": 827,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "04_heartqc/pilot_summary.json",
+    "bytes": 3608,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "04_heartqc/history.json",
+    "bytes": 1032,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "04_heartqc/signature.json",
+    "bytes": 613,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "05_lora_pilot/audit.json",
+    "bytes": 3893,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "05_lora_pilot/signature.json",
+    "bytes": 670,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "06_lora_extended/audit.json",
+    "bytes": 3666,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "06_lora_extended/signature.json",
+    "bytes": 750,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "07_lora_stability/audit.json",
+    "bytes": 3998,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  },
+  {
+    "path": "07_lora_stability/signature.json",
+    "bytes": 859,
+    "status": "retrieved and JSON parsed; byte count matches Drive metadata"
+  }
+]
