@@ -1,4 +1,3 @@
-
 requirement,area,status,evidence,remaining_gate
 FW-01,G2 rollback,VERIFIED_BINARY_HASH,BASELINE_RUN_20261208.md,sdkconfig source manifest variance
 FW-02:G3-11,G3 software,VERIFIED_OFFLINE,../../lab/2026-12-08/g3_model_validation.json,on-board I2S DMA USB and authorized recovery
