@@ -141,7 +141,7 @@ function createTestWav(sampleRate: number, sampleCount: number): ArrayBuffer {
 }
 
 // =========================================================================
-// Test 1: Real CirCor profile decoding (40058_AV.wav: 4000 Hz, 11.888s)
+// Test 1: Generated CirCor-format profile decoding (40058_AV.wav: 4000 Hz, 11.888s)
 // =========================================================================
 {
   const fs = 4000;
@@ -153,7 +153,7 @@ function createTestWav(sampleRate: number, sampleCount: number): ArrayBuffer {
   assert.equal(decoded.raw.length, 47552, 'Exact raw sample count must be 47,552');
   assert.equal(Math.round(decoded.duration * 1000) / 1000, 11.888, 'Duration must be 11.888s');
   assert.equal(audioEngine.getDuration(), 11.888, 'AudioEngine duration must match source duration');
-  console.log('✓ Test 1: Real CirCor 40058_AV.wav (4000 Hz, 11.888s) accurately decoded');
+  console.log('✓ Test 1: Generated 4000 Hz, 11.888 s WAV accurately decoded');
 }
 
 // =========================================================================

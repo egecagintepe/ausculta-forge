@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">AuscultaForge mark</title>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#572A31"/>
+  <path d="M92 256h70c25 0 42-16 51-39l19-51 49 181 35-90h104" fill="none" stroke="#F6EEE1" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="383" cy="158" r="22" fill="#D5A76D"/>
+</svg>

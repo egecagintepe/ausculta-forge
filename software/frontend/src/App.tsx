@@ -8,6 +8,8 @@ import { SamplesView } from './components/SamplesView';
 import { DeviceView } from './components/DeviceView';
 import { SettingsView } from './components/SettingsView';
 import { AnalysisWorkbench } from './components/AnalysisWorkbench';
+import { LabCampaignView } from './components/LabCampaignView';
+import { ResearchErrorBoundary } from './components/ResearchErrorBoundary';
 import { ResearchLabView } from './components/ResearchLabView';
 import { DiagnosticsDrawer } from './components/DiagnosticsDrawer';
 import { ConfirmDiscardDialog, SaveAsDialog, ToastNotification, ToastInfo } from './components/Dialogs';
@@ -126,50 +128,7 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastInfo[]>([]);
 
   // Telemetry Log history
-  const [logs, setLogs] = useState<DiagnosticLogEvent[]>([
-    {
-      id: 'log-1',
-      timestamp: '16:42:10',
-      severity: 'info',
-      message: 'App started (v0.1 Windows x64)',
-      component: 'Core'
-    },
-    {
-      id: 'log-2',
-      timestamp: '16:42:12',
-      severity: 'warning',
-      message: 'Device scan initiated (No hardware found)',
-      component: 'Hardware'
-    },
-    {
-      id: 'log-3',
-      timestamp: '16:43:05',
-      severity: 'info',
-      message: 'File opened: normal_sample_01.wav',
-      component: 'FileIO'
-    },
-    {
-      id: 'log-4',
-      timestamp: '16:43:06',
-      severity: 'info',
-      message: 'Waveform buffer precomputed (15.0s)',
-      component: 'DSP'
-    },
-    {
-      id: 'log-5',
-      timestamp: '16:43:18',
-      severity: 'info',
-      message: 'Playback ready at 00:08.40',
-      component: 'AudioEngine'
-    },
-    {
-      id: 'log-6',
-      timestamp: '16:43:26',
-      severity: 'info',
-      message: 'Filter set to Narrow (20–200 Hz Dev Preset)',
-      component: 'DSP'
-    }
-  ]);
+  const [logs, setLogs] = useState<DiagnosticLogEvent[]>([]);
 
   const addLog = useCallback((message: string, severity: 'info' | 'warning' | 'error' = 'info', component: string = 'System') => {
     const d = new Date();
@@ -1218,12 +1177,16 @@ DSP Filter: Preset ${filterPreset} (Active DSP Pipeline)`;
           )}
 
           {currentDestination === 'research' && (
-            <ResearchLabView
-              isDark={isDark}
-              backendConnected={backendConnected}
-              addToast={addToast}
-            />
+            <ResearchErrorBoundary fallbackTitle="Research view could not open">
+              <ResearchLabView
+                isDark={isDark}
+                backendConnected={backendConnected}
+                addToast={addToast}
+              />
+            </ResearchErrorBoundary>
           )}
+
+          {currentDestination === 'campaign' && <LabCampaignView backendConnected={backendConnected} />}
 
           {currentDestination === 'settings' && (
 

@@ -275,10 +275,20 @@ impl BackendManager {
         initial_args.push("--parent-pid".to_string());
         initial_args.push(current_pid.to_string());
 
-        let appdata_dir = std::env::var("APPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from("."));
-        let handshake_path = appdata_dir.join("AuscultaForge").join("handshake.json");
+        let data_dir = std::env::var_os("AUSCULTAFORGE_DATA_DIR")
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from);
+        let handshake_root = data_dir.clone().unwrap_or_else(|| {
+            std::env::var_os("APPDATA")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("."))
+                .join("AuscultaForge")
+        });
+        if let Some(directory) = data_dir {
+            initial_args.push("--user-data-dir".to_string());
+            initial_args.push(directory.to_string_lossy().to_string());
+        }
+        let handshake_path = handshake_root.join(format!("handshake-{current_pid}.json"));
         initial_args.push("--handshake-file".to_string());
         initial_args.push(handshake_path.to_string_lossy().to_string());
 

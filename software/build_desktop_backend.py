@@ -58,6 +58,8 @@ def build_backend(output_dir: Path | str = None) -> Path:
         "--noconfirm",
         "--clean",
         "--onedir",
+        "--exclude-module",
+        "torch",
         "--name",
         "auscultaforge-backend",
         "--distpath",

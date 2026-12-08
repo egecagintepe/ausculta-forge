@@ -1,3 +1,18 @@
+export interface LabStep {
+  id: string;
+  label: string;
+  label_tr: string;
+  scenario: string;
+  physical_status: 'NOT_EXECUTED';
+}
+
+export interface LabAttempt {
+  attempt_id: string;
+  step_id: string;
+  status: 'VIRTUAL_PASS' | 'VIRTUAL_FAIL';
+  physical_status: 'NOT_EXECUTED';
+}
+
 /**
  * AuscultaForge — Local Python Bridge WebSocket & REST API Client.
  *
@@ -1141,6 +1156,24 @@ class BridgeClient {
     } catch {
       return null;
     }
+  }
+
+  public async getLabCampaign(): Promise<{ steps: LabStep[]; attempts: LabAttempt[] }> {
+    const response = await this.request('/lab/campaign');
+    if (!response.ok) throw new Error('Unable to load the lab campaign.');
+    return response.json();
+  }
+
+  public async rehearseLabStep(step: string): Promise<LabAttempt> {
+    const response = await this.request(`/lab/campaign/${encodeURIComponent(step)}/rehearse`, { method: 'POST' });
+    if (!response.ok) throw new Error('Rehearsal failed. Check the backend diagnostics.');
+    return response.json();
+  }
+
+  public async exportLabCampaign(): Promise<Blob> {
+    const response = await this.request('/lab/campaign/export');
+    if (!response.ok) throw new Error('Unable to export the lab campaign.');
+    return response.blob();
   }
 
   public async listBenchScenarios(): Promise<VirtualBenchScenarioSummary[]> {

@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/brand/logo-mark.svg" width="72" alt="AuscultaForge mark" />
+
 # AuscultaForge
 
 **Smart Digital Stethoscope — Phonocardiographic (`20–500 Hz`) Acquisition, DSP & Quality Metrology Platform**

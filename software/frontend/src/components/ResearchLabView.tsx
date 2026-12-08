@@ -282,13 +282,13 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
                 <div>
                   <span className="text-[10px] text-[var(--on-surface-variant)] block">OPERATING THRESHOLD</span>
                   <strong className="text-[var(--accent-oxblood)]">
-                    τ* = {selectedModel.threshold ? selectedModel.threshold.toFixed(2) : '0.52'}
+                    τ* = {selectedModel.threshold != null ? selectedModel.threshold.toFixed(2) : 'Unavailable'}
                   </strong>
                 </div>
                 <div>
                   <span className="text-[10px] text-[var(--on-surface-variant)] block">TRAINED CHECKPOINT</span>
                   <strong className="text-[var(--on-surface)]">
-                    Epoch {selectedModel.metrics_summary.best_epoch || 6} (Frozen)
+                    Epoch {selectedModel.metrics_summary.best_epoch ?? 'Unavailable'}
                   </strong>
                 </div>
               </div>
@@ -432,7 +432,9 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
             <div className="flex items-center gap-2 text-[10px] font-mono-code text-[var(--on-surface-variant)]">
               <Clock size={12} />
-              <span>Offline CPU execution ~300ms · 3 temporal offsets ensembled</span>
+              <span>{prediction?.inference_wall_ms != null
+                ? 'CPU inference ' + prediction.inference_wall_ms.toFixed(1) + ' ms'
+                : 'Local CPU inference'}</span>
             </div>
 
             <button
@@ -443,14 +445,14 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
                 isRunningInference ||
                 recordingPaths.length === 0 ||
                 (!isCirCorGroup && !sameSubjectAttestation) ||
-                selectedModel.status !== 'AVAILABLE'
+                selectedModel?.status !== 'AVAILABLE'
               }
               className={`px-4 py-2 rounded-lg font-mono-code text-xs font-bold text-white flex items-center gap-2 transition-all cursor-pointer shadow-xs ${
                 !backendConnected ||
                 isRunningInference ||
                 recordingPaths.length === 0 ||
                 (!isCirCorGroup && !sameSubjectAttestation) ||
-                selectedModel.status !== 'AVAILABLE'
+                selectedModel?.status !== 'AVAILABLE'
                   ? 'bg-[var(--surface-muted)] text-[var(--on-surface-variant)]/50 cursor-not-allowed'
                   : 'bg-[var(--accent-oxblood)] hover:opacity-90'
               }`}

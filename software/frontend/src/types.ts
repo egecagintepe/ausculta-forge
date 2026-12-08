@@ -1,4 +1,4 @@
-export type NavigationDestination = 'home' | 'live' | 'samples' | 'device' | 'settings' | 'analysis' | 'research';
+export type NavigationDestination = 'home' | 'live' | 'samples' | 'device' | 'settings' | 'analysis' | 'research' | 'campaign';
 
 export type AudioSourceType = 'none' | 'file' | 'device' | 'sample' | 'session' | 'synthetic';
 
@@ -944,6 +944,9 @@ export interface ResearchPredictionResponse {
   score_interpretation: string;
   model_id: string;
   model_version: string;
+  artifact_sha256?: string;
+  input_sha256?: string[];
+  inference_wall_ms?: number;
   task: string;
   patient_identifier: string;
   subject_integrity: SubjectIntegrityInfo;
