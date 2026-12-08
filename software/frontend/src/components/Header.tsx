@@ -98,9 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const bridgeLabel = backendConnected
-    ? (sampleRate ? `PYTHON BRIDGE · ${(sampleRate / 1000).toFixed(1)} kHz` : 'PYTHON BRIDGE · ONLINE')
-    : 'BRIDGE STANDBY';
+  const bridgeLabel = backendConnected ? 'PYTHON BRIDGE · ONLINE' : 'BRIDGE STANDBY';
   return (
     <header
       id="app-header"
