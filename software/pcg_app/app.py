@@ -52,9 +52,15 @@ from .diagnostics.correlation_engine import RootCauseCorrelationEngine
 from .diagnostics.support_bundle import DiagnosticsSupportBundleExporter
 from .diagnostics.fault_injection_lab import FaultInjectionLab
 from .ml import (
+    BundleVerificationError,
+    FeatureDisabledError,
+    JobNotFoundError,
+    QueueFullError,
+    ResearchAIJobRunner,
     ResearchModelRegistry,
     ResearchInferenceService,
     AudioValidationError,
+    SignalInputError,
     SubjectIntegrityError,
     UnauthorizedPathError,
     ModelUnavailableError,
@@ -90,6 +96,7 @@ def create_app(
         sessions_dir=sessions_dir,
     )
     origins = list(allowed_origins) if allowed_origins is not None else list(DEFAULT_ALLOWED_ORIGINS)
+    research_ai_runner = ResearchAIJobRunner()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -97,6 +104,7 @@ def create_app(
         await manager.start_streaming_task()
         yield
         # Shutdown
+        research_ai_runner.shutdown()
         engine = manager.device_runtime.canonical_engine
         if engine and engine.is_running:
             await asyncio.wrap_future(engine.disconnect())
@@ -110,6 +118,7 @@ def create_app(
     )
     app.state.stream_manager = manager
     app.state.analysis_service = analysis
+    app.state.research_ai_runner = research_ai_runner
 
     # Permit strictly local frontend origins (loopback only)
     app.add_middleware(
@@ -273,6 +282,25 @@ def create_app(
         model_id: Optional[str] = Field(default="af_murmur_mil_1.0", description="ID of the research model")
         patient_identifier: Optional[str] = Field(default=None, description="Optional patient/subject identifier")
         same_subject_attestation: Optional[bool] = Field(default=False, description="User attestation that all recordings belong to the same person")
+
+    class ResearchAIFeatureFlagRequest(BaseModel):
+        enabled: bool
+
+    class ResearchAIImportBundleRequest(BaseModel):
+        zip_path: str
+        target_root: Optional[str] = None
+
+    class ResearchAIJobRequest(BaseModel):
+        input_mode: str = Field(..., description="synthetic_fixture | wav_files | session")
+        file_paths: Optional[list[str]] = None
+        session_id: Optional[str] = None
+        run_ast: bool = False
+        num_threads: int = Field(default=2, ge=1, le=8)
+        same_subject_attestation: bool = False
+        recording_metadata: Optional[list[dict[str, Any]]] = None
+
+    class ResearchAISyntheticVerifyRequest(BaseModel):
+        num_threads: int = Field(default=2, ge=1, le=8)
 
 
 
@@ -1086,6 +1114,7 @@ def create_app(
     # ML Research Lab Endpoints
     ml_registry = ResearchModelRegistry()
     ml_service = ResearchInferenceService(registry=ml_registry)
+    ml_service.add_allowed_directory(Path(manager.sessions_dir).resolve())
 
     @app.get("/api/research/ml/models")
     def api_list_research_models() -> list[dict[str, Any]]:
@@ -1119,6 +1148,135 @@ def create_app(
             # Avoid leaking local drive paths in unexpected exception text
             sanitized = str(e).replace("\\", "/")
             raise HTTPException(status_code=500, detail=f"Research inference failed: {sanitized}")
+
+    # M11B Offline Dual-Branch Research AI Endpoints (Feature Flag OFF by default)
+    @app.get("/api/research/ai/status")
+    def api_research_ai_status() -> dict[str, Any]:
+        return research_ai_runner.get_status_summary()
+
+    @app.post("/api/research/ai/feature-flag")
+    def api_research_ai_feature_flag(req: ResearchAIFeatureFlagRequest) -> dict[str, Any]:
+        research_ai_runner.set_enabled(req.enabled)
+        return research_ai_runner.get_status_summary()
+
+    @app.post("/api/research/ai/import-bundle")
+    async def api_research_ai_import_bundle(req: ResearchAIImportBundleRequest) -> dict[str, Any]:
+        if "\x00" in req.zip_path or (req.target_root and "\x00" in req.target_root):
+            raise HTTPException(status_code=400, detail="Invalid path format: Null bytes detected.")
+        try:
+            return await asyncio.to_thread(
+                research_ai_runner.import_bundle,
+                req.zip_path,
+                req.target_root,
+            )
+        except BundleVerificationError as bve:
+            raise HTTPException(status_code=400, detail=f"{bve.code}: {bve.message}")
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Bundle import failed: {str(e).replace(chr(92), '/')}")
+
+    @app.post("/api/research/ai/unload")
+    def api_research_ai_unload() -> dict[str, Any]:
+        return research_ai_runner.unload_ast()
+
+    @app.post("/api/research/ai/verify-synthetic")
+    async def api_research_ai_verify_synthetic(
+        req: Optional[ResearchAISyntheticVerifyRequest] = None,
+    ) -> dict[str, Any]:
+        threads = req.num_threads if req else 2
+        try:
+            return await asyncio.to_thread(
+                research_ai_runner.verify_synthetic_fixture,
+                num_threads=threads,
+            )
+        except FeatureDisabledError as fde:
+            raise HTTPException(status_code=403, detail=str(fde))
+        except BundleVerificationError as bve:
+            raise HTTPException(status_code=400, detail=f"{bve.code}: {bve.message}")
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Synthetic verification failed: {str(e).replace(chr(92), '/')}")
+
+    @app.post("/api/research/ai/jobs")
+    def api_research_ai_submit_job(req: ResearchAIJobRequest) -> dict[str, Any]:
+        try:
+            resolved_recordings: list[dict[str, Any]] = []
+            if req.input_mode == "wav_files":
+                paths = req.file_paths or []
+                if not paths:
+                    raise AudioValidationError("At least one WAV path must be provided for 'wav_files' mode.")
+                validated = ml_service.validate_research_ai_paths(
+                    paths,
+                    same_subject_attestation=bool(req.same_subject_attestation),
+                    require_subject_integrity=bool(req.run_ast),
+                )
+                meta_list = req.recording_metadata or []
+                for idx, item in enumerate(validated):
+                    meta = meta_list[idx] if idx < len(meta_list) and isinstance(meta_list[idx], dict) else {}
+                    resolved_recordings.append(
+                        {
+                            "file_path": item["file_path"],
+                            "recording_id": str(meta.get("recording_id") or item["file_name"]),
+                            "auscultation_site": str(meta.get("auscultation_site") or "unspecified"),
+                        }
+                    )
+            elif req.input_mode == "session":
+                sid = (req.session_id or "").strip()
+                if not sid or not validate_session_id(sid):
+                    raise AudioValidationError("Valid session_id is required for 'session' mode.")
+                sess_wav = (Path(manager.sessions_dir).resolve() / sid / "raw.wav").resolve()
+                if not sess_wav.is_file():
+                    raise AudioValidationError(f"Session '{sid}' raw.wav not found.")
+                if req.run_ast and not req.same_subject_attestation:
+                    raise SubjectIntegrityError(
+                        "Explicit same-subject attestation is required when running AST on a recorded session."
+                    )
+                meta0 = (req.recording_metadata or [{}])[0] if req.recording_metadata else {}
+                resolved_recordings.append(
+                    {
+                        "file_path": str(sess_wav),
+                        "recording_id": sid,
+                        "auscultation_site": str(meta0.get("auscultation_site") or "session_recording"),
+                    }
+                )
+
+            rec = research_ai_runner.submit_job(
+                input_mode=req.input_mode,
+                resolved_recordings=resolved_recordings,
+                run_ast=req.run_ast,
+                num_threads=req.num_threads,
+            )
+            return rec.to_dict()
+        except FeatureDisabledError as fde:
+            raise HTTPException(status_code=403, detail=str(fde))
+        except QueueFullError as qfe:
+            raise HTTPException(status_code=429, detail=str(qfe))
+        except (SubjectIntegrityError, UnauthorizedPathError, AudioValidationError, SignalInputError) as ve:
+            raise HTTPException(status_code=400, detail=str(ve))
+        except BundleVerificationError as bve:
+            raise HTTPException(status_code=400, detail=f"{bve.code}: {bve.message}")
+
+    @app.get("/api/research/ai/jobs/{job_id}")
+    def api_research_ai_get_job(job_id: str) -> dict[str, Any]:
+        try:
+            return research_ai_runner.get_job(job_id).to_dict()
+        except JobNotFoundError as jnf:
+            raise HTTPException(status_code=404, detail=str(jnf))
+
+    @app.post("/api/research/ai/jobs/{job_id}/cancel")
+    def api_research_ai_cancel_job(job_id: str) -> dict[str, Any]:
+        try:
+            return research_ai_runner.cancel_job(job_id)
+        except JobNotFoundError as jnf:
+            raise HTTPException(status_code=404, detail=str(jnf))
+
+    @app.get("/api/research/ai/jobs/{job_id}/audio/{variant}")
+    def api_research_ai_job_audio(job_id: str, variant: str):
+        try:
+            wav_path = research_ai_runner.get_job_audio_path(job_id, variant)
+            return FileResponse(path=str(wav_path), media_type="audio/wav", filename=f"{job_id}_{variant}.wav")
+        except JobNotFoundError as jnf:
+            raise HTTPException(status_code=404, detail=str(jnf))
+        except SignalInputError as sie:
+            raise HTTPException(status_code=400, detail=str(sie))
 
 
 

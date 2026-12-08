@@ -258,10 +258,169 @@ class ResearchModelRegistry:
             ),
         )
 
+    def _transformers_available(self) -> bool:
+        try:
+            import safetensors  # noqa: F401
+            import transformers  # noqa: F401
+            return True
+        except (ImportError, Exception):
+            return False
+
+    def get_m11b_bundle_registrations(self, bundle_dir: Path | None = None) -> list[ModelRegistration]:
+        """Inspect and register the four M11B offline research bundle models."""
+        from .bundle_importer import (
+            BUNDLE_VERSION_V1,
+            BundleVerificationError,
+            default_bundle_dir,
+            verify_installed_bundle,
+        )
+
+        target_dir = Path(bundle_dir) if bundle_dir is not None else default_bundle_dir()
+        has_torch = self._torch_available()
+        has_transformers = self._transformers_available()
+
+        bundle_report = None
+        bundle_error: str | None = None
+        if not target_dir.exists():
+            small_status = ModelStatus.MISSING_ARTIFACT if has_torch else ModelStatus.DEPENDENCY_MISSING
+            ast_status = (
+                ModelStatus.MISSING_ARTIFACT if (has_torch and has_transformers) else ModelStatus.DEPENDENCY_MISSING
+            )
+        else:
+            try:
+                bundle_report = verify_installed_bundle(target_dir)
+                small_status = ModelStatus.AVAILABLE if has_torch else ModelStatus.DEPENDENCY_MISSING
+                ast_status = (
+                    ModelStatus.AVAILABLE if (has_torch and has_transformers) else ModelStatus.DEPENDENCY_MISSING
+                )
+            except BundleVerificationError as exc:
+                bundle_error = f"{exc.code}: {exc.message}"
+                if exc.code == "MISSING_ARCHIVE":
+                    small_status = ModelStatus.MISSING_ARTIFACT if has_torch else ModelStatus.DEPENDENCY_MISSING
+                    ast_status = (
+                        ModelStatus.MISSING_ARTIFACT
+                        if (has_torch and has_transformers)
+                        else ModelStatus.DEPENDENCY_MISSING
+                    )
+                else:
+                    small_status = ModelStatus.CORRUPTED_ARTIFACT
+                    ast_status = ModelStatus.CORRUPTED_ARTIFACT
+
+        contract = bundle_report.contract if bundle_report else None
+        manifest_meta = (
+            {
+                "bundle_version": BUNDLE_VERSION_V1,
+                "manifest_sha256": bundle_report.manifest_sha256,
+                "research_only": True,
+                "test_evaluated": False,
+                "bundle_error": bundle_error,
+            }
+            if bundle_report
+            else {"bundle_version": BUNDLE_VERSION_V1, "bundle_error": bundle_error}
+        )
+        disclaimer = (
+            "RESEARCH ONLY — NOT A CLINICAL DIAGNOSTIC DEVICE. "
+            "Development-only M11B offline weights; independent test set and physical transducer validation remain separate gates."
+        )
+
+        return [
+            ModelRegistration(
+                model_id="af_heartqc_v1",
+                name="HeartQC (M3 Signal Quality & Artefact Classifier)",
+                version="1.0.0-m11b",
+                task=ModelTaskType.QUALITY_ASSESSMENT,
+                status=small_status,
+                is_research_only=True,
+                description=(
+                    "8-class advisory signal quality classifier (unmodified, white, colored, hum, motion, "
+                    "mixed, contact_loss, clipping). Advisory routing only; never auto-rejects recordings."
+                ),
+                author="AuscultaForge ML Research Lab (M3 / M11B)",
+                dataset_provenance="CirCor v1.0.3 development subset with simulated controlled artefacts (M3)",
+                supported_inputs="[B, 1, 8000] normalized 2 kHz float32 (4.0 s window)",
+                threshold=None,
+                metrics_summary={"development_macro_f1": 0.9382, "development_accuracy": 0.9386},
+                manifest=manifest_meta,
+                artifact_path=str(target_dir / "heartqc_cpu.pt") if bundle_report else None,
+                nonclinical_disclaimer=disclaimer,
+            ),
+            ModelRegistration(
+                model_id="af_heartclean_v1",
+                name="HeartClean (M2 ResidualUNet1D Conditional Denoiser)",
+                version="1.0.0-m11b",
+                task=ModelTaskType.DEEP_DENOISING,
+                status=small_status,
+                is_research_only=True,
+                description=(
+                    "Conditional waveform denoiser invoked only on QC-predicted additive classes (1..5) "
+                    "for display and segmentation; bypassed on unmodified (0) and severe advisory (6..7)."
+                ),
+                author="AuscultaForge ML Research Lab (M2 / M11B)",
+                dataset_provenance="CirCor v1.0.3 development pairs with synthetic additive noise (M2)",
+                supported_inputs="[B, 1, 8000] normalized 2 kHz float32 (4.0 s window)",
+                threshold=None,
+                metrics_summary={"development_mean_snr_db": 12.1302},
+                manifest=manifest_meta,
+                artifact_path=str(target_dir / "heartclean_cpu.pt") if bundle_report else None,
+                nonclinical_disclaimer=disclaimer,
+            ),
+            ModelRegistration(
+                model_id="af_heartseg_tcn_v1",
+                name="HeartSeg (M1 WaveTCN Cardiac Cycle Segmenter)",
+                version="1.0.0-m11b",
+                task=ModelTaskType.PCG_SEGMENTATION,
+                status=small_status,
+                is_research_only=True,
+                description=(
+                    "100 Hz 4-state PCG segmenter (S1, systole, S2, diastole) operating on QC-routed "
+                    "1 kHz normalized waveforms."
+                ),
+                author="AuscultaForge ML Research Lab (M1 / M11B)",
+                dataset_provenance="CirCor v1.0.3 development segmentation subset (M1)",
+                supported_inputs="[B, 1, 4000] normalized 1 kHz float32 -> [B, 4, 400] logits at 100 Hz",
+                threshold=None,
+                metrics_summary={"development_event_f1": 0.9371, "development_frame_macro_f1": 0.8904},
+                manifest=manifest_meta,
+                artifact_path=str(target_dir / "heartseg_tcn_cpu.pt") if bundle_report else None,
+                nonclinical_disclaimer=disclaimer,
+            ),
+            ModelRegistration(
+                model_id="af_ast_research_seed51_v1",
+                name="AST LoRA Merged Encoder + Head (Seed 51 Single Model)",
+                version="1.0.0-m11b",
+                task=ModelTaskType.MURMUR_DETECTION,
+                status=ast_status,
+                is_research_only=True,
+                description=(
+                    "Optional offline research classifier over independent M8 spectral-subtraction DSP "
+                    "4-clip bags (16 kHz resampled). Single seed 51 only — NOT equivalent to M10 3-seed ensemble."
+                ),
+                author="AuscultaForge ML Research Lab (M6/M9/M11B Seed 51)",
+                dataset_provenance=(
+                    "CirCor v1.0.3 development validation only (607 train / 133 val bags); test locked"
+                ),
+                supported_inputs="4 x 4.0 s 2 kHz clips -> fixed M8 DSP -> 16 kHz -> [1, 4, 1024, 128]",
+                threshold=None,
+                metrics_summary={
+                    "seed": contract.get("ast_seed", 51) if contract else 51,
+                    "single_seed_only": True,
+                    "equivalent_to_3seed_ensemble": False,
+                    "note": "Do NOT label single seed 51 score as 91% ensemble AUROC",
+                },
+                manifest=manifest_meta,
+                artifact_path=str(target_dir / "ast_encoder") if bundle_report else None,
+                nonclinical_disclaimer=(
+                    "RESEARCH ONLY — NOT A CLINICAL DIAGNOSTIC DEVICE. "
+                    "Single seed 51 uncalibrated score; do NOT interpret as 91% accuracy or medical diagnosis."
+                ),
+            ),
+        ]
+
     def list_models(self) -> list[ModelRegistration]:
         """Return all active and declared future models in the registry."""
         models: list[ModelRegistration] = [
             self.get_murmur_mil_registration(),
+            *self.get_m11b_bundle_registrations(),
             ModelRegistration(
                 model_id="af_filter_advisor_v1",
                 name="Deterministic PCG Filter Advisor",

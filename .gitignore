@@ -64,6 +64,8 @@ data/external/
 *.7z
 *.pt
 *.onnx
+*.safetensors
+research/ml/bundles/
 
 # Segmentation benchmark runs, models, and caches
 experiments/benchmarks/
