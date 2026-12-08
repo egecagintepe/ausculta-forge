@@ -1,0 +1,26 @@
+{
+  "provenance": "Transcribed from operator-pasted Colab final audit; not an independent rerun",
+  "research_only": true,
+  "test_evaluated": false,
+  "status": "PREFLIGHT_ONLY_NOT_TRAINED",
+  "timestamp_utc": "2026-12-08T08:36:15.920419+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "torch": "2.14.1+cpu",
+  "numpy": "2.4.6",
+  "transformers": "5.24.1",
+  "peft": "0.22.0",
+  "cuda_device": null,
+  "repo_sha": "c48b41c4c156f499e4c0fd347dc8deeadb93ea18",
+  "historical_model": "af_murmur_mil_1.0",
+  "historical_metrics_sha256": "7c788a5fef982eead586e3de44c16c2216481b45eb94100becccfadf8c245a30",
+  "historical_weight_hashes": {
+    "murmur_mil_cpu_pt": "60ee906eb204c5c5bc94d0285e0f6b25f7d2c9532b6394939d902813a86a49e0",
+    "weights_pt": "63728ddc49dc24399fc4c523ced67d3cf7aeb8046bca8a742a68f64609256280"
+  },
+  "historical_weights_verified_here": false,
+  "metadata_csv_sha256": "ed10e63a2079639d475f72473d0ca1cee49fa82ea7c23fff9c6c6e8b0621d205",
+  "drive_manifest": "preflight/af_ai_preflight_20261208_manifest.json",
+  "planned_compute_units": 400,
+  "actual_compute_consumption_not_measured": true
+}
