@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "real_ui": true,
+  "browser": "Edge headless",
+  "screenshots": "docs/design/screenshots",
+  "tests": [
+    "campaign simulated interlock",
+    "7 virtual checks",
+    "ZIP download",
+    "persistent attempt history",
+    "light and dark Turkish display",
+    "local CirCor WAV import",
+    "device/analysis/research/settings navigation",
+    "no browser page errors",
+    "no external network requests"
+  ],
+  "device_uid": null,
+  "source_type": "OFFLINE_REAL_WAV_AND_VIRTUAL_BENCH",
+  "evidence_recorded_utc": "2026-12-08T09:01:16.984318+00:00"
+}

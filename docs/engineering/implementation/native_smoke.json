@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "windows_native": true,
+  "model_absent_core_working": true,
+  "unicode_data_path": true,
+  "auth_protected": true,
+  "backend_restart": true,
+  "persistent_history": true,
+  "backend_cleanup": true,
+  "installer_executed": false,
+  "device_uid": null,
+  "source_type": "SOFTWARE_KNOWN_ANSWER",
+  "evidence_recorded_utc": "2026-12-08T09:04:14.661857+00:00"
+}

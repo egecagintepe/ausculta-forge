@@ -1,0 +1,83 @@
+{
+  "status": "EXPLORATORY_UNVALIDATED",
+  "timestamp_utc": "2026-12-08T08:59:58.640154+00:00",
+  "git_sha": "1cdea1d188f5abc5cbbbc4c705ab03266b632798",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "scipy": "1.17.1"
+  },
+  "algorithm_version": "w11-paired-dsp-v1",
+  "config": {
+    "sample_rate_hz": 4000,
+    "welch_stft_nperseg": 1024,
+    "window": "hann",
+    "overlap": 512,
+    "phase": "offline zero-phase bandpass",
+    "alignment_search_s": [
+      -1,
+      1
+    ],
+    "startup_mask_s": 0.5,
+    "tail_exclusion_s": 0.25,
+    "band_hz": [
+      20,
+      500
+    ],
+    "alternate_band_hz": [
+      25,
+      250
+    ],
+    "event_tolerance_ms": 80,
+    "self_floor_quantile": 0.1,
+    "quiet_floor_quantile": 0.5,
+    "relative_compensation_gain_limits": [
+      0.25,
+      4
+    ]
+  },
+  "config_sha256": "362054ee652b14514242df673e699a4dc58cf569127d53092c987239ec0e3d68",
+  "manifest_sha256": "f1470e22d1015e8fdc3b254b74012a5795836fe78e231d4d5cc618db3a881867",
+  "source_type": "GENERATED_SAMPLES",
+  "dataset_id": "inverted-lag-known-answer-42",
+  "simulated": true,
+  "device_uid": null,
+  "alignment_lag_ms": 125.0,
+  "results": {
+    "raw": {
+      "signed_ncc": -0.9436097142346394,
+      "quiet_baseline_snr_db_20_500": 28.455897945013874,
+      "coherence_20_500": 0.8963044594124026,
+      "envelope_f1": 1.0
+    },
+    "bandpass": {
+      "signed_ncc": -0.9988111874515726,
+      "quiet_baseline_snr_db_20_500": 28.870407338183178,
+      "coherence_20_500": 0.8962995687337142,
+      "envelope_f1": 0.9803921568627451
+    },
+    "bandpass_25_250": {
+      "signed_ncc": -0.9871526027928679,
+      "quiet_baseline_snr_db_20_500": 31.330424226134372,
+      "coherence_20_500": 0.8945656154968559,
+      "envelope_f1": 0.9803921568627451
+    },
+    "spectral_self_floor": {
+      "signed_ncc": -0.9957117106177584,
+      "quiet_baseline_snr_db_20_500": 37.08112385381591,
+      "coherence_20_500": 0.8913551186298334,
+      "envelope_f1": 0.96
+    },
+    "stationary_quiet_floor": {
+      "signed_ncc": -0.9988137890207094,
+      "quiet_baseline_snr_db_20_500": 31.9090966942146,
+      "coherence_20_500": 0.8940113488536152,
+      "envelope_f1": 0.9803921568627451
+    },
+    "relative_compensation": {
+      "signed_ncc": -0.9988366708775679,
+      "quiet_baseline_snr_db_20_500": 29.02160489021597,
+      "coherence_20_500": 0.896265502793865,
+      "envelope_f1": 0.9803921568627451
+    }
+  }
+}

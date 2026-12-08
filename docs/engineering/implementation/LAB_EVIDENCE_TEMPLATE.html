@@ -1,0 +1,51 @@
+
+<!doctype html>
+<html lang="tr">
+<meta charset="UTF-8">
+<title>AuscultaForge laboratuvar kanıt föyü</title>
+<style>
+@page { size: A4; margin: 16mm; }
+:root { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #242025; }
+body { margin: 0 auto; max-width: 180mm; }
+header { border-top: 5px solid #572a31; border-bottom: 1px solid #ba9fa4; padding: 8mm 0 4mm; }
+h1 { margin: 1mm 0; font: bold 26pt/1.08 Georgia, serif; color: #572a31; }
+h2 { font-size: 13pt; margin: 6mm 0 2mm; color: #572a31; }
+p { margin: 2mm 0; }
+small { color: #4a3f45; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 2mm 3mm; border: 1px solid #bcaeb2; text-align: left; vertical-align: top; }
+th { background: #f4edef; font-weight: 600; }
+td { height: 6mm; }
+footer { margin-top: 6mm; border-top: 1px solid #ba9fa4; padding-top: 3mm; }
+</style>
+<body>
+<header>
+  <small>AUSCULTAFORGE   /   EEE495</small>
+  <h1>Laboratuvar kanıt föyü</h1>
+  <p>Her fiziksel oturum için bir föy doldurun ve JSON ile ham dosya SHA-256 özetini ekleyin.</p>
+</header>
+<h2>Oturum kimliği</h2>
+<table aria-label="Oturum kimliği">
+  <tr><th>Deney ve oturum kimliği</th><th>Tarih, operatör ve kaynak türü</th></tr>
+  <tr><td></td><td></td></tr>
+  <tr><th>Cihaz UID, firmware, protokol</th><th>Fixtür, kuplaj, seviye ve ortam</th></tr>
+  <tr><td></td><td></td></tr>
+</table>
+<h2>Ölçüm ve kabul</h2>
+<table aria-label="Ölçüm ve kabul">
+  <tr><th>Gözlem</th><th>Değer ve birim</th><th>Eşik, belirsizlik veya durum</th></tr>
+  <tr><td>Örnek, CRC ve kayıp sayaçları</td><td></td><td></td></tr>
+  <tr><td>Gecikme ve tetik uç noktaları</td><td></td><td></td></tr>
+  <tr><td>SNR, NCC, coherence, olaylar</td><td></td><td></td></tr>
+  <tr><td>Kalite ve fiziksel koşul</td><td></td><td></td></tr>
+</table>
+<h2>Veri ve gözden geçirme</h2>
+<table aria-label="Veri ve gözden geçirme">
+  <tr><th>Ham WAV adı ve SHA-256</th><th>İşlenmiş veri, yapılandırma ve rapor</th></tr>
+  <tr><td></td><td></td></tr>
+  <tr><th>Gözlemci ve karar</th><th>Açık iş ve tekrar koşulu</th></tr>
+  <tr><td></td><td></td></tr>
+</table>
+<footer><small>Ölçülmeyen değer için NOT_MEASURED yazın. Simülasyon ve dijital enjeksiyonları kaynak türünde belirtin.</small></footer>
+</body>
+</html>

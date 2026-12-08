@@ -1,0 +1,140 @@
+{
+  "status": "PASS",
+  "timestamp_utc": "2026-12-08T08:54:36.037849+00:00",
+  "git_sha": "1cdea1d188f5abc5cbbbc4c705ab03266b632798",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+  },
+  "source_type": "SIMULATED_PROFILE_B",
+  "dataset_id": "canonical-loopback-ramp",
+  "device_uid": null,
+  "simulated": true,
+  "wall_s": 293.26185899999837,
+  "cpu_s": 200.96875,
+  "wire": {
+    "frames": 337500,
+    "samples": 86400000,
+    "sequence_gaps": 0,
+    "next_sequence": 337500,
+    "index_errors": 0,
+    "timestamp_errors": 0,
+    "format_errors": 0,
+    "flagged_frames": 0,
+    "first_timestamp_us": 1000000,
+    "last_timestamp_us": 1800994666,
+    "samples_received": 86400000,
+    "frames_received": 337500,
+    "error": null,
+    "interrupted": false,
+    "crc_errors": 0,
+    "stop_ack": {
+      "session_id": 4707760534144701506,
+      "generated_samples": 86400000,
+      "fully_queued_samples": 86400000,
+      "dropped_samples": 0,
+      "audio_frames_queued": 337500,
+      "dma_overflow_events": 0,
+      "ring_overflow_events": 0,
+      "usb_partial_write_events": 0,
+      "usb_timeout_events": 0,
+      "usb_disconnect_events": 0,
+      "audio_bytes_queued": 360450000,
+      "stop_reason": 1,
+      "error_code": 0
+    },
+    "elapsed_s": 289.062,
+    "status": "PASSED",
+    "mode": "SIMULATED_WIRE"
+  },
+  "wav_integrity": {
+    "session_id": "session_20261208_085436_141575b2",
+    "is_valid": true,
+    "status": "verified",
+    "sha256_match": true,
+    "expected_sha256": "cbd8cc9a47e74f309d6c3e61e7329641a41093cbf95ad3517bdd41adb54714e8",
+    "actual_sha256": "cbd8cc9a47e74f309d6c3e61e7329641a41093cbf95ad3517bdd41adb54714e8",
+    "sample_count_match": true,
+    "metadata_samples": 86400000,
+    "wav_samples": 86400000,
+    "sample_rate_match": true,
+    "metadata_sample_rate": 48000,
+    "wav_sample_rate": 48000,
+    "termination_reason": "completed",
+    "details": "Session passed cryptographic SHA-256 and exact sample accounting validation."
+  },
+  "rss": [
+    {
+      "nominal_capture_s": 0.0,
+      "rss_bytes": 122048512
+    },
+    {
+      "nominal_capture_s": 100.0,
+      "rss_bytes": 122339328
+    },
+    {
+      "nominal_capture_s": 200.0,
+      "rss_bytes": 122474496
+    },
+    {
+      "nominal_capture_s": 300.0,
+      "rss_bytes": 122474496
+    },
+    {
+      "nominal_capture_s": 400.0,
+      "rss_bytes": 122413056
+    },
+    {
+      "nominal_capture_s": 500.0,
+      "rss_bytes": 122413056
+    },
+    {
+      "nominal_capture_s": 600.0,
+      "rss_bytes": 122413056
+    },
+    {
+      "nominal_capture_s": 700.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 800.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 900.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1000.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1100.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1200.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1300.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1400.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1500.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1600.0,
+      "rss_bytes": 122400768
+    },
+    {
+      "nominal_capture_s": 1700.0,
+      "rss_bytes": 122400768
+    }
+  ]
+}

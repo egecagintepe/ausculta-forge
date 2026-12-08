@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "timestamp_utc": "2026-12-08T08:45:41.757503+00:00",
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "torch": "2.14.1+cpu"
+  },
+  "model_id": "af_murmur_mil_1.0",
+  "task": "MURMUR_RESEARCH_CLASSIFICATION",
+  "validated_scope": "CPU artifact parity and masked aggregation on deterministic synthetic tensors",
+  "device_uid": null,
+  "simulated": true,
+  "dataset_id": "tensor-fixture-42",
+  "artifact_sha256": {
+    "weights.pt": "63728ddc49dc24399fc4c523ced67d3cf7aeb8046bca8a742a68f64609256280",
+    "murmur_mil_cpu.pt": "60ee906eb204c5c5bc94d0285e0f6b25f7d2c9532b6394939d902813a86a49e0",
+    "manifest.json": "efb961e529cba6df4825860d8e375ac3d0c49569cdc699e1f246c4aee602e1ea"
+  },
+  "input_tensor_shape": [
+    2,
+    4,
+    1,
+    163,
+    78
+  ],
+  "max_absolute_eager_trace_delta": 0.0,
+  "masked_recording_invariance_delta": 0.0,
+  "warm_cpu_batch_ms": [
+    33.56600000006438,
+    13.892399998439942,
+    14.20490000054997,
+    14.696800000820076,
+    16.840399999637157
+  ],
+  "research_only": true,
+  "source_type": "MODEL_ARTIFACT_AND_TENSOR_FIXTURE",
+  "evidence_recorded_utc": "2026-12-08T08:45:41.779792+00:00"
+}
