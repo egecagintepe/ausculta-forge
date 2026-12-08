@@ -1,13 +1,15 @@
-
 """Rehberli Week 11 laboratuvar kampanyası. Varsayılan mod çevrimdışı önizleme."""
 
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
+import os
 import json
 from pathlib import Path
 import subprocess
 import sys
+from uuid import uuid4
 
 import numpy as np
 
@@ -41,20 +43,58 @@ STEPS = {
 }
 
 
-def run(output: Path, port: str | None, live: bool) -> int:
+def run(output: Path, port: str | None, live: bool, resume: bool = False) -> int:
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    state_path = output / "campaign.json"
-    state = {"mode": "PHYSICAL_OPERATOR_GUIDED" if live else "OFFLINE_PREVIEW",
-             "steps": {key: {"status": "NOT_EXECUTED", "instruction": msg} for key, msg in STEPS.items()}}
-    with state_path.open("x", encoding="utf-8") as file:
-        json.dump(state, file, ensure_ascii=False, indent=2)
+    with (output / ".campaign.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
 
-    def save(key: str, status: str, **evidence) -> None:
-        state["steps"][key].update(status=status, **evidence)
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return _run_locked(output, port, live, resume)
+
+
+def _run_locked(folder: Path, port: str | None, live: bool, resume: bool) -> int:
+    state_path = folder / "campaign.json"
+    initial = {key: {"status": "NOT_EXECUTED", "instruction": msg} for key, msg in STEPS.items()}
+    if resume:
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        if not live or state.get("mode") != "PHYSICAL_OPERATOR_GUIDED":
+            raise ValueError("Yalnız fiziksel kampanya, fiziksel komutla devam ettirilebilir.")
+        for key, step in initial.items():
+            state["steps"].setdefault(key, step)
+    else:
+        state = {"mode": "PHYSICAL_OPERATOR_GUIDED" if live else "OFFLINE_PREVIEW", "steps": initial}
+        with state_path.open("x", encoding="utf-8") as file:
+            json.dump(state, file, ensure_ascii=False, indent=2)
+
+    attempts = Path("attempts") / uuid4().hex
+    output = folder / attempts
+
+    def persist() -> None:
         temp = state_path.with_suffix(".tmp")
         temp.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temp.replace(state_path)
+
+    def save(key: str, status: str, **evidence) -> None:
+        previous = state["steps"][key]
+        current = {"status": status, "instruction": STEPS[key], "attempt_dir": attempts.as_posix(),
+                   "timestamp_utc": datetime.now(timezone.utc).isoformat(), **evidence}
+        if previous["status"] != "NOT_EXECUTED":
+            history = previous.get("history", []) + [{k: v for k, v in previous.items() if k != "history"}]
+            current["history"] = history
+        state["steps"][key] = current
+        persist()
+
+    def eligible(key: str) -> bool:
+        return state["steps"][key]["status"] in {
+            "NOT_EXECUTED", "RUNNING", "ERROR", "INTERRUPTED", "INTERRUPTED_PARTIAL_PRESERVED",
+        }
 
     def ask(key: str, prompt: str = "Hazırsanız EVET yazın. ") -> bool:
         print(STEPS[key], flush=True)
@@ -65,52 +105,72 @@ def run(output: Path, port: str | None, live: bool) -> int:
     if not live:
         return 0
 
-    active = "preflight"
+    active = "preflight" if eligible("preflight") else "resume_check"
     try:
-        if not ask(active):
+        if not ask("preflight", "Fiziksel kurulum tekrar doğrulandıysa EVET yazın. "):
             return 1
-        fixture = input("Fixtür ve bağlantı kimliği > ").strip()
-        if not fixture:
-            raise ValueError("Fixtür ve bağlantı kimliği gerekli.")
-        operator = input("Operatör(ler) > ").strip()
-        if not operator:
-            raise ValueError("Operatör bilgisi gerekli.")
-            return 1
-        g2 = run_hello_handshake(port)
-        if not g2["firmware_version"].startswith("1.1."):
-            raise RuntimeError(f"G2 HELLO 1.1.x bekleniyor. Bildirilen sürüm {g2['firmware_version']}.")
-        save(active, "OPERATOR_SETUP_ATTESTED_HELLO_VERIFIED", fixture=fixture, operator=operator, identity=g2)
+        verified = run_hello_handshake(port)
+        g3_done = state["steps"]["g3"]["status"] == "HELLO_VERIFIED_OPERATOR_ATTESTED_RECOVERY"
+        if active == "preflight":
+            fixture = input("Fixtür ve bağlantı kimliği > ").strip()
+            operator = input("Operatör(ler) > ").strip()
+            if not fixture or not operator:
+                raise ValueError("Fixtür, bağlantı ve operatör bilgisi gerekli.")
+            if not verified["firmware_version"].startswith("1.1."):
+                raise RuntimeError(f"G2 HELLO 1.1.x bekleniyor. Bildirilen sürüm {verified['firmware_version']}.")
+            save(active, "OPERATOR_SETUP_ATTESTED_HELLO_VERIFIED", fixture=fixture, operator=operator,
+                 identity=verified)
+        preflight = state["steps"]["preflight"]
+        g2, operator = preflight["identity"], preflight["operator"]
+        if verified["device_uid_low"] != g2["device_uid_low"]:
+            raise RuntimeError("Önceki deney kaydındaki cihaz UID eşleşmiyor.")
+        usb_ready = state["steps"]["usb"].get("clean_recovery", False)
+        if g3_done and not verified["firmware_version"].startswith("1.2."):
+            raise RuntimeError("Devam etmek için doğrulanmış G3 sürümü gerekli.")
+        if (eligible("g2_reference") or not usb_ready) and not verified["firmware_version"].startswith("1.1."):
+            raise RuntimeError("G2 referansı ve temiz USB toparlanması G2 sürümüyle tamamlanmalı.")
+        output.mkdir(parents=True, exist_ok=False)
+
         active = "g2_reference"
-        if not ask(active):
-            return 1
-        g2_reference = run_quiet_baseline_session(port, output / "g2_reference", operator=operator)
-        save(active, "REFERENCE_RECORDED", evidence=g2_reference)
+        if eligible(active):
+            if not ask(active):
+                return 1
+            save(active, "RUNNING")
+            g2_reference = run_quiet_baseline_session(port, output / "g2_reference", operator=operator)
+            save(active, "REFERENCE_RECORDED", evidence=g2_reference)
 
         active = "usb"
-        if not ask(active):
-            return 1
-        usb = run_backpressure_suite(port, output_json=output / "g2_usb.json")
-        save(active, usb["status"], identity=g2, report="g2_usb.json")
-        if not usb["recovery"] or usb["recovery"]["status"] != "PASS":
-            return 1
+        if not usb_ready:
+            if not ask(active):
+                return 1
+            save(active, "RUNNING")
+            usb = run_backpressure_suite(port, output_json=output / "g2_usb.json")
+            usb_ready = bool(usb["recovery"] and usb["recovery"]["status"] == "PASS")
+            save(active, usb["status"], identity=g2, report="g2_usb.json", clean_recovery=usb_ready)
+            if not usb_ready:
+                return 1
 
         active = "g3"
-        if not ask(active, "Yetkili manuel işlem ve geri dönüş kontrolü bittiyse EVET yazın. "):
-            return 1
-        port = input(f"G3 CDC portu [{port}] > ").strip() or port
-        g3 = run_hello_handshake(port)
-        if not g3["firmware_version"].startswith("1.2.") or g3["device_uid_low"] != g2["device_uid_low"]:
-            raise RuntimeError("Beklenen G3 sürümü ve aynı cihaz UID doğrulanamadı.")
-        save(active, "HELLO_VERIFIED_OPERATOR_ATTESTED_RECOVERY", identity=g3)
+        if not g3_done:
+            if not ask(active, "Yetkili manuel işlem ve geri dönüş kontrolü bittiyse EVET yazın. "):
+                return 1
+            port = input(f"G3 CDC portu [{port}] > ").strip() or port
+            g3 = run_hello_handshake(port)
+            if not g3["firmware_version"].startswith("1.2.") or g3["device_uid_low"] != g2["device_uid_low"]:
+                raise RuntimeError("Beklenen G3 sürümü ve aynı cihaz UID doğrulanamadı.")
+            save(active, "HELLO_VERIFIED_OPERATOR_ATTESTED_RECOVERY", identity=g3)
 
         active = "endurance"
-        if not ask(active):
-            return 1
-        endurance = run_endurance_session(output / "g3_endurance", port=port, operator=operator)
-        save(active, endurance["status"], report="g3_endurance/endurance_manifest.json")
+        if eligible(active):
+            if not ask(active):
+                return 1
+            save(active, "RUNNING")
+            endurance = run_endurance_session(output / "g3_endurance", port=port, operator=operator)
+            save(active, endurance["status"], report="g3_endurance/endurance_manifest.json")
 
         active = "latency"
-        if ask(active, "Ortak zaman tabanı verisi hazırsa EVET yazın. "):
+        if eligible(active) and ask(active, "Ortak zaman tabanı verisi hazırsa EVET yazın. "):
+            save(active, "RUNNING")
             source = Path(input("AUX-I2S CSV yolu (delay_ms sütunu) > ").strip()).resolve(strict=True)
             data = np.genfromtxt(source, delimiter=",", names=True)
             values = np.atleast_1d(data["delay_ms"])
@@ -125,7 +185,8 @@ def run(output: Path, port: str | None, live: bool) -> int:
                  uncertainty_ms=uncertainty)
 
         active = "q01"
-        if ask(active):
+        if eligible(active) and ask(active):
+            save(active, "RUNNING")
             conditions = {}
             for condition in ("OFF", "ON"):
                 note = input(f"Kaan, sessiz {condition} koşulunu doğrulayıp ölçüm notunu yazın > ").strip()
@@ -143,7 +204,8 @@ def run(output: Path, port: str | None, live: bool) -> int:
                  else "CRITERIA_NOT_MET", conditions=conditions)
 
         active = "sweep"
-        if ask(active):
+        if eligible(active) and ask(active):
+            save(active, "RUNNING")
             stimulus = output / "sweep" / "stimulus.wav"
             stimulus_info = _generate_bounded_chirp(stimulus)
             runs = []
@@ -164,7 +226,8 @@ def run(output: Path, port: str | None, live: bool) -> int:
             save(active, "RELATIVE_RESPONSE_RECORDED", stimulus=stimulus_info, runs=runs)
 
         active = "p01"
-        if ask(active):
+        if eligible(active) and ask(active):
+            save(active, "RUNNING")
             quiet = run_quiet_baseline_session(port, output / "p01_quiet")
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools/hardware/run_phantom_pcg_experiment.py"),
@@ -176,7 +239,8 @@ def run(output: Path, port: str | None, live: bool) -> int:
                  quiet=quiet, artifact_dir="p01")
 
         active = "contact"
-        if ask(active):
+        if eligible(active) and ask(active):
+            save(active, "RUNNING")
             result = subprocess.run(
                 [sys.executable, str(ROOT / "tools/hardware/run_contact_loss_guided.py"),
                  "--port", port, "--out-dir", str(output / "contact")], cwd=ROOT, check=False,
@@ -194,7 +258,8 @@ def run(output: Path, port: str | None, live: bool) -> int:
             save(active, status, report="contact/contact_loss_report.json")
 
         active = "mains"
-        if ask(active):
+        if eligible(active) and ask(active):
+            save(active, "RUNNING")
             runs = {}
             for role in ("baseline", "comparison"):
                 input(f"Kaan, {role} koşulu sessiz ve güvenliyse Enter tuşuna basın. ")
@@ -207,14 +272,20 @@ def run(output: Path, port: str | None, live: bool) -> int:
                 runs[role] = {"session": evidence, "spectral": q.spectral_contamination}
             save(active, "COMPARISON_RECORDED", captures=runs)
     except (KeyboardInterrupt, EOFError):
-        save(active, "INTERRUPTED")
+        if active != "resume_check":
+            save(active, "INTERRUPTED")
         return 1
     except Exception as exc:
-        save(active, "ERROR", error=str(exc))
+        if active == "resume_check":
+            state["last_resume_error"] = str(exc)
+            persist()
+        else:
+            save(active, "ERROR", error=str(exc))
+        print(str(exc), file=sys.stderr)
         return 1
 
     required = ("preflight", "g2_reference", "usb", "g3", "endurance", "latency", "q01", "sweep", "p01", "contact")
-    pending = {"NOT_EXECUTED", "ERROR", "FAIL", "FAILED", "CRITERIA_NOT_MET", "INTERRUPTED",
+    pending = {"NOT_EXECUTED", "RUNNING", "ERROR", "FAIL", "FAILED", "CRITERIA_NOT_MET", "INTERRUPTED",
                "INTERRUPTED_PARTIAL_PRESERVED", "CAPTURE_REVIEW_REQUIRED"}
     return int(any(state["steps"][step]["status"] in pending for step in required))
 
@@ -224,7 +295,10 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--port")
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if args.resume and not args.live:
+        parser.error("--resume için --live gerekli.")
     if args.live and (not args.port or args.port.upper() in {"SIMULATED", "SIMULATED_ESP32_S3", "LOOPBACK"}):
         parser.error("--live için fiziksel CDC portu gerekli.")
     return run(**vars(args))
