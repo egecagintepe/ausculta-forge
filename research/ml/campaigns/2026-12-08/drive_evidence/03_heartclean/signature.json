@@ -1,0 +1,34 @@
+{
+  "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+  "config": {
+    "batch": 24,
+    "draws": 2,
+    "epochs": 8,
+    "fs": 2000,
+    "loss": "wave_l1_plus_multires_spectral_v1",
+    "lr": 0.001,
+    "max_minutes": 60,
+    "model": "ResidualUNet1D-v1",
+    "noise_types": [
+      "white",
+      "colored",
+      "hum",
+      "motion",
+      "mixed"
+    ],
+    "noise_version": "controlled_corruption_v1",
+    "patience": 3,
+    "seconds": 4,
+    "seed": 43,
+    "snr_db": [
+      -5,
+      0,
+      5,
+      10,
+      15
+    ]
+  },
+  "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+  "m1_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+  "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475"
+}

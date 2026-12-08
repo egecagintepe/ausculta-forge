@@ -13,6 +13,9 @@ Verifies:
 
 import hashlib
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 import numpy as np
 import pytest
@@ -30,6 +33,7 @@ from pcg_core.recording import (
     create_session_source,
     validate_session_id,
     verify_session_integrity,
+    recover_partial_audio,
     export_session_manifest,
     delete_session,
 )
@@ -516,3 +520,37 @@ class TestSessionRecording:
         assert len(replayed_samples) == len(orig_samples)
         # Mathematical identity (0.0 difference)
         assert np.array_equal(replayed_samples, orig_samples)
+
+
+def test_process_exit_preserves_recoverable_float_wav_without_promotion(tmp_path):
+    program = """
+import os
+import numpy as np
+from pcg_core.models import SampleBlock
+from pcg_core.recording import SessionRecorder
+
+recorder = SessionRecorder(os.environ["AF_RECOVERY_TEST_DIR"])
+recorder.start(session_id="crash")
+block = np.array([-.25, .75] * 512, dtype=np.float32)
+for i in range(64):
+    recorder.record_block(SampleBlock(sequence=i, timestamp_s=i * 1024 / 48000,
+                                      sample_rate_hz=48000, samples=block, source="test"))
+os._exit(13)
+"""
+    software = Path(__file__).resolve().parents[1]
+    result = subprocess.run([sys.executable, "-c", program], cwd=software,
+                            env={**os.environ, "AF_RECOVERY_TEST_DIR": str(tmp_path)}, check=False)
+    assert result.returncode == 13
+    partial = tmp_path / "crash" / "raw.wav.part"
+    before = compute_file_sha256(partial)
+    copy = tmp_path / "recovered.wav"
+    report = recover_partial_audio("crash", tmp_path, copy)
+    assert report["status"] == "RECOVERED_PARTIAL"
+    assert 60 * 1024 <= report["samples"] <= 64 * 1024
+    fs, data = wavfile.read(copy)
+    assert fs == 48000
+    np.testing.assert_array_equal(data, np.resize(np.array([-.25, .75], dtype=np.float32), report["samples"]))
+    assert verify_session_integrity("crash", tmp_path)["status"] == "incomplete"
+    assert compute_file_sha256(partial) == before
+    with pytest.raises(FileExistsError):
+        recover_partial_audio("crash", tmp_path, copy)

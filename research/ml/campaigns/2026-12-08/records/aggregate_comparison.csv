@@ -1,0 +1,13 @@
+stage,metric,baseline,learned,validation_scope
+M1,event_F1,0.6854646197757132,0.9371263430352332,468 recordings simple envelope
+M1,frame_macro_F1,0.5893425165228946,0.8903705134888675,468 recordings
+M2,mean_SNR_dB,4.871794923586189,12.13015235086785,468 synthetic noise pairs vs noisy
+M2,mean_SNR_dB,3.336506520517846,12.13015235086785,468 synthetic noise pairs vs classical bandpass
+M2,event_F1,0.7174546384110547,0.885104040531176,frozen M1 probe noisy vs learned
+M3,macro_F1,,0.9381993239227643,3744 synthetic validation examples
+M3,accuracy,,0.9385683760683761,3744 synthetic validation examples
+M4_pilot,AUROC,0.7688775510204081,0.807142857142857,133 patients
+M4_v2,mean_AUROC,0.8078798185941042,0.8374149659863944,133 patients three seeds
+M4_v3,mean_AUROC,0.8179705215419503,0.8526077097505668,133 patients three seeds
+M4_v3,mean_AP,0.7039611818388348,0.7382123269047872,133 patients three seeds
+M4_v3,mean_F1_at_0_5,0.5716446533236096,0.5883597883597883,133 patients three seeds

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">AuscultaForge chestpiece concept</title>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#572A31"/>
+  <path d="M165 296a103 103 0 1 1 146 79l-41 24" fill="none" stroke="#F6EEE1" stroke-width="29" stroke-linecap="round"/>
+  <circle cx="264" cy="269" r="38" fill="#D5A76D"/>
+</svg>

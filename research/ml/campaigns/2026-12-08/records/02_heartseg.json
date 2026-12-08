@@ -1,0 +1,136 @@
+{
+  "provenance": "Transcribed from operator-pasted Colab final audit; not an independent rerun",
+  "research_only": true,
+  "test_evaluated": false,
+  "status": "PILOT_VALIDATION_COMPLETE",
+  "model": "WaveTCN-v1",
+  "run_id": "heartseg_tcn_pilot_v1",
+  "parameters": 166980,
+  "best_epoch": 9,
+  "completed_epochs": 12,
+  "stop_reason": "epoch_limit",
+  "train_records": 2096,
+  "validation_records": 468,
+  "validation": {
+    "frame_macro_f1": 0.8903705134888675,
+    "frame_f1": {
+      "S1": 0.8763805425527261,
+      "Systole": 0.8865807634837187,
+      "S2": 0.8696870663025473,
+      "Diastole": 0.9288336816164778
+    },
+    "frame_confusion": [
+      [
+        110179,
+        6456,
+        1939,
+        5340
+      ],
+      [
+        6049,
+        121337,
+        7056,
+        3072
+      ],
+      [
+        1842,
+        5180,
+        97131,
+        5359
+      ],
+      [
+        9457,
+        3232,
+        7732,
+        223130
+      ]
+    ],
+    "event_f1_mean": 0.9371263430352332,
+    "events": {
+      "S1": {
+        "tp": 9574,
+        "fp": 1016,
+        "fn": 461,
+        "f1": 0.9283878787878788,
+        "onset_mae_ms": 11.464382703154376
+      },
+      "S2": {
+        "tp": 9767,
+        "fp": 731,
+        "fn": 387,
+        "f1": 0.9458648072825876,
+        "onset_mae_ms": 10.735128493908057
+      }
+    }
+  },
+  "envelope_validation": {
+    "frame_macro_f1": 0.5893425165228946,
+    "frame_f1": {
+      "S1": 0.5664532200629162,
+      "Systole": 0.5610647315694837,
+      "S2": 0.5691813355685946,
+      "Diastole": 0.6606707788905839
+    },
+    "frame_confusion": [
+      [
+        70946,
+        19205,
+        22390,
+        11373
+      ],
+      [
+        7869,
+        87369,
+        11481,
+        30795
+      ],
+      [
+        23424,
+        7798,
+        61113,
+        17177
+      ],
+      [
+        24339,
+        59554,
+        10244,
+        149414
+      ]
+    ],
+    "event_f1_mean": 0.6854646197757132,
+    "events": {
+      "S1": {
+        "tp": 7031,
+        "fp": 3479,
+        "fn": 3004,
+        "f1": 0.6844487709905086,
+        "onset_mae_ms": 23.794623808846538
+      },
+      "S2": {
+        "tp": 7091,
+        "fp": 3414,
+        "fn": 3063,
+        "f1": 0.6864804685609177,
+        "onset_mae_ms": 16.299534621351008
+      }
+    }
+  },
+  "springer_baseline_status": "NOT_RUN",
+  "historical_murmur_weights_verified": false,
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "peak_gpu_allocated_gib": 0.22615909576416016,
+  "session_training_seconds": 73.93827583400002,
+  "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+  "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+  "cpu_export_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+  "limitations": [
+    "Validation-only pilot; not independent performance",
+    "Simple envelope baseline is not Springer LR-HSMM",
+    "Offline noncausal normalization/TCN; not verified on physical sensors",
+    "No medical diagnosis; state labels only",
+    "No denoising or LoRA performed"
+  ],
+  "drive_path": "runs/heartseg_tcn_pilot_v1"
+}

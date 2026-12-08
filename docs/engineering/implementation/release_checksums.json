@@ -1,0 +1,45 @@
+{
+  "source_sha": "655a311b2764ada539abe6909fb77a026d02296d",
+  "timestamp_utc": "2026-12-08T09:06:03.233877+00:00",
+  "environment": "Windows-10-10.0.26300-SP0",
+  "versions": {
+    "python": "3.11.9",
+    "node": "24.18.0",
+    "rustc": "1.97.1",
+    "idf": "5.5.1",
+    "app": "0.1.0-alpha.1",
+    "protocol": "Profile B v0.1",
+    "g3": "1.2.0",
+    "recording_schema": "2.0.0"
+  },
+  "installer_signing": "NotSigned",
+  "installer_executed": false,
+  "device_uid": null,
+  "files": {
+    "nsis": {
+      "relative_build_path": "software/frontend/src-tauri/target/release/bundle/nsis/AuscultaForge_0.1.0-alpha.1_x64-setup.exe",
+      "bytes": 97118460,
+      "sha256": "06fbd56d9c54f274268ac4d69a50d9d5e8bbc142817f9c04bf2280502b4792f7"
+    },
+    "native_exe": {
+      "relative_build_path": "software/frontend/src-tauri/target/release/auscultaforge-desktop.exe",
+      "bytes": 9119744,
+      "sha256": "7b96159cbb78fec0600c9f0f5a7e0aa76d43abb2ed57ee6aeb160f6aca35d0a4"
+    },
+    "python_backend": {
+      "relative_build_path": "software/dist_backend/auscultaforge-backend/auscultaforge-backend.exe",
+      "bytes": 26440055,
+      "sha256": "33d0ced3280979e441df4244e6c89da2c5a19995abf44214338ddb1f11d9d778"
+    },
+    "g3_app_image": {
+      "relative_build_path": "firmware/build/g3-endurance/auscultaforge_g3.bin",
+      "bytes": 295376,
+      "sha256": "856fa5e85aca9896523df14d98ccd5d3ad4a46f37efb1e8524059e03276e8bec"
+    },
+    "portable_zip": {
+      "relative_build_path": "firmware/build/AuscultaForge_0.1.0-alpha.1_x64-portable.zip",
+      "bytes": 99084835,
+      "sha256": "f728df8f694e0bb69faff4282b5df3f4b763abcfa358ab7637b4ced8c08a3e4b"
+    }
+  }
+}

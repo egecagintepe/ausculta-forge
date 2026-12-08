@@ -1,0 +1,41 @@
+{
+  "status": "M11B_DESKTOP_BUNDLE_EXPORT_COMPLETE",
+  "research_only": true,
+  "test_evaluated": false,
+  "training_performed": false,
+  "ast_seed": 51,
+  "merged_modules": 24,
+  "cpu_merge_max_probability_error": 1.1324882507324219e-06,
+  "local_reload_max_probability_error": 0.0,
+  "synthetic_fixture_reload_error": 0.0,
+  "gpu_replay_max_probability_error": 0.0,
+  "bundle_zip": "auscultaforge_research_models_v1.zip",
+  "bundle_zip_sha256": "e05e43c68c3d80730ada0af85b87c3c427acc6a282d7ab678f803f43cf13a1f5",
+  "bundle_zip_bytes": 347844309,
+  "bundle_file_count": 12,
+  "manifest_sha256": "14d69d4b4400fd786d4f5392a574f18728f46823b156db1b622416133b096bfd",
+  "signature": {
+    "m10_audit_sha256": "31133ff4b898ec9b3f6efe02c706b473c8e5cce21f7dc968af923b9287dfc442",
+    "m9_audit_sha256": "cd46f6214df68e92ea8c1c7ebaf2d79eb1e1e8179d29619a0599e1d917b9f0a7",
+    "ast_checkpoint_sha256": "64c2a3ce78385480ed7a10933942ce392162b86e847e6d005a96ebd00cbe28a9",
+    "ast_seed": 51,
+    "m1_model_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+    "m2_model_sha256": "cf1320e3596b8994abaaf9890be56c0642bc9d510b88f1633afc23e30d5d0fb4",
+    "m3_model_sha256": "1123e8c2a29e0ff2e6a11654c15923b99482927a9e84f7f5b0a51752e822a795",
+    "base_revision": "f826b80d28226b62986cc218e5cec390b1096902",
+    "selection": "8 evenly spaced sorted validation patient IDs, no label filtering beyond original M9",
+    "thread_counts": [
+      1,
+      2
+    ],
+    "source_sha256": "7a9f5f90ae42c6b3f5c76d6587908a788ff6d7b3578b79bbad33732f4cf03486",
+    "test_evaluated": false
+  },
+  "session_seconds": 169.08331234400066,
+  "limitations": [
+    "Single seed 51, not M10 three-seed ensemble",
+    "Offline CPU package, not target Windows tested",
+    "No license redistribution audit completed; retain private",
+    "No clinical, physical, streaming or independent test claim"
+  ]
+}

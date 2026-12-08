@@ -16,9 +16,10 @@ from pathlib import Path
 import platform
 import re
 import shutil
+import struct
 import sys
 import threading
-from typing import Any, Optional
+from typing import Any, BinaryIO, Optional
 import uuid
 
 import numpy as np
@@ -91,6 +92,75 @@ def validate_session_id(session_id: str, sessions_dir: str | Path = "experiments
         raise ValueError(f"Path traversal detected: {session_id!r} resolves outside {sessions_dir}")
 
     return clean_id
+
+
+
+def _wav_header(sample_rate: int, storage: str, samples: int) -> bytes:
+    floating = storage == "float32"
+    width = 4 if floating else 2
+    data_bytes = samples * width
+    extra = struct.pack("<4sII", b"fact", 4, samples) if floating else b""
+    riff_bytes = 36 + len(extra) + data_bytes
+    if riff_bytes > 0xFFFFFFFF:
+        raise RecordingStateError("Recording would exceed the 4 GiB RIFF WAV limit.")
+    return (
+        struct.pack("<4sI4s4sIHHIIHH", b"RIFF", riff_bytes, b"WAVE", b"fmt ", 16,
+                    3 if floating else 1, 1, sample_rate, sample_rate * width, width, width * 8)
+        + extra + struct.pack("<4sI", b"data", data_bytes)
+    )
+
+
+def recover_partial_audio(session_id: str, sessions_dir: str | Path, destination: Path) -> dict[str, Any]:
+    """Export a preserved crash spool to a new WAV without promoting the source session."""
+    session_id = validate_session_id(session_id, sessions_dir)
+    directory = Path(sessions_dir).resolve() / session_id
+    marker = json.loads((directory / "session.json").read_text(encoding="utf-8"))
+    if marker.get("status") != "recording":
+        raise RecordingStateError("Only incomplete sessions can be salvaged.")
+    source = directory / "raw.wav.part"
+    # A crash during atomic sidecar finalization can leave the promoted audio behind.
+    if not source.exists():
+        source = directory / "raw.wav"
+    if source.is_symlink() or source.resolve().parent != directory:
+        raise RecordingStateError("Recovery audio path escapes the session directory.")
+    with source.open("rb") as src:
+        header = src.read(36)
+        if len(header) != 36:
+            raise SessionCorruptedError("Incomplete WAV format header.")
+        _, _, _, _, _, fmt, channels, rate, _, width, bits = struct.unpack("<4sI4s4sIHHIIHH", header)
+        framing = {(3, 4, 32): "float32", (1, 2, 16): "int16"}
+        storage = framing.get((fmt, width, bits))
+        if storage is None or channels != 1 or rate <= 0:
+            raise SessionCorruptedError("Unrecognized recovery audio format.")
+        expected = _wav_header(rate, storage, 0)
+        src.seek(0)
+        actual = src.read(len(expected))
+        header_size = len(actual)
+        compatible = (
+            header_size == len(expected) and actual[:4] == b"RIFF"
+            and actual[8:36] == expected[8:36] and actual[-8:-4] == b"data"
+            and (storage != "float32" or actual[36:44] == expected[36:44])
+        )
+        if not compatible:
+            raise SessionCorruptedError("Invalid recovery WAV header.")
+        size = os.fstat(src.fileno()).st_size - header_size
+        samples = size // width
+        if samples <= 0:
+            raise SessionCorruptedError("The session contains no recoverable samples.")
+        remaining = samples * width
+        with destination.open("xb") as dst:
+            dst.write(_wav_header(rate, storage, samples))
+            while remaining:
+                chunk = src.read(min(remaining, 1024 * 1024))
+                if not chunk:
+                    raise SessionCorruptedError("Recovery source changed while reading.")
+                dst.write(chunk)
+                remaining -= len(chunk)
+            dst.flush()
+            os.fsync(dst.fileno())
+    return {"session_id": session_id, "status": "RECOVERED_PARTIAL", "samples": samples,
+            "sample_rate_hz": rate, "discarded_incomplete_sample_bytes": size % width,
+            "sha256": compute_file_sha256(destination)}
 
 
 @dataclass(slots=True)
@@ -212,7 +282,7 @@ class SessionRecorder:
         self._session_id: Optional[str] = session_id
         self._source: str = source or "unknown"
         self._started_at: Optional[datetime] = None
-        self._chunks: list[np.ndarray] = []
+        self._audio: BinaryIO | None = None
         self._total_samples: int = 0
         self._total_blocks: int = 0
         self._sample_rate_hz: Optional[int] = None
@@ -287,7 +357,6 @@ class SessionRecorder:
             self._wire_format = wire_format
             self._processing_profile = processing_profile
             self._started_at = datetime.now(timezone.utc)
-            self._chunks = []
             self._total_samples = 0
             self._total_blocks = 0
             self._sample_rate_hz = None
@@ -337,11 +406,29 @@ class SessionRecorder:
             if self._sample_rate_hz is None:
                 self._sample_rate_hz = block.sample_rate_hz
             elif block.sample_rate_hz != self._sample_rate_hz:
-                self._active = False  # Terminate recording on invalid rate change
+                self._close_partial()
                 raise RecordingSampleRateError(
                     f"Sample rate mismatch mid-session: initial session rate was {self._sample_rate_hz} Hz, "
                     f"received block with {block.sample_rate_hz} Hz. Recording aborted to prevent corrupt single-rate WAV."
                 )
+
+            assert self._session_id is not None
+            try:
+                samples = np.asarray(block.samples, dtype="<f4")
+                if self.wav_format == "int16":
+                    samples = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
+                size = self._total_samples + len(samples)
+                overhead = 48 if self.wav_format == "float32" else 36
+                if size * samples.itemsize + overhead > 0xFFFFFFFF:
+                    raise RecordingStateError("Recording would exceed the 4 GiB RIFF WAV limit.")
+                if self._audio is None:
+                    partial = self.output_root / self._session_id / "raw.wav.part"
+                    self._audio = partial.open("xb")
+                    self._audio.write(_wav_header(block.sample_rate_hz, self.wav_format, 0))
+                self._audio.write(samples.tobytes())
+            except (OSError, RecordingStateError):
+                self._close_partial()
+                raise
 
             if self._first_sequence is None:
                 self._first_sequence = block.sequence
@@ -353,10 +440,7 @@ class SessionRecorder:
             # Feed to quality monitor
             self._quality_monitor.inspect_block(block)
 
-            # Store sample chunk
-            chunk = np.asarray(block.samples, dtype=np.float32)
-            self._chunks.append(chunk)
-            self._total_samples += len(chunk)
+            self._total_samples = size
             self._total_blocks += 1
 
     def stop(self, termination_reason: str = "completed") -> SessionMetadata:
@@ -371,45 +455,30 @@ class SessionRecorder:
             self._active = False
             ended_at = datetime.now(timezone.utc)
 
-            if self._total_samples == 0 or len(self._chunks) == 0:
+            if self._total_samples == 0 or self._audio is None:
+                self._close_partial()
                 raise ValueError("No audio samples were recorded in session.")
 
             assert self._sample_rate_hz is not None
             assert self._session_id is not None
             assert self._started_at is not None
 
-            # 1. Concatenate audio and verify exact sample count accounting
-            full_audio = np.concatenate(self._chunks)
-            if len(full_audio) != self._total_samples:
-                raise SessionCorruptedError(
-                    f"Sample accounting discrepancy: recorder counted {self._total_samples} samples, "
-                    f"but concatenated audio contains {len(full_audio)} samples."
-                )
-
-            duration_s = float(len(full_audio) / self._sample_rate_hz)
-
-            # 2. Ensure session directory exists
+            duration_s = self._total_samples / self._sample_rate_hz
             session_dir = self.output_root / self._session_id
-            session_dir.mkdir(parents=True, exist_ok=True)
-
-            # 3. Write raw unfiltered audio to disk
             wav_path = session_dir / "raw.wav"
-            if self.wav_format == "float32":
-                wavfile.write(str(wav_path), self._sample_rate_hz, full_audio.astype(np.float32))
-            else:
-                # 16-bit integer PCM
-                scaled = np.clip(full_audio, -1.0, 1.0) * 32767.0
-                wavfile.write(str(wav_path), self._sample_rate_hz, scaled.astype(np.int16))
-
-            # 4. Read back serialized WAV to mathematically confirm exact sample accounting on disk
-            read_fs, read_samples = wavfile.read(str(wav_path))
-            if read_fs != self._sample_rate_hz or len(read_samples) != self._total_samples:
-                raise SessionCorruptedError(
-                    f"WAV serialization accounting failure: expected {self._total_samples} samples at {self._sample_rate_hz} Hz, "
-                    f"disk WAV contains {len(read_samples)} samples at {read_fs} Hz."
-                )
-
-            # 5. Compute SHA-256 of the written WAV file
+            partial = session_dir / "raw.wav.part"
+            header = _wav_header(self._sample_rate_hz, self.wav_format, self._total_samples)
+            handle, self._audio = self._audio, None
+            with handle as audio:
+                actual = audio.seek(0, os.SEEK_END)
+                width = 4 if self.wav_format == "float32" else 2
+                if actual != len(header) + self._total_samples * width:
+                    raise SessionCorruptedError("WAV length disagrees with accepted sample accounting.")
+                audio.seek(0)
+                audio.write(header)
+                audio.flush()
+                os.fsync(audio.fileno())
+            partial.replace(wav_path)
             wav_sha256 = compute_file_sha256(wav_path)
 
             # 6. Stream quality report
@@ -477,19 +546,29 @@ class SessionRecorder:
 
             return metadata
 
+    def _close_partial(self) -> None:
+        self._active = False
+        if self._audio is not None:
+            try:
+                self._audio.close()
+            except OSError:
+                # The incomplete sidecar and persisted spool remain salvageable.
+                pass
+            finally:
+                self._audio = None
+
     def cancel(self) -> None:
         """Cancel and discard the active recording, cleaning up partial files on disk."""
-        self._active = False
-        if self._session_id:
-            session_dir = self.output_root / self._session_id
-            if session_dir.exists():
-                try:
+        with self._lock:
+            if not self._active:
+                return
+            self._close_partial()
+            if self._session_id:
+                session_dir = self.output_root / self._session_id
+                if session_dir.is_dir():
                     shutil.rmtree(session_dir)
-                except Exception:
-                    pass
-        self._chunks = []
-        self._total_samples = 0
-        self._total_blocks = 0
+            self._total_samples = 0
+            self._total_blocks = 0
 
 
 def verify_session_integrity(
@@ -635,7 +714,12 @@ def verify_session_integrity(
 
     # Read WAV structure and sample count
     try:
-        wav_fs, wav_data = wavfile.read(str(wav_path))
+        try:
+            wav_fs, wav_data = wavfile.read(str(wav_path), mmap=True)
+        except ValueError as exc:
+            if "mmap=True" not in str(exc):
+                raise
+            wav_fs, wav_data = wavfile.read(str(wav_path))
         wav_samples = len(wav_data)
     except Exception as e:
         status = "hash_mismatch" if (expected_sha256 and not sha256_match) else "malformed_wav"
@@ -681,7 +765,10 @@ def verify_session_integrity(
     elif not sample_rate_match:
         status = "sample_rate_mismatch"
         details = f"Sample rate mismatch: metadata recorded {meta_fs} Hz, WAV header declares {wav_fs} Hz."
-    elif term_reason in ("device_disconnected", "stream_interrupted", "error"):
+    elif term_reason in (
+        "device_disconnected", "stream_interrupted", "error", "capture_timeout", "incomplete_stream_ended",
+        "integrity_error", "stop_unconfirmed", "stimulus_unavailable", "start_failed",
+    ):
         status = "interrupted_valid"
         details = f"Integrity verified (SHA-256 and samples match), but session ended with reason {term_reason!r}."
     else:

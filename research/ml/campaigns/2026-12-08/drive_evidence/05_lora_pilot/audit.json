@@ -1,0 +1,111 @@
+{
+  "status": "M4_LORA_PILOT_VALIDATION_COMPLETE",
+  "research_only": true,
+  "base_model": "facebook/wav2vec2-base",
+  "base_revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+  "train_patients": 607,
+  "validation_patients": 133,
+  "test_evaluated": false,
+  "arms": {
+    "frozen": {
+      "arm": "frozen",
+      "total_parameters": 94471809,
+      "trainable_parameters": 100097,
+      "lora_targets": [],
+      "best_epoch": 3,
+      "validation": {
+        "auroc": 0.7688775510204081,
+        "average_precision": 0.5794561038725072,
+        "balanced_accuracy_at_0_5": 0.6988095238095238,
+        "f1_at_0_5": 0.5416666666666666,
+        "confusion_matrix_tn_fp_fn_tp": [
+          98,
+          7,
+          15,
+          13
+        ]
+      },
+      "checkpoint_sha256": "69367391a983c3774c3f1c92ec41dc7881d5aeb0a2be1782f94ed0e94747c457",
+      "completed_epochs": 3
+    },
+    "lora": {
+      "arm": "lora",
+      "total_parameters": 94766721,
+      "trainable_parameters": 395009,
+      "lora_targets": [
+        "encoder.layers.0.attention.v_proj",
+        "encoder.layers.0.attention.q_proj",
+        "encoder.layers.1.attention.v_proj",
+        "encoder.layers.1.attention.q_proj",
+        "encoder.layers.2.attention.v_proj",
+        "encoder.layers.2.attention.q_proj",
+        "encoder.layers.3.attention.v_proj",
+        "encoder.layers.3.attention.q_proj",
+        "encoder.layers.4.attention.v_proj",
+        "encoder.layers.4.attention.q_proj",
+        "encoder.layers.5.attention.v_proj",
+        "encoder.layers.5.attention.q_proj",
+        "encoder.layers.6.attention.v_proj",
+        "encoder.layers.6.attention.q_proj",
+        "encoder.layers.7.attention.v_proj",
+        "encoder.layers.7.attention.q_proj",
+        "encoder.layers.8.attention.v_proj",
+        "encoder.layers.8.attention.q_proj",
+        "encoder.layers.9.attention.v_proj",
+        "encoder.layers.9.attention.q_proj",
+        "encoder.layers.10.attention.v_proj",
+        "encoder.layers.10.attention.q_proj",
+        "encoder.layers.11.attention.v_proj",
+        "encoder.layers.11.attention.q_proj"
+      ],
+      "best_epoch": 3,
+      "validation": {
+        "auroc": 0.807142857142857,
+        "average_precision": 0.6703827534414419,
+        "balanced_accuracy_at_0_5": 0.7238095238095238,
+        "f1_at_0_5": 0.5614035087719298,
+        "confusion_matrix_tn_fp_fn_tp": [
+          92,
+          13,
+          12,
+          16
+        ]
+      },
+      "checkpoint_sha256": "de5412ac72ad00800ee312755cf3ace2d85440c4a0e7902577cc01a96c06fe78",
+      "completed_epochs": 3
+    }
+  },
+  "validation_auroc_delta_lora_minus_frozen": 0.03826530612244894,
+  "gpu": "NVIDIA L4",
+  "session_seconds": 58.48597558000006,
+  "signature": {
+    "config": {
+      "seed": 51,
+      "epochs": 3,
+      "batch_patients": 6,
+      "clips_per_patient": 2,
+      "clip_seconds": 4,
+      "fs": 16000,
+      "rank": 8,
+      "alpha": 16,
+      "head_lr": 0.001,
+      "lora_lr": 0.0003,
+      "max_session_seconds": 1200
+    },
+    "base": "facebook/wav2vec2-base",
+    "base_revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+    "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+    "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+    "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cu130"
+  },
+  "limitations": [
+    "Speech-pretrained encoder; not PCG-specific; transfer benefit unknown",
+    "Two fixed 4-second clips per patient; may miss local murmur",
+    "Upsampling from 4kHz adds no acoustic information",
+    "New group-disjoint split; historical MurmurMIL scores not directly comparable",
+    "Single seed and validation-selected epoch; held-out test remains locked",
+    "No medical diagnosis or physical sensor validation"
+  ]
+}

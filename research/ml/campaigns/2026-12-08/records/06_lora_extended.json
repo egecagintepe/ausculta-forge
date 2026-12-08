@@ -1,0 +1,134 @@
+{
+  "status": "M4_EXTENDED_VALIDATION_COMPLETE",
+  "research_only": true,
+  "test_evaluated": false,
+  "train_patients": 607,
+  "validation_patients": 133,
+  "validation_linked_groups": 123,
+  "summary": {
+    "frozen": {
+      "auroc": {
+        "mean": 0.8078798185941042,
+        "sd_across_seeds": 0.012665596769982511,
+        "per_seed": [
+          0.8185374149659863,
+          0.793877551020408,
+          0.8112244897959183
+        ]
+      },
+      "average_precision": {
+        "mean": 0.7017952369288819,
+        "sd_across_seeds": 0.029981711622237322,
+        "per_seed": [
+          0.727361268797987,
+          0.6687962237978038,
+          0.7092282181908546
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.7492063492063492,
+        "sd_across_seeds": 0.00962250448649373,
+        "per_seed": [
+          0.7547619047619047,
+          0.7380952380952381,
+          0.7547619047619047
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.5975308641975309,
+        "sd_across_seeds": 0.004276668660663901,
+        "per_seed": [
+          0.6,
+          0.5925925925925926,
+          0.6
+        ]
+      }
+    },
+    "lora": {
+      "auroc": {
+        "mean": 0.8374149659863944,
+        "sd_across_seeds": 0.0775254686990404,
+        "per_seed": [
+          0.8906462585034013,
+          0.8731292517006803,
+          0.7484693877551019
+        ]
+      },
+      "average_precision": {
+        "mean": 0.7314671367948172,
+        "sd_across_seeds": 0.15280472375902124,
+        "per_seed": [
+          0.8138645008479375,
+          0.8253879922189677,
+          0.5551489173175467
+        ]
+      },
+      "balanced_accuracy_at_0_5": {
+        "mean": 0.6960317460317459,
+        "sd_across_seeds": 0.16976847201171136,
+        "per_seed": [
+          0.794047619047619,
+          0.794047619047619,
+          0.5
+        ]
+      },
+      "f1_at_0_5": {
+        "mean": 0.4822695035460993,
+        "sd_across_seeds": 0.4176576415414314,
+        "per_seed": [
+          0.723404255319149,
+          0.723404255319149,
+          0
+        ]
+      }
+    }
+  },
+  "paired_auroc_delta_per_seed": [
+    0.07210884353741498,
+    0.07925170068027232,
+    -0.06275510204081647
+  ],
+  "paired_auroc_delta_mean": 0.029535147392290278,
+  "paired_linked_group_bootstrap_95pct_ci": [
+    -0.01314737531649296,
+    0.07866609800504716
+  ],
+  "bootstrap_valid_replicates": 1000,
+  "gpu": "NVIDIA L4",
+  "session_seconds": 615.6128857449999,
+  "signature": {
+    "config": {
+      "seeds": [
+        51,
+        73,
+        97
+      ],
+      "epochs": 10,
+      "batch_patients": 4,
+      "clips_per_patient": 4,
+      "clip_seconds": 4,
+      "fs": 16000,
+      "rank": 8,
+      "alpha": 16,
+      "head_lr": 0.001,
+      "lora_lr": 0.0003,
+      "max_session_seconds": 1800,
+      "patience": 4,
+      "min_delta": 0.0001
+    },
+    "base": "facebook/wav2vec2-base",
+    "base_revision": "0b5b8e868dd84f03fd87d01f9c4ff0f080fecfe8",
+    "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+    "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+    "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+    "transformers": "5.24.1",
+    "torch": "2.14.1+cu130"
+  },
+  "limitations": [
+    "Validation-only comparison; selection bias remains",
+    "Four deterministic 4s clips per patient; not complete recordings",
+    "Speech pretrained; no physical or clinical validation",
+    "Same validation used for epoch selection and analysis; test locked",
+    "Different bag size and epochs from pilot; compare arms within this experiment"
+  ]
+}

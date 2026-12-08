@@ -1,0 +1,18 @@
+requirement,area,status,evidence,remaining_gate
+FW-01,G2 rollback,VERIFIED_BINARY_HASH,BASELINE_RUN_20261208.md,sdkconfig source manifest variance
+FW-02:G3-11,G3 software,VERIFIED_OFFLINE,../../lab/2026-12-08/g3_model_validation.json,on-board I2S DMA USB and authorized recovery
+HOST-01,Continuous desktop recording,VERIFIED_VIRTUAL,wire_benchmark.json,one 30 minute physical microphone session
+HOST-02,Crash recovery,VERIFIED_OFFLINE,../../../software/tests/test_recording.py,physical USB unplug and sleep tests
+HOST-03,USB backpressure,VERIFIED_VIRTUAL,../../lab/2026-12-08/W11_PRELAB_CLOSEOUT.md,measured CDC backpressure and drops on target
+DSP-01,Before after pipeline,VERIFIED_SYNTHETIC,dsp_fixture_summary.json,missing December 2 archived WAVs
+DSP-02,P01 physical acceptance,INCONCLUSIVE,../../lab/2026-12-02/MODULE_C_EGE_DEC02_SOFTWARE_EVAL_REPORT.md,qualified P01 capture
+QC-01,Short contact loss,VERIFIED_SYNTHETIC_INJECTION,../../lab/2026-12-08/contact_loss_offline_evaluation.json,independent physical dropout recordings
+ML-01,MurmurMIL CPU parity,VERIFIED_LOCAL,ml_model_parity.json,device domain external validation
+ML-02,Learned denoising,OUT_OF_SCOPE,EEE496_SOURCE_AND_STUDY.md,validated dataset and model
+UI-01,Virtual campaign workflow,VERIFIED_OFFLINE,ui_smoke.json,physical launcher integration and full localization
+UI-02,Windows native smoke,VERIFIED_PORTABLE,native_smoke.json,installation and clean-machine smoke
+LAB-01,Physical CLI,SOFTWARE_PREVIEW_ONLY,PHYSICAL_LAB_GO_NO_GO.md,bench execution of verified resume flow
+LAB-02,Shared-clock latency,NOT_MEASURED,PHYSICAL_LAB_GO_NO_GO.md,operator scope capture and uncertainty
+PKG-01,Unsigned Windows NSIS,BUILT,release_checksums.json,installer execution with authorization
+DOC-01,Academic and handoff,READY_FOR_REVIEW,EEE495_INTERIM_REPORT_DRAFT.md,advisor feedback
+CI-01,Offline regression pipeline,CONFIGURED,../../../.github/workflows/offline-validation.yml,remote run outcome

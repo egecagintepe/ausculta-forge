@@ -1,41 +1,15 @@
-# W13 Module C: Interim Report Software Evaluation
 
-- **Week:** 13
-- **Module:** C (Computer Application & Quality Assessment)
-- **Owner:** Ege
-- **Status:** PLANNED (Software Foundation Ready / Physical Data NOT_EXECUTED)
+# W13 Module C · Masaüstü yazılımı, DSP ve ölçüm otomasyonu
 
-## Objective
+**Sahip** Ege
+**Durum** Ara rapor taslağı
 
-Compile validated software telemetry, spectral fidelity, latency, continuity, and quality-assessment metrics into reproducible interim report tables and machine-readable artifacts alongside Module A and Module B sections.
+## Yazılım ve metrikler
 
-## Inputs / Dependencies
+Masaüstü kayıt aracı Profile B örneklerini, orijinal 24-bit PCM çözünürlüğünü koruyarak WAV'a artımlı yazar. Endurance manifesti START/STOP, CRC, sıra, örnek indeksi, nominal cihaz saat sürekliliği, firmware sayaçları ve dosya özeti üzerinden üretilecek kanıtı tanımlar. USB stres aracı host okumalarını kontrollü duraklatır ve yeni oturumda toparlanmayı ölçer.
 
-- Hardware interim section (`W13_A_interim-report-hardware-section.md` — `NOT_EXECUTED`).
-- Embedded & protocol interim section (`W13_B_interim-report-embedded-protocol.md` — `NOT_EXECUTED`).
-- Verified empirical metrology outputs from Weeks 9–12 (not yet collected).
-- Existing software foundations:
-  - `software/pcg_core/metrology/reports.py`, `runner.py`, `cli.py` (JSON, CSV summary, and Markdown report generation with provenance enforcement)
+## DSP ve sinyal kalitesi
 
-## Work Performed
+Eşleşmiş referans ve kayıtla çalıştırılan DSP deneyi ham, bant geçiren, spektral gürültü azaltma ve geliştirme setinden göreli yanıt telafisini karşılaştırır. İşaretli NCC, coherence, faz, eşleşmiş sessiz taban varsa SNR ve kalp sesi zarf olayları raporlanır. Arşiv getirilince 2 Aralık metrikleri aynı değerlendirme planıyla yeniden üretilir.
 
-- Formal Week 13 interim report writing for empirical hardware/phantom characterization is **NOT_EXECUTED**.
-- Reproducible report-generation tooling (`pcg_core.metrology.reports` and `python -m pcg_core.metrology.cli`) is already built and unit-tested so completed measurement sessions can export consistent tables without manual transcription errors.
-
-## Evidence
-
-- Source modules: `software/pcg_core/metrology/reports.py`, `software/pcg_core/metrology/runner.py`, `software/pcg_core/metrology/cli.py`
-- Tests: `software/tests/test_metrology_automation.py`
-- Earlier progress records: [`SDP4_WEEK01_06_DRAFT_PROGRESS_REPORT.md`](../../../SDP4_WEEK01_06_DRAFT_PROGRESS_REPORT.md), [`PROGRESS_ASOF_2026-11-17.md`](../../../PROGRESS_ASOF_2026-11-17.md)
-
-## Results
-
-- Formal Week 13 interim deliverable: **NOT_EXECUTED** (pending completion of Weeks 9–12 physical experiments).
-
-## Open Decisions / Risks
-
-- Maintain strict separation between historical `2026-10-26`/`2026-11-16` G1 determinism runs, software-only synthetic tests, and future Wednesday `2026-11-18`+ G2/phantom physical runs.
-
-## Next Week Handoff
-
-Integrate all verified Week 1–13 sections into Week 14 team integration review (`docs/sdp/week-14/README.md`).
+Kısa temas kaybı adayı ayrılmış 8 CirCor deneğinde 24 dijital enjeksiyonun 21'ini buldu. Hem kontrol hem enjeksiyon numuneleri gerçek CirCor kaynaklarından türetildi. Fantomda fiziksel temas kaybı kabulü sonraki laboratuvar oturumuna bağlı. [Çevrimdışı değerlendirme](../../../../lab/2026-12-08/W11_PRELAB_CLOSEOUT.md)

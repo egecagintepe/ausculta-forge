@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "timestamp_utc": "2026-12-08T08:43:15.413941+00:00",
+  "git_sha": "7c3e5bfefb6f1c28cd794cadc6caf427cf1d9dec",
+  "environment": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "numpy": "2.4.6"
+  },
+  "source_type": "SIMULATED_SAMPLE_BLOCKS",
+  "dataset_id": "signed-24bit-scaled-ramp",
+  "device_uid": null,
+  "simulated": true,
+  "frames": 337500,
+  "samples": 86400000,
+  "duration_nominal_s": 1800.0,
+  "wall_s": 2.267037399999026,
+  "cpu_s": 2.28125,
+  "wav_bytes": 345600056,
+  "bytes_per_second_including_finalization": 152445679.10531536,
+  "rss": [
+    {
+      "nominal_capture_s": 0.0,
+      "rss_bytes": 100691968
+    },
+    {
+      "nominal_capture_s": 100.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 200.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 300.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 400.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 500.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 600.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 700.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 800.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 900.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1000.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1100.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1200.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1300.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1400.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1500.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1600.0,
+      "rss_bytes": 100700160
+    },
+    {
+      "nominal_capture_s": 1700.0,
+      "rss_bytes": 100700160
+    }
+  ],
+  "integrity": {
+    "session_id": "session_20261208_084315_c183a721",
+    "is_valid": true,
+    "status": "verified",
+    "sha256_match": true,
+    "expected_sha256": "521dcec386d272d3cf4ecccf0a8cb06e243fa755cc8449df9b5ad96442a65a89",
+    "actual_sha256": "521dcec386d272d3cf4ecccf0a8cb06e243fa755cc8449df9b5ad96442a65a89",
+    "sample_count_match": true,
+    "metadata_samples": 86400000,
+    "wav_samples": 86400000,
+    "sample_rate_match": true,
+    "metadata_sample_rate": 48000,
+    "wav_sample_rate": 48000,
+    "termination_reason": "completed",
+    "details": "Session passed cryptographic SHA-256 and exact sample accounting validation."
+  },
+  "stream_quality": {
+    "total_blocks": 337500,
+    "dropped_blocks": 0,
+    "repeated_sequences": 0,
+    "sequence_discontinuities": 0,
+    "timestamp_regressions": 0,
+    "sample_rate_changes": 0,
+    "is_healthy": true
+  },
+  "wire_crc_scope": "Use the separately recorded Profile B wire and G3 C-core verification."
+}

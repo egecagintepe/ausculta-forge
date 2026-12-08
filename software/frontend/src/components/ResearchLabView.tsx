@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ResearchModelInfo, ResearchPredictionResponse } from '../types';
 import { bridgeClient } from '../api/bridgeClient';
+import { ResearchDualBranchPanel } from './ResearchDualBranchPanel';
 
 interface ResearchLabViewProps {
   isDark: boolean;
@@ -29,6 +30,7 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
   backendConnected,
   addToast,
 }) => {
+  const [activeResearchTab, setActiveResearchTab] = useState<'m11b_dual_branch' | 'murmur_mil_legacy'>('m11b_dual_branch');
   const [models, setModels] = useState<ResearchModelInfo[]>([]);
   const [selectedModelId, setSelectedModelId] = useState<string>('af_murmur_mil_1.0');
   const [loadingModels, setLoadingModels] = useState<boolean>(false);
@@ -206,6 +208,44 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
           </div>
         </div>
 
+        {/* Mode Switcher: M11B Dual-Branch Offline Bundle vs Legacy MurmurMIL Prototype */}
+        <div className="flex flex-wrap items-center gap-2 font-mono-code text-xs">
+          <button
+            id="tab-research-m11b"
+            onClick={() => setActiveResearchTab('m11b_dual_branch')}
+            className={`px-3.5 py-2 rounded-lg border cursor-pointer transition-colors ${
+              activeResearchTab === 'm11b_dual_branch'
+                ? 'bg-[var(--accent-oxblood)] text-white border-[var(--accent-oxblood)] font-bold'
+                : 'bg-[var(--surface-card)] text-[var(--on-surface)] border-[var(--border-subtle)] hover:bg-[var(--surface-muted)]'
+            }`}
+          >
+            Dual-Branch Research AI (M11B Offline)
+          </button>
+          <button
+            id="tab-research-legacy"
+            onClick={() => setActiveResearchTab('murmur_mil_legacy')}
+            className={`px-3.5 py-2 rounded-lg border cursor-pointer transition-colors ${
+              activeResearchTab === 'murmur_mil_legacy'
+                ? 'bg-[var(--accent-oxblood)] text-white border-[var(--accent-oxblood)] font-bold'
+                : 'bg-[var(--surface-card)] text-[var(--on-surface)] border-[var(--border-subtle)] hover:bg-[var(--surface-muted)]'
+            }`}
+          >
+            Legacy MurmurMIL Prototype
+          </button>
+        </div>
+
+        {activeResearchTab === 'm11b_dual_branch' && (
+          <ResearchDualBranchPanel
+            backendConnected={backendConnected}
+            models={models}
+            onRefreshModels={loadModels}
+            addToast={addToast}
+          />
+        )}
+
+        {activeResearchTab === 'murmur_mil_legacy' && (
+          <>
+
         {/* SECTION 2: ACTIVE MODEL CARD */}
         {selectedModel && (
           <div
@@ -282,13 +322,13 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
                 <div>
                   <span className="text-[10px] text-[var(--on-surface-variant)] block">OPERATING THRESHOLD</span>
                   <strong className="text-[var(--accent-oxblood)]">
-                    τ* = {selectedModel.threshold ? selectedModel.threshold.toFixed(2) : '0.52'}
+                    τ* = {selectedModel.threshold != null ? selectedModel.threshold.toFixed(2) : 'Unavailable'}
                   </strong>
                 </div>
                 <div>
                   <span className="text-[10px] text-[var(--on-surface-variant)] block">TRAINED CHECKPOINT</span>
                   <strong className="text-[var(--on-surface)]">
-                    Epoch {selectedModel.metrics_summary.best_epoch || 6} (Frozen)
+                    Epoch {selectedModel.metrics_summary.best_epoch ?? 'Unavailable'}
                   </strong>
                 </div>
               </div>
@@ -432,7 +472,9 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
             <div className="flex items-center gap-2 text-[10px] font-mono-code text-[var(--on-surface-variant)]">
               <Clock size={12} />
-              <span>Offline CPU execution ~300ms · 3 temporal offsets ensembled</span>
+              <span>{prediction?.inference_wall_ms != null
+                ? 'CPU inference ' + prediction.inference_wall_ms.toFixed(1) + ' ms'
+                : 'Local CPU inference'}</span>
             </div>
 
             <button
@@ -443,14 +485,14 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
                 isRunningInference ||
                 recordingPaths.length === 0 ||
                 (!isCirCorGroup && !sameSubjectAttestation) ||
-                selectedModel.status !== 'AVAILABLE'
+                selectedModel?.status !== 'AVAILABLE'
               }
               className={`px-4 py-2 rounded-lg font-mono-code text-xs font-bold text-white flex items-center gap-2 transition-all cursor-pointer shadow-xs ${
                 !backendConnected ||
                 isRunningInference ||
                 recordingPaths.length === 0 ||
                 (!isCirCorGroup && !sameSubjectAttestation) ||
-                selectedModel.status !== 'AVAILABLE'
+                selectedModel?.status !== 'AVAILABLE'
                   ? 'bg-[var(--surface-muted)] text-[var(--on-surface-variant)]/50 cursor-not-allowed'
                   : 'bg-[var(--accent-oxblood)] hover:opacity-90'
               }`}
@@ -655,6 +697,8 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
     </div>
   );

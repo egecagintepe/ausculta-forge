@@ -1,0 +1,30 @@
+{
+  "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+  "config": {
+    "batch": 32,
+    "dilations": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "draws_per_record": 2,
+    "epochs": 12,
+    "event_tolerance_ms": 50,
+    "frame_hz": 100,
+    "lr": 0.001,
+    "max_train_minutes": 90,
+    "patience": 5,
+    "preprocessing": "polyphase_4k_to_1k_center_rms_v1",
+    "sample_rate": 1000,
+    "seed": 42,
+    "weight_decay": 0.0001,
+    "width": 64,
+    "window_s": 8
+  },
+  "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+  "model": "WaveTCN-v1",
+  "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475"
+}

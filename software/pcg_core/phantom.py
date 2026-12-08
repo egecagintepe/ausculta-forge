@@ -232,9 +232,14 @@ def estimate_phantom_alignment(
     sample_rate_hz: int,
     pipeline_buffer_delay_ms: float = 30.0,
     target_band_hz: tuple[float, float] = (20.0, 500.0),
+    startup_mask_s: float = 0.0,
 ) -> Tuple[np.ndarray, np.ndarray, PhantomAlignmentResult, LatencyDecomposition]:
     """Align reference stimulus and captured response via cross-correlation and evaluate latency.
-    
+
+    When ``startup_mask_s > 0``, the initial capture startup window (e.g., I2S turn-on transient)
+    is masked during lag estimation and excluded from the aligned steady-state evaluation slice
+    while preserving original sample coordinates and ``delay_samples`` / ``delay_ms``.
+
     Returns:
         (aligned_ref, aligned_cap, alignment_result, latency_decomposition)
     """
@@ -246,8 +251,23 @@ def estimate_phantom_alignment(
     ref = np.asarray(reference, dtype=np.float32)
     cap = np.asarray(captured, dtype=np.float32)
 
+    mask_samples = 0
+    if startup_mask_s > 0.0 and len(cap) > 32:
+        mask_samples = min(len(cap) - 16, max(0, int(round(startup_mask_s * sample_rate_hz))))
+
+    ref_for_lag = np.asarray(ref, dtype=np.float64)
+    cap_for_lag = np.asarray(cap, dtype=np.float64).copy()
+    if mask_samples > 0:
+        cap_for_lag[:mask_samples] = 0.0
+        lo, hi = float(target_band_hz[0]), float(target_band_hz[1])
+        if len(ref_for_lag) > 64 and len(cap_for_lag) > 64 and 0.0 < lo < hi < 0.45 * sample_rate_hz:
+            sos_lag = scipy.signal.butter(4, [lo, hi], btype="bandpass", fs=sample_rate_hz, output="sos")
+            ref_for_lag = scipy.signal.sosfiltfilt(sos_lag, ref_for_lag)
+            cap_for_lag = scipy.signal.sosfiltfilt(sos_lag, cap_for_lag)
+            cap_for_lag[:mask_samples] = 0.0
+
     # Cross-correlation: correlate(cap, ref) produces peak at positive lag if cap lags ref
-    corr = scipy.signal.correlate(cap, ref, mode="full", method="auto")
+    corr = scipy.signal.correlate(cap_for_lag, ref_for_lag, mode="full", method="auto")
     lags = scipy.signal.correlation_lags(len(cap), len(ref), mode="full")
 
     best_idx = int(np.argmax(corr))
@@ -272,8 +292,11 @@ def estimate_phantom_alignment(
         delay_samples = 0
         delay_ms = 0.0
     else:
-        aligned_ref = ref[ref_start : ref_start + overlap_len]
-        aligned_cap = cap[cap_start : cap_start + overlap_len]
+        eval_offset = max(0, mask_samples - cap_start) if mask_samples > 0 else 0
+        if overlap_len - eval_offset < 16:
+            eval_offset = 0
+        aligned_ref = ref[ref_start + eval_offset : ref_start + overlap_len]
+        aligned_cap = cap[cap_start + eval_offset : cap_start + overlap_len]
 
     overlap_dur_s = float(len(aligned_ref) / sample_rate_hz)
 

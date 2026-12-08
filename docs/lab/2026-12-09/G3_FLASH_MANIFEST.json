@@ -1,0 +1,28 @@
+{
+  "status": "VERIFIED_OFFLINE_NOT_AUTHORIZED_FOR_FLASH",
+  "firmware_source_commit": "5d341f1",
+  "firmware_version": "1.2.0",
+  "target": "esp32s3",
+  "idf_version": "5.5.1",
+  "flash_settings": {
+    "flash_mode": "dio",
+    "flash_size": "16MB",
+    "flash_freq": "80m"
+  },
+  "flash_files": {
+    "0x0": "bootloader/bootloader.bin",
+    "0x10000": "auscultaforge_g3.bin",
+    "0x8000": "partition_table/partition-table.bin"
+  },
+  "file_sha256": {
+    "auscultaforge_g3.bin": "856fa5e85aca9896523df14d98ccd5d3ad4a46f37efb1e8524059e03276e8bec",
+    "dependencies.lock": "618443a9d9b1ffd85d4920b41211b6712d1c16887c7c93ed807e9127acbfb330",
+    "flasher_args.json": "72382cc2b76ea7c4f7fe719dcf56742e5c5fc8e0ced5c6c6f27471619f789619",
+    "flash_args": "2d98f49a9d63311d0985665affeede49b6e70604bb7532e685dd49f7cfbf6567",
+    "partitions.csv": "6e730e4068bd2552cc5a2a7cfee39f6256c9435842a385656a83fe6dc8a8505e",
+    "sdkconfig": "c5650cd9857360d5286a9fa1f34b290810060506a813c65d9e6382f317b15bb9",
+    "sdkconfig.defaults": "873eb48ffe7a91c9ccea627134afcec5a7d3be58db9a924350a41af44d353aae",
+    "bootloader/bootloader.bin": "015ef657e43a690131f37b5477979324b7bc074ea2c88d28410cc23fb97d5697",
+    "partition_table/partition-table.bin": "73c0b5c3e5fcba3a151cc70c453c93dd5f4798899e7f2f8cca76da1f32ffc501"
+  }
+}

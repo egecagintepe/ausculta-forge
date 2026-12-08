@@ -1,0 +1,26 @@
+{
+  "config": {
+    "seed": 44,
+    "fs": 2000,
+    "seconds": 4,
+    "epochs": 8,
+    "draws": 4,
+    "batch": 64,
+    "lr": 0.001,
+    "patience": 3,
+    "classes": [
+      "unmodified",
+      "white",
+      "colored",
+      "hum",
+      "motion",
+      "mixed",
+      "contact_loss",
+      "clipping"
+    ],
+    "version": "qc_wave_spectrum_v1"
+  },
+  "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+  "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+  "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381"
+}

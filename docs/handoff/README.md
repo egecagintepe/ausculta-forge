@@ -7,7 +7,6 @@ Bu klasör, 18 Kasım 2026 Çarşamba günü **Kaan** (Modül A — Donanım) ve
 | Belge | Kime / Amacı |
 | :--- | :--- |
 | [START_HERE_2026-11-18.md](START_HERE_2026-11-18.md) | **Kaan & Ozan Başlangıç Rehberi (Türkçe):** 1 sayfalık adım adım komutlar, rol dağılımı ve örnek çıktılar. |
-| [AGENT_WEDNESDAY_2026-11-18.md](AGENT_WEDNESDAY_2026-11-18.md) | **Çarşamba Antigravity Ajan Görevi:** Kendi ajanınıza vereceğiniz bağımsız operasyon talimatı (H0 $\to$ G1 $\to$ G2, tek seferlik fotoğraf/ölçüm talebi, PR). |
 | [HARDWARE_GATES_AND_ROLLBACK.md](HARDWARE_GATES_AND_ROLLBACK.md) | **Elektriksel Güvenlik & G1 Rollback:** 3.3V ölçüm sınırı, 5V yasağı, pin kısıtları, PAM8403 BTL uyarısı, durdurma kuralları ve acil G1 geri dönüşü. |
 | [RELEASE_AND_EVIDENCE_INDEX_2026-11-17.md](RELEASE_AND_EVIDENCE_INDEX_2026-11-17.md) | **Sürüm, Hash ve Kanıt İndeksi:** Commit SHA, binary SHA-256 doğrulama tabloları, güncel test sonuçları, SDK `ldgen.py` notu ve açık fiziksel kapılar. |
 

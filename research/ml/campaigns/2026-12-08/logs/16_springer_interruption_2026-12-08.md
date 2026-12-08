@@ -1,0 +1,5 @@
+# S16 interruption — 2026-12-08
+
+Operator-provided traceback: `/content/AuscultaForge_AI_16_Springer_Comparison.py`, line 14, attempted `drive.mount('/content/drive')` from a standalone Python subprocess. Colab authorization failed at `get_ipython().kernel.parent` with `AttributeError: 'NoneType' object has no attribute 'kernel'`. Exit code 1. The run stopped before Springer training or validation. No S16 metrics are available. The suggested kernel-side Drive remount was not attempted; operator reported ongoing connection errors and chose to pause today. Runtime connectivity and actual compute consumption are not independently verified.
+
+M1–M11B artifacts remain as previously recorded; no deletion or replacement was requested. No held-out test evaluation. On a subsequent authorized session, mount Drive interactively in the notebook kernel, verify expected manifests and files, then rerun the pinned S16 script; consider CPU runtime since Springer is primarily CPU-bound. Preserve original experiment source and all earlier evidence. No new training or runtime actions performed by this record.

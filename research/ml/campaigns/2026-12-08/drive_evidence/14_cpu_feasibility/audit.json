@@ -1,0 +1,174 @@
+{
+  "status": "M11_CPU_FEASIBILITY_COMPLETE",
+  "research_only": true,
+  "test_evaluated": false,
+  "training_performed": false,
+  "subset_patients": 8,
+  "subset_clips": 32,
+  "ast_seed": 51,
+  "merged_lora_modules": 24,
+  "gpu_replay_max_probability_error": 0.0,
+  "cpu_unmerged_vs_gpu_max_probability_error": 0.010591745376586914,
+  "cpu_merged_vs_unmerged_max_probability_error": 1.1324882507324219e-06,
+  "cpu_merged_vs_gpu_max_probability_error": 0.01059180498123169,
+  "cpu_merged_vs_gpu_threshold_disagreements": 0,
+  "cpu_merged_parameter_bytes": 345149444,
+  "small_model_artifact_bytes": {
+    "qc": 476470,
+    "clean": 1312051,
+    "seg": 722345
+  },
+  "timings": {
+    "1": {
+      "ast_unmerged_forward": {
+        "n": 8,
+        "median_ms": 11323.986235500342,
+        "p95_ms": 11354.893194000215,
+        "min_ms": 11265.715150000688,
+        "max_ms": 11363.369487000455
+      },
+      "ast_merged_forward": {
+        "n": 8,
+        "median_ms": 11233.019260999754,
+        "p95_ms": 11298.677472199415,
+        "min_ms": 11181.048103000649,
+        "max_ms": 11308.190789999571
+      },
+      "qc_4s_clip": {
+        "n": 32,
+        "median_ms": 1.614256999346253,
+        "p95_ms": 1.7685980496025877,
+        "min_ms": 1.57466600103362,
+        "max_ms": 1.8449800008966122
+      },
+      "clean_4s_clip": {
+        "n": 32,
+        "median_ms": 20.923324501382012,
+        "p95_ms": 21.61186480007018,
+        "min_ms": 20.302602999436203,
+        "max_ms": 21.65516300010495
+      },
+      "seg_4s_clip": {
+        "n": 32,
+        "median_ms": 3.469767999376927,
+        "p95_ms": 3.624771950489958,
+        "min_ms": 3.331058000185294,
+        "max_ms": 3.853262000120594
+      },
+      "display_path_4s_clip": {
+        "n": 32,
+        "median_ms": 6.3976954988902435,
+        "p95_ms": 28.14464545017472,
+        "min_ms": 5.901307999010896,
+        "max_ms": 29.968279999593506
+      },
+      "research_path_4clip_bag": {
+        "n": 8,
+        "median_ms": 11332.820086498941,
+        "p95_ms": 11431.732720450327,
+        "min_ms": 11188.142556000457,
+        "max_ms": 11445.582133999778
+      },
+      "full_dual_branch_4clip_bag": {
+        "n": 8,
+        "median_ms": 11368.76096999913,
+        "p95_ms": 11531.724304950694,
+        "min_ms": 11279.61226700063,
+        "max_ms": 11542.075724000824
+      }
+    },
+    "2": {
+      "ast_unmerged_forward": {
+        "n": 8,
+        "median_ms": 6195.5759299999045,
+        "p95_ms": 6204.646474300171,
+        "min_ms": 6164.273456999581,
+        "max_ms": 6206.843992000358
+      },
+      "ast_merged_forward": {
+        "n": 8,
+        "median_ms": 6115.356352000163,
+        "p95_ms": 6163.505701050326,
+        "min_ms": 6080.138450999584,
+        "max_ms": 6180.916919000083
+      },
+      "qc_4s_clip": {
+        "n": 32,
+        "median_ms": 1.3368355002967292,
+        "p95_ms": 1.3810972503051744,
+        "min_ms": 1.2963890003447887,
+        "max_ms": 1.4014110001880908
+      },
+      "clean_4s_clip": {
+        "n": 32,
+        "median_ms": 13.480640001034772,
+        "p95_ms": 13.80828164956256,
+        "min_ms": 13.028082999881008,
+        "max_ms": 14.659602999017807
+      },
+      "seg_4s_clip": {
+        "n": 32,
+        "median_ms": 3.562439500456094,
+        "p95_ms": 3.680322550189885,
+        "min_ms": 3.448081999522401,
+        "max_ms": 3.7021379994257586
+      },
+      "display_path_4s_clip": {
+        "n": 32,
+        "median_ms": 6.0471335009424365,
+        "p95_ms": 20.102233400484693,
+        "min_ms": 5.654443999446812,
+        "max_ms": 20.918849000736373
+      },
+      "research_path_4clip_bag": {
+        "n": 8,
+        "median_ms": 6180.85822050034,
+        "p95_ms": 6208.018183200602,
+        "min_ms": 6152.406234999944,
+        "max_ms": 6214.877738000723
+      },
+      "full_dual_branch_4clip_bag": {
+        "n": 8,
+        "median_ms": 6202.102558499064,
+        "p95_ms": 6217.517729049814,
+        "min_ms": 6183.161294999081,
+        "max_ms": 6219.954827000038
+      }
+    }
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "logical_cpus": 12,
+    "cpu_affinity_count": 12,
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "process_peak_rss_mib_linux": 4898.484375
+  },
+  "signature": {
+    "m10_audit_sha256": "31133ff4b898ec9b3f6efe02c706b473c8e5cce21f7dc968af923b9287dfc442",
+    "m9_audit_sha256": "cd46f6214df68e92ea8c1c7ebaf2d79eb1e1e8179d29619a0599e1d917b9f0a7",
+    "ast_checkpoint_sha256": "64c2a3ce78385480ed7a10933942ce392162b86e847e6d005a96ebd00cbe28a9",
+    "ast_seed": 51,
+    "m1_model_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+    "m2_model_sha256": "cf1320e3596b8994abaaf9890be56c0642bc9d510b88f1633afc23e30d5d0fb4",
+    "m3_model_sha256": "1123e8c2a29e0ff2e6a11654c15923b99482927a9e84f7f5b0a51752e822a795",
+    "base_revision": "f826b80d28226b62986cc218e5cec390b1096902",
+    "selection": "8 evenly spaced sorted validation patient IDs, no label filtering beyond original M9",
+    "thread_counts": [
+      1,
+      2
+    ],
+    "source_sha256": "93302c856e7e7ab83f2773dcc886a3d3f7d8b1e4d11ff12053e6fe317fdd4d83",
+    "test_evaluated": false
+  },
+  "session_seconds": 805.0238218759987,
+  "limitations": [
+    "Eight fixed validation bags, no accuracy/generalization claim",
+    "Single fixed AST seed 51, not three-seed ensemble equivalence",
+    "CPU float32 versus GPU bf16 autocast can alter scores",
+    "Timing is Colab Linux CPU, not target Windows or HP hardware",
+    "p95 on eight bags is descriptive only; no sustained streaming or UI latency test",
+    "Merged model evaluated in RAM only; no serialized desktop release, quantization or app integration yet",
+    "Offline 4-second clips; no clinical or physical validation"
+  ]
+}

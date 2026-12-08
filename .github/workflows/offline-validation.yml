@@ -1,0 +1,44 @@
+
+name: Offline validation
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r software/requirements.txt matplotlib
+      - run: >-
+          python -m pytest -q
+          software/tests/test_recording.py
+          software/tests/test_lab_campaign.py
+          software/tests/test_lab_live_recording.py
+          software/tests/test_physical_campaign_resume.py
+          software/tests/test_w11_offline_processing.py
+          software/tests/test_endurance_and_usb_stress.py
+      - run: python firmware/candidates/g3_endurance/tests/validate_model.py --output /tmp/af-g3.json
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: software/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: software/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

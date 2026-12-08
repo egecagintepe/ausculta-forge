@@ -10,11 +10,12 @@ import asyncio
 import os
 import re
 import sys
+import time
 import wave
 from pathlib import Path
 from typing import Any
 
-from .registry import ModelStatus, ResearchModelRegistry
+from .registry import ModelStatus, ResearchModelRegistry, compute_file_sha256
 
 CIRCOR_PATIENT_REGEX = re.compile(r"^(\d+)_([A-Za-z0-9]+)\.wav$", re.IGNORECASE)
 MAX_AUDIO_FILE_SIZE_BYTES = 15 * 1024 * 1024  # 15 MB limit per recording
@@ -92,6 +93,51 @@ class ResearchInferenceService:
             return str(rel).replace("\\", "/")
         except ValueError:
             return path.name
+
+    def validate_research_ai_paths(
+        self,
+        file_paths: list[str],
+        *,
+        same_subject_attestation: bool = False,
+        require_subject_integrity: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Validate 1..8 WAV paths for M11B research AI (supports PCM & IEEE float WAVs)."""
+        if not file_paths:
+            raise AudioValidationError("At least one WAV recording path must be provided.")
+        if len(file_paths) > 8:
+            raise AudioValidationError("At most 8 recordings can be submitted in one research AI job.")
+
+        validated: list[dict[str, Any]] = []
+        for path_str in file_paths:
+            if "\x00" in path_str:
+                raise AudioValidationError("Invalid file path format: Null bytes detected.")
+            path = Path(path_str)
+            if not self._is_path_allowed(path):
+                raise UnauthorizedPathError(
+                    "File access denied: Path is outside approved research datasets and recording storage."
+                )
+            resolved = path.resolve()
+            if resolved.is_symlink() or not resolved.is_file():
+                raise AudioValidationError(f"Audio file does not exist or is not a regular file: {path.name}")
+            size_bytes = resolved.stat().st_size
+            if size_bytes < 44:
+                raise AudioValidationError(f"Audio file {path.name} is empty or corrupted (<44 bytes).")
+            if size_bytes > 50 * 1024 * 1024:
+                raise AudioValidationError(f"Audio file {path.name} exceeds 50 MB safety limit.")
+            validated.append(
+                {
+                    "file_path": str(resolved),
+                    "file_name": path.name,
+                    "display_path": self._sanitize_path(resolved),
+                }
+            )
+
+        if require_subject_integrity or len(validated) > 1:
+            self._validate_subject_integrity(
+                validated,
+                same_subject_attestation=same_subject_attestation,
+            )
+        return validated
 
     def validate_recording_group(
         self,
@@ -277,7 +323,14 @@ class ResearchInferenceService:
         # 2. Run inference serialized under mutex to prevent CPU overload
         artifact_dir = Path(reg.artifact_path)
         async with self._inference_lock:
+            start = time.perf_counter()
+            artifacts = await asyncio.to_thread(
+                lambda: (compute_file_sha256(artifact_dir / "murmur_mil_cpu.pt"),
+                         [compute_file_sha256(Path(path)) for path in resolved_paths])
+            )
+            inference_start = time.perf_counter()
             raw_result = await asyncio.to_thread(self._sync_predict_murmur_mil, artifact_dir, resolved_paths)
+            inference_end = time.perf_counter()
 
         # 3. Structure response with strictly non-clinical research boundaries
         prob = raw_result.get("positive_probability", 0.0)
@@ -304,6 +357,10 @@ class ResearchInferenceService:
             "score_interpretation": "uncalibrated_research_probability",
             "model_id": model_id,
             "model_version": reg.version,
+            "artifact_sha256": artifacts[0],
+            "input_sha256": artifacts[1],
+            "inference_wall_ms": round((inference_end - inference_start) * 1000, 3),
+            "hashing_wall_ms": round((inference_start - start) * 1000, 3),
             "task": reg.task.value,
             "patient_identifier": integrity_meta["patient_identifier"],
             "subject_integrity": integrity_meta,

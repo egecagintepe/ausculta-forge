@@ -41,3 +41,7 @@ Run controlled artifact injection experiments and statistical repeatability anal
 ## Next Week Handoff
 
 Feed physical repeatability captures and injected-artifact confusion cases into Week 12 evaluation (`W12_C_quality-check-evaluation.md`).
+
+## Early W11 Execution Addendum (Executed 2026-12-02 during Academic W10)
+- **Status:** `PARTIAL` (Offline digital injection on Dec 2 physical parent completed; physical contact-loss `NOT_EXECUTED`)
+- **Evidence:** `docs/lab/2026-12-02/W10_QUALITY_DETECTOR_EVALUATION.md` and `docs/lab/2026-12-02/MODULE_C_EGE_DEC02_SOFTWARE_EVAL_REPORT.md` (`N=16`, `TP=2, FP=0, FN=1, TN=13`, Precision `1.0`, Recall `0.6667`).

@@ -1,34 +1,19 @@
-# W13 Module A: Interim Report -- Hardware Section
 
-**Week:** 13
-**Module:** A
-**Owner:** Kaan
-**Status:** NOT STARTED
+# W13 Module A · Fiziksel donanım ve akustik karakterizasyon
 
-## Objective
+**Akademik sahip** Kaan
+**Durum** Ara rapor taslağı
 
-<!-- Describe the goal of this task. Fill in before the week begins. -->
+## Düzenek ve yöntem
 
-## Inputs / Dependencies
+Masaüstü referans oynatma zinciri, PAM8403, 12 Ω exciter ve silikon fantom üzerinden stetoskop başlığına uyarım verir. INMP441 alınan sinyali ESP32-S3'e iletir. Kuplajı, başlık konumunu, oynatma düzeyini ve ortam koşullarını her tekrar için kaydedin. Göreli akustik yanıtı dBFS üzerinden raporlayın.
 
-<!-- List inputs needed from other modules or previous weeks. -->
+## Mevcut kanıt
 
-## Work Performed
+2 Aralık raporları fiziksel kayıtları, taramaları ve 10 tekrarın sonuçlarını belgeliyor. P01 resmi kararı INCONCLUSIVE. Yeni laboratuvar turunda fikstürün, kuplajın ve sessiz ölçümün aynı koşullara ait olduğunu kayda geçirin. [2 Aralık A raporu](../../../../lab/2026-12-02/MODULE_A_KAAN_DEC02_HARDWARE_REPORT.md)
 
-<!-- Leave empty until work is done. Do not invent content. -->
+## Açık ölçümler
 
-## Evidence
-
-<!-- List files, measurements, or references added. Leave empty until complete. -->
-
-## Results
-
-<!-- Leave empty until results are available. Do not fabricate data. -->
-
-## Open Decisions / Risks
-
-<!-- Mark unresolved items as OPEN. -->
-
-## Next Week Handoff
-
-<!-- Describe what downstream modules or the team need from this task. -->
+- Fiziksel P01 ve 3–5 s kontrollü temas kaybı. Operatör gözlemiyle eşleştirin.
+- Aynı saat tabanında AUX tetiklemesi ve I²S üzerinden gözlemlenen tepki. PAM8403 BTL çıkışına topraklı prob bağlanmaz.
+- Gerekliyse karşılaştırmalı 50 Hz ölçümü. Her koşulun bağlantı ve kazanç durumunu kaydedin.

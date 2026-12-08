@@ -15,3 +15,7 @@
 
 - See [decisions.md](decisions.md) and [`PROGRESS_ASOF_2026-11-17.md`](../PROGRESS_ASOF_2026-11-17.md).
 - Do not populate integration results until Weeks 9–13 physical deliverables are closed.
+
+## Entegrasyon ve demo
+
+[Ege, Kaan ve Ozan için prova akışı](integration-demo-rehearsal.md)

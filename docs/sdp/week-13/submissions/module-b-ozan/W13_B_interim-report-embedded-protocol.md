@@ -1,34 +1,18 @@
-# W13 Module B: Interim Report -- Embedded Protocol
 
-**Week:** 13
-**Module:** B
-**Owner:** Ozan
-**Status:** NOT STARTED
+# W13 Module B · Gömülü sistem, firmware ve USB
 
-## Objective
+**Akademik sahip ve fiziksel doğrulama** Ozan
+**Bu çalışmadaki yazılım ve firmware uygulaması** Ege
+**Durum** Ara rapor taslağı
 
-<!-- Describe the goal of this task. Fill in before the week begins. -->
+## Mimari
 
-## Inputs / Dependencies
+INMP441 verisi I²S üzerinden 48 kHz mono olarak alınır. Firmware 256 örneklik blokları zaman damgası ve örnek indeksiyle Canonical Profile B üzerinden USB CDC'ye taşır. Kontrol akışı HELLO, START ve STOP ile yürür. STOP_ACK üretilen, kuyruğa alınan ve düşürülen örnekleri bildirir.
 
-<!-- List inputs needed from other modules or previous weeks. -->
+## Doğrulama
 
-## Work Performed
+G2 geri dönüş tabanı olarak saklanır. G3, kendi ESP-IDF projesinde derlenir ve oturum çekirdeği sanal zaman, STOP, zaman damgası, taşma ve toparlanma senaryolarıyla sınanır. Cihazdaki 30 dakikalık kabul için WAV, STOP_ACK, CRC, indeks ve fiziksel UART/USB kanıtı birlikte saklanır. [G3 aday projesi](../../../../../firmware/candidates/g3_endurance/README.md)
 
-<!-- Leave empty until work is done. Do not invent content. -->
+## Açık işler
 
-## Evidence
-
-<!-- List files, measurements, or references added. Leave empty until complete. -->
-
-## Results
-
-<!-- Leave empty until results are available. Do not fabricate data. -->
-
-## Open Decisions / Risks
-
-<!-- Mark unresolved items as OPEN. -->
-
-## Next Week Handoff
-
-<!-- Describe what downstream modules or the team need from this task. -->
+Ozan kart üzerindeki I²S profilini, USB stresini, elle flash ve geri dönüşü, fiziksel 30 dakikayı ve ortak saat tabanlı gecikme ölçümünü doğrular. Ege yazılım/firmware değişikliklerini ve host kayıt aracını teknik incelemeye sunar.

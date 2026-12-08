@@ -1,0 +1,60 @@
+{
+  "annotation_issues": {
+    "invalid_tsv": 126
+  },
+  "annotation_state_interval_counts": {
+    "0": 5679,
+    "1": 62223,
+    "2": 61547,
+    "3": 61640,
+    "4": 62246
+  },
+  "archive_bytes": 605532160,
+  "audio_hours": 20.09410076388892,
+  "downloader_commit": "c48b41c4c156f499e4c0fd347dc8deeadb93ea18",
+  "historical_model_weights_verified": false,
+  "linked_group_leakage": 0,
+  "linked_groups": 872,
+  "patients": 942,
+  "readable_wav_files": 3163,
+  "sample_rates": {
+    "4000": 3163
+  },
+  "source": "https://physionet.org/content/circor-heart-sound/1.0.3/",
+  "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+  "splits": {
+    "test": {
+      "murmur_labels": {
+        "Absent": 108,
+        "Present": 26,
+        "Unknown": 12
+      },
+      "patients": 146,
+      "recordings": 489,
+      "segmentation_eligible": 473
+    },
+    "train": {
+      "murmur_labels": {
+        "Absent": 482,
+        "Present": 125,
+        "Unknown": 46
+      },
+      "patients": 653,
+      "recordings": 2189,
+      "segmentation_eligible": 2096
+    },
+    "val": {
+      "murmur_labels": {
+        "Absent": 105,
+        "Present": 28,
+        "Unknown": 10
+      },
+      "patients": 143,
+      "recordings": 485,
+      "segmentation_eligible": 468
+    }
+  },
+  "status": "DATA_READY",
+  "training_performed": false,
+  "wav_files": 3163
+}

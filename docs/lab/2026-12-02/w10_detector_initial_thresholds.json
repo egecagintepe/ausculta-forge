@@ -1,0 +1,25 @@
+{
+  "config_id": "w10_detector_initial_thresholds_20261202",
+  "calibration_status": "INITIAL_BASELINE_NOT_FINAL_ACCEPTED",
+  "evaluator": "pcg_core.scientific.signal_quality.assess_signal_quality",
+  "thresholds": {
+    "clipping_digital_fs_threshold": 0.999,
+    "is_silent_rms_threshold": 0.0001,
+    "mains_hum_50hz_ratio_threshold": "default_scientific_config"
+  },
+  "initial_eval_metrics": {
+    "N": 16,
+    "TP": 2,
+    "FP": 0,
+    "FN": 1,
+    "TN": 13,
+    "precision": 1.0,
+    "recall": 0.6667,
+    "fpr": 0.0
+  },
+  "continuous_improvement_targets": [
+    "sub_interval_contact_loss_detection",
+    "threshold_optimization",
+    "held_out_physical_validation"
+  ]
+}

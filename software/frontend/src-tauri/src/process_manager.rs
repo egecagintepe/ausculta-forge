@@ -275,10 +275,20 @@ impl BackendManager {
         initial_args.push("--parent-pid".to_string());
         initial_args.push(current_pid.to_string());
 
-        let appdata_dir = std::env::var("APPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from("."));
-        let handshake_path = appdata_dir.join("AuscultaForge").join("handshake.json");
+        let data_dir = std::env::var_os("AUSCULTAFORGE_DATA_DIR")
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from);
+        let handshake_root = data_dir.clone().unwrap_or_else(|| {
+            std::env::var_os("APPDATA")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("."))
+                .join("AuscultaForge")
+        });
+        if let Some(directory) = data_dir {
+            initial_args.push("--user-data-dir".to_string());
+            initial_args.push(directory.to_string_lossy().to_string());
+        }
+        let handshake_path = handshake_root.join(format!("handshake-{current_pid}.json"));
         initial_args.push("--handshake-file".to_string());
         initial_args.push(handshake_path.to_string_lossy().to_string());
 
@@ -638,6 +648,31 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(debug_assertions))]
+    fn test_release_resolves_packaged_resource_without_global_python() {
+        let path = std::env::temp_dir().join(format!(
+            "auscultaforge-resource-test-{}",
+            std::process::id()
+        ));
+        let binary_dir = path.join("auscultaforge-backend");
+        std::fs::create_dir_all(&binary_dir).unwrap();
+        let executable = binary_dir.join("auscultaforge-backend.exe");
+        std::fs::write(&executable, []).unwrap();
+
+        let mut manager = BackendManager::new();
+        manager.set_resource_dir(Some(path.clone()));
+        let resolved = manager.resolve_backend_command().unwrap();
+        std::fs::remove_file(executable.clone()).unwrap();
+        std::fs::remove_dir(binary_dir).unwrap();
+        std::fs::remove_dir(path).unwrap();
+
+        assert_eq!(resolved.0, executable);
+        assert!(resolved.1.is_empty());
+        assert!(manager.resolve_backend_command().is_err());
+    }
+
+    #[test]
+    #[cfg(debug_assertions)]
     fn test_resolve_backend_command_succeeds_in_dev_workspace() {
         let mgr = BackendManager::new();
         let res = mgr.resolve_backend_command();

@@ -1,0 +1,730 @@
+Device: cuda verified archive, split and M1 export; test locked.
+train usable 4s recordings 2096 excluded short/quiet 0
+val usable 4s recordings 468 excluded short/quiet 0
+Fixed validation pairs: 468 test not decoded.
+M2 noisy and fixed bandpass reproduced
+DSP candidate 1 / 32 bandpass train SNR 2.4696
+DSP candidate 2 / 32 notch_bandpass train SNR 3.2669
+DSP candidate 3 / 32 bandpass train SNR 2.2208
+DSP candidate 4 / 32 notch_bandpass train SNR 3.0481
+DSP candidate 5 / 32 bandpass train SNR 3.1185
+DSP candidate 6 / 32 notch_bandpass train SNR 4.0197
+DSP candidate 7 / 32 bandpass train SNR 2.8782
+DSP candidate 8 / 32 notch_bandpass train SNR 3.7725
+DSP candidate 9 / 32 bandpass train SNR 3.4766
+DSP candidate 10 / 32 notch_bandpass train SNR 4.4087
+DSP candidate 11 / 32 bandpass train SNR 3.2288
+DSP candidate 12 / 32 notch_bandpass train SNR 4.1584
+DSP candidate 13 / 32 bandpass train SNR 3.7026
+DSP candidate 14 / 32 notch_bandpass train SNR 4.6632
+DSP candidate 15 / 32 bandpass train SNR 3.4296
+DSP candidate 16 / 32 notch_bandpass train SNR 4.4191
+DSP candidate 17 / 32 bandpass train SNR 4.574
+DSP candidate 18 / 32 notch_bandpass train SNR 5.627
+DSP candidate 19 / 32 bandpass train SNR 4.4615
+DSP candidate 20 / 32 notch_bandpass train SNR 5.5077
+DSP candidate 21 / 32 spectral_subtraction train SNR 5.9549
+DSP candidate 22 / 32 spectral_subtraction train SNR 6.9285
+DSP candidate 23 / 32 spectral_subtraction train SNR 6.4798
+DSP candidate 24 / 32 spectral_subtraction train SNR 7.396
+DSP candidate 25 / 32 spectral_subtraction train SNR 6.0234
+DSP candidate 26 / 32 spectral_subtraction train SNR 7.1015
+DSP candidate 27 / 32 spectral_subtraction train SNR 6.5682
+DSP candidate 28 / 32 spectral_subtraction train SNR 7.5272
+DSP candidate 29 / 32 spectral_subtraction train SNR 6.0192
+DSP candidate 30 / 32 spectral_subtraction train SNR 7.1315
+DSP candidate 31 / 32 spectral_subtraction train SNR 6.5288
+DSP candidate 32 / 32 spectral_subtraction train SNR 7.4611
+/usr/local/lib/python3.13/dist-packages/torch/jit/_serialization.py:176: FutureWarning: `torch.jit.load` is deprecated. Please switch to `torch.export`.
+  warnings.warn(
+M2 learned export replay verified
+
+=== FINAL M8 DSP BENCHMARK AUDIT ===
+{
+  "status": "M8_DSP_BENCHMARK_VALIDATION_COMPLETE",
+  "research_only": true,
+  "test_evaluated": false,
+  "neural_training_performed": false,
+  "validation_pairs": 468,
+  "training_selection_pairs": 400,
+  "candidate_count": 32,
+  "train_selected_comparator": "tuned_spectral_subtraction",
+  "train_selected_config": {
+    "family": "spectral_subtraction",
+    "nfft": 256,
+    "quantile": 0.2,
+    "strength": 2.0,
+    "floor": 0.1
+  },
+  "validation_metrics": {
+    "noisy": {
+      "mean_snr_db": 4.871794923586189,
+      "mean_si_sdr_db": 4.868743542858995,
+      "mean_rmse": 0.7751552631512175
+    },
+    "fixed_bandpass": {
+      "mean_snr_db": 3.3365065202978474,
+      "mean_si_sdr_db": 1.8518679741997945,
+      "mean_rmse": 0.8073652959253531
+    },
+    "learned": {
+      "mean_snr_db": 12.130150172963777,
+      "mean_si_sdr_db": 11.753064383153806,
+      "mean_rmse": 0.2858831634242018
+    },
+    "tuned_bandpass": {
+      "mean_snr_db": 4.56957450444484,
+      "mean_si_sdr_db": 4.191485431459188,
+      "mean_rmse": 0.7604735475591593
+    },
+    "tuned_notch_bandpass": {
+      "mean_snr_db": 5.682481041131919,
+      "mean_si_sdr_db": 4.88791737994251,
+      "mean_rmse": 0.6315564247772598
+    },
+    "tuned_spectral_subtraction": {
+      "mean_snr_db": 7.327998664581762,
+      "mean_si_sdr_db": 6.895767563022951,
+      "mean_rmse": 0.5764810061123854
+    }
+  },
+  "frozen_m1_probes": {
+    "recorded_reference": {
+      "s1_f1": 0.9387236206458175,
+      "s2_f1": 0.9443456162642948,
+      "event_f1_mean": 0.9415346184550561,
+      "frame_macro_f1": 0.8907378992394006,
+      "event_counts": [
+        [
+          1846,
+          174,
+          67
+        ],
+        [
+          1858,
+          147,
+          72
+        ]
+      ]
+    },
+    "noisy": {
+      "s1_f1": 0.7033237587197374,
+      "s2_f1": 0.731585518102372,
+      "event_f1_mean": 0.7174546384110547,
+      "frame_macro_f1": 0.7963742018638955,
+      "event_counts": [
+        [
+          1714,
+          1247,
+          199
+        ],
+        [
+          1758,
+          1118,
+          172
+        ]
+      ]
+    },
+    "fixed_bandpass": {
+      "s1_f1": 0.7104773713577185,
+      "s2_f1": 0.7307053941908713,
+      "event_f1_mean": 0.7205913827742949,
+      "frame_macro_f1": 0.7960180305819764,
+      "event_counts": [
+        [
+          1719,
+          1207,
+          194
+        ],
+        [
+          1761,
+          1129,
+          169
+        ]
+      ]
+    },
+    "learned": {
+      "s1_f1": 0.8793526238352133,
+      "s2_f1": 0.8908554572271387,
+      "event_f1_mean": 0.885104040531176,
+      "frame_macro_f1": 0.8603642145432939,
+      "event_counts": [
+        [
+          1793,
+          372,
+          120
+        ],
+        [
+          1812,
+          326,
+          118
+        ]
+      ]
+    },
+    "tuned_bandpass": {
+      "s1_f1": 0.706875257307534,
+      "s2_f1": 0.7344207444583856,
+      "event_f1_mean": 0.7206480008829598,
+      "frame_macro_f1": 0.7971561080999071,
+      "event_counts": [
+        [
+          1717,
+          1228,
+          196
+        ],
+        [
+          1756,
+          1096,
+          174
+        ]
+      ]
+    },
+    "tuned_notch_bandpass": {
+      "s1_f1": 0.8052425845021844,
+      "s2_f1": 0.8267770876466529,
+      "event_f1_mean": 0.8160098360744187,
+      "frame_macro_f1": 0.8313356591051244,
+      "event_counts": [
+        [
+          1751,
+          685,
+          162
+        ],
+        [
+          1797,
+          620,
+          133
+        ]
+      ]
+    },
+    "tuned_spectral_subtraction": {
+      "s1_f1": 0.8114259173246633,
+      "s2_f1": 0.8258034466697718,
+      "event_f1_mean": 0.8186146819972175,
+      "frame_macro_f1": 0.8291566465669113,
+      "event_counts": [
+        [
+          1747,
+          646,
+          166
+        ],
+        [
+          1773,
+          591,
+          157
+        ]
+      ]
+    }
+  },
+  "unmodified_reference_distortion_metrics": {
+    "learned": {
+      "mean_snr_db": 23.2223666842604,
+      "mean_si_sdr_db": 23.775305265270866,
+      "mean_rmse": 0.07349266778392015
+    },
+    "fixed_bandpass": {
+      "mean_snr_db": 10.02613418321222,
+      "mean_si_sdr_db": 9.2294362284779,
+      "mean_rmse": 0.3580765982360133
+    },
+    "tuned_bandpass": {
+      "mean_snr_db": 17.35903539753678,
+      "mean_si_sdr_db": 17.279996532074552,
+      "mean_rmse": 0.16156875962212897
+    },
+    "tuned_notch_bandpass": {
+      "mean_snr_db": 11.146293766958712,
+      "mean_si_sdr_db": 11.058495930847425,
+      "mean_rmse": 0.2865325460722651
+    },
+    "tuned_spectral_subtraction": {
+      "mean_snr_db": 22.39661873476281,
+      "mean_si_sdr_db": 22.690515085853555,
+      "mean_rmse": 0.08619636891927943
+    }
+  },
+  "unmodified_reference_m1_probes": {
+    "learned": {
+      "s1_f1": 0.9356962025316455,
+      "s2_f1": 0.9431760527650939,
+      "event_f1_mean": 0.9394361276483697,
+      "frame_macro_f1": 0.8902257891207921,
+      "event_counts": [
+        [
+          1848,
+          189,
+          65
+        ],
+        [
+          1859,
+          153,
+          71
+        ]
+      ]
+    },
+    "fixed_bandpass": {
+      "s1_f1": 0.9380396140172677,
+      "s2_f1": 0.9426686960933536,
+      "event_f1_mean": 0.9403541550553106,
+      "frame_macro_f1": 0.8909548817473633,
+      "event_counts": [
+        [
+          1847,
+          178,
+          66
+        ],
+        [
+          1858,
+          154,
+          72
+        ]
+      ]
+    },
+    "tuned_bandpass": {
+      "s1_f1": 0.9368501141262998,
+      "s2_f1": 0.9457877322473912,
+      "event_f1_mean": 0.9413189231868455,
+      "frame_macro_f1": 0.8911541504678009,
+      "event_counts": [
+        [
+          1847,
+          183,
+          66
+        ],
+        [
+          1858,
+          141,
+          72
+        ]
+      ]
+    },
+    "tuned_notch_bandpass": {
+      "s1_f1": 0.9337731540218219,
+      "s2_f1": 0.9427848101265823,
+      "event_f1_mean": 0.9382789820742021,
+      "frame_macro_f1": 0.8864253021776379,
+      "event_counts": [
+        [
+          1840,
+          188,
+          73
+        ],
+        [
+          1862,
+          158,
+          68
+        ]
+      ]
+    },
+    "tuned_spectral_subtraction": {
+      "s1_f1": 0.9404276985743381,
+      "s2_f1": 0.942043721403152,
+      "event_f1_mean": 0.941235709988745,
+      "frame_macro_f1": 0.890382273689072,
+      "event_counts": [
+        [
+          1847,
+          168,
+          66
+        ],
+        [
+          1853,
+          151,
+          77
+        ]
+      ]
+    }
+  },
+  "per_noise": {
+    "white": {
+      "n": 94,
+      "mean_snr_db": {
+        "noisy": 4.893617128861567,
+        "fixed_bandpass": 4.563917867364774,
+        "learned": 10.651906351540312,
+        "tuned_bandpass": 5.0011395744836475,
+        "tuned_notch_bandpass": 4.011693485756364,
+        "tuned_spectral_subtraction": 6.489278331850214
+      }
+    },
+    "colored": {
+      "n": 94,
+      "mean_snr_db": {
+        "noisy": 4.89361706355214,
+        "fixed_bandpass": 3.00708201330617,
+        "learned": 9.737345748761362,
+        "tuned_bandpass": 4.557002516071792,
+        "tuned_notch_bandpass": 4.015949656503847,
+        "tuned_spectral_subtraction": 6.524479960076298
+      }
+    },
+    "hum": {
+      "n": 94,
+      "mean_snr_db": {
+        "noisy": 4.893617076299606,
+        "fixed_bandpass": 2.569949338841796,
+        "learned": 16.52380713278819,
+        "tuned_bandpass": 4.13362974535439,
+        "tuned_notch_bandpass": 11.157325557618282,
+        "tuned_spectral_subtraction": 12.308712797731593
+      }
+    },
+    "motion": {
+      "n": 93,
+      "mean_snr_db": {
+        "noisy": 4.838709704541414,
+        "fixed_bandpass": 3.305212307755914,
+        "learned": 13.172927864108086,
+        "tuned_bandpass": 4.584306997425547,
+        "tuned_notch_bandpass": 3.9644651574529317,
+        "tuned_spectral_subtraction": 4.742043232669656
+      }
+    },
+    "mixed": {
+      "n": 93,
+      "mean_snr_db": {
+        "noisy": 4.838709703837995,
+        "fixed_bandpass": 3.234957852084891,
+        "learned": 10.559144319081181,
+        "tuned_bandpass": 4.5719759649901635,
+        "tuned_notch_bandpass": 5.239987202344491,
+        "tuned_spectral_subtraction": 6.539581418904572
+      }
+    }
+  },
+  "per_input_snr": {
+    "-5": {
+      "n": 95,
+      "mean_snr_db": {
+        "noisy": -4.999999901331585,
+        "fixed_bandpass": -3.953287558570487,
+        "learned": 7.611109562009791,
+        "tuned_bandpass": -4.451011036887992,
+        "tuned_notch_bandpass": -0.5846782941921785,
+        "tuned_spectral_subtraction": -1.0053519363599772
+      }
+    },
+    "0": {
+      "n": 95,
+      "mean_snr_db": {
+        "noisy": 1.3895549223481736e-07,
+        "fixed_bandpass": 0.6054859576009655,
+        "learned": 9.694321722148675,
+        "tuned_bandpass": 0.4408935868142732,
+        "tuned_notch_bandpass": 3.3327730722448417,
+        "tuned_spectral_subtraction": 3.3824420495647916
+      }
+    },
+    "5": {
+      "n": 95,
+      "mean_snr_db": {
+        "noisy": 4.999999954950016,
+        "fixed_bandpass": 4.15736469208134,
+        "learned": 11.83414447325747,
+        "tuned_bandpass": 5.122314778723372,
+        "tuned_notch_bandpass": 6.696401147536597,
+        "tuned_spectral_subtraction": 7.603303028250828
+      }
+    },
+    "10": {
+      "n": 93,
+      "mean_snr_db": {
+        "noisy": 10.000000014681202,
+        "fixed_bandpass": 7.351372085953255,
+        "learned": 14.606945920197019,
+        "tuned_bandpass": 9.343085418568565,
+        "tuned_notch_bandpass": 8.830115340868193,
+        "tuned_spectral_subtraction": 11.672284095331973
+      }
+    },
+    "15": {
+      "n": 90,
+      "mean_snr_db": {
+        "noisy": 15.000000050871801,
+        "fixed_bandpass": 8.8988772650013,
+        "learned": 17.224495704602358,
+        "tuned_bandpass": 12.933279754795462,
+        "tuned_notch_bandpass": 10.455258751311298,
+        "tuned_spectral_subtraction": 15.509373396890055
+      }
+    }
+  },
+  "linked_group_learned_minus_selected_dsp_snr_db": {
+    "groups": 130,
+    "mean": 4.812746342002706,
+    "bootstrap_95pct_ci": [
+      4.381420286572341,
+      5.235997960502952
+    ]
+  },
+  "signature": {
+    "m2_signature": {
+      "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+      "config": {
+        "batch": 24,
+        "draws": 2,
+        "epochs": 8,
+        "fs": 2000,
+        "loss": "wave_l1_plus_multires_spectral_v1",
+        "lr": 0.001,
+        "max_minutes": 60,
+        "model": "ResidualUNet1D-v1",
+        "noise_types": [
+          "white",
+          "colored",
+          "hum",
+          "motion",
+          "mixed"
+        ],
+        "noise_version": "controlled_corruption_v1",
+        "patience": 3,
+        "seconds": 4,
+        "seed": 43,
+        "snr_db": [
+          -5,
+          0,
+          5,
+          10,
+          15
+        ]
+      },
+      "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+      "m1_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+      "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475"
+    },
+    "m2_export_sha256": "cf1320e3596b8994abaaf9890be56c0642bc9d510b88f1633afc23e30d5d0fb4",
+    "m2_audit_sha256": "8782d203f339c8b2fc845cd1287e50bf11b0811e468f89723ec240c1936d2963",
+    "split_sha256": "ae205909261cc49a19f484d3a9617548629537d1765121a128e6358cf89ea475",
+    "index_sha256": "5d892db427b7be721398ad37b0edc07a75c91d8adcbc820d4bc17cb131771ed5",
+    "archive_sha256": "2a845d84fe29d3929140b38f3cd16c762a3bb113f30cb7cea52a3249a572c381",
+    "m1_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+    "training_selection_seed": 803,
+    "training_noise_seed_base": 810000,
+    "training_selection_count": 400,
+    "candidates": [
+      {
+        "family": "bandpass",
+        "low": 15,
+        "high": 250,
+        "order": 2
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 15,
+        "high": 250,
+        "order": 2
+      },
+      {
+        "family": "bandpass",
+        "low": 15,
+        "high": 250,
+        "order": 4
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 15,
+        "high": 250,
+        "order": 4
+      },
+      {
+        "family": "bandpass",
+        "low": 20,
+        "high": 400,
+        "order": 2
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 20,
+        "high": 400,
+        "order": 2
+      },
+      {
+        "family": "bandpass",
+        "low": 20,
+        "high": 400,
+        "order": 4
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 20,
+        "high": 400,
+        "order": 4
+      },
+      {
+        "family": "bandpass",
+        "low": 20,
+        "high": 500,
+        "order": 2
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 20,
+        "high": 500,
+        "order": 2
+      },
+      {
+        "family": "bandpass",
+        "low": 20,
+        "high": 500,
+        "order": 4
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 20,
+        "high": 500,
+        "order": 4
+      },
+      {
+        "family": "bandpass",
+        "low": 25,
+        "high": 600,
+        "order": 2
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 25,
+        "high": 600,
+        "order": 2
+      },
+      {
+        "family": "bandpass",
+        "low": 25,
+        "high": 600,
+        "order": 4
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 25,
+        "high": 600,
+        "order": 4
+      },
+      {
+        "family": "bandpass",
+        "low": 10,
+        "high": 800,
+        "order": 2
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 10,
+        "high": 800,
+        "order": 2
+      },
+      {
+        "family": "bandpass",
+        "low": 10,
+        "high": 800,
+        "order": 4
+      },
+      {
+        "family": "notch_bandpass",
+        "low": 10,
+        "high": 800,
+        "order": 4
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 128,
+        "quantile": 0.1,
+        "strength": 1.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 128,
+        "quantile": 0.1,
+        "strength": 2.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 128,
+        "quantile": 0.2,
+        "strength": 1.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 128,
+        "quantile": 0.2,
+        "strength": 2.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 256,
+        "quantile": 0.1,
+        "strength": 1.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 256,
+        "quantile": 0.1,
+        "strength": 2.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 256,
+        "quantile": 0.2,
+        "strength": 1.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 256,
+        "quantile": 0.2,
+        "strength": 2.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 512,
+        "quantile": 0.1,
+        "strength": 1.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 512,
+        "quantile": 0.1,
+        "strength": 2.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 512,
+        "quantile": 0.2,
+        "strength": 1.0,
+        "floor": 0.1
+      },
+      {
+        "family": "spectral_subtraction",
+        "nfft": 512,
+        "quantile": 0.2,
+        "strength": 2.0,
+        "floor": 0.1
+      }
+    ],
+    "selection_objective": "mean per-record SNR on fixed train corruption only",
+    "validation_recipe": "exact M2 v1",
+    "research_only": true,
+    "test_evaluated": false,
+    "source_sha256": "2a2ae05205c1f5b0cf6141e55f17da2e093d12e8b516bcf6f7cad2d8d8c441d1"
+  },
+  "device": "cuda",
+  "session_seconds": 57.84621951200006,
+  "limitations": [
+    "Development validation only; previous M2 selected on this same validation set",
+    "Recorded reference is an imperfect proxy, not ground truth clean cardiac signal",
+    "Synthetic additive noise, fixed 4-second clips, noncausal offline filtering",
+    "DSP grid selection uses train recordings only; finite candidate grid is not exhaustive",
+    "Unmodified-reference distortion tests compare to original recordings, not guaranteed clean",
+    "Frozen M1 probe not an independent clinical endpoint; murmur preservation is a separate future experiment",
+    "No physical or clinical validation; held-out test remains locked"
+  ]
+}
+Saved: /content/drive/MyDrive/AuscultaForge_AI/runs/heartclean_dsp_benchmark_v1
+
+Exit code: 0

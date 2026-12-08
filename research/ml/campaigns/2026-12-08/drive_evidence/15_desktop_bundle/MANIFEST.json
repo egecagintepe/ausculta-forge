@@ -1,0 +1,49 @@
+{
+  "files": {
+    "MODEL_CONTRACT.json": {
+      "bytes": 2166,
+      "sha256": "b0e6e397fd9e11feaf65dc20176a247f3fd78ab247a90512174b85fa335075bc"
+    },
+    "README.md": {
+      "bytes": 376,
+      "sha256": "03d0f779708571d8222707868850162f1a59915a8ea29c7203c5fd0bd7b25e03"
+    },
+    "ast_encoder/config.json": {
+      "bytes": 26735,
+      "sha256": "c44eedcd600107ae954ea34e6ad937685e01bc14724c247a4598462f74b7fe8d"
+    },
+    "ast_encoder/model.safetensors": {
+      "bytes": 344771400,
+      "sha256": "acca27a0c07f4a3e4cc769085d13812aae5acc109597e6bed6d5cced3db68398"
+    },
+    "ast_encoder/preprocessor_config.json": {
+      "bytes": 297,
+      "sha256": "8d04ba5a9c6fca5d39d0de2b1fd05ecf79deb589fbba279728bbebac39934231"
+    },
+    "ast_head.safetensors": {
+      "bytes": 400812,
+      "sha256": "028e4a9a31c31e9d7ed73922e36d65d7980ce17b850ae2d5596307544623e085"
+    },
+    "heartclean_cpu.pt": {
+      "bytes": 1312051,
+      "sha256": "cf1320e3596b8994abaaf9890be56c0642bc9d510b88f1633afc23e30d5d0fb4"
+    },
+    "heartqc_cpu.pt": {
+      "bytes": 476470,
+      "sha256": "1123e8c2a29e0ff2e6a11654c15923b99482927a9e84f7f5b0a51752e822a795"
+    },
+    "heartseg_tcn_cpu.pt": {
+      "bytes": 722345,
+      "sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115"
+    },
+    "synthetic_2khz_bag.npy": {
+      "bytes": 128128,
+      "sha256": "db2be6b4de247be9b8288e10154bd0107e989e50994bbd42804122d924d15935"
+    },
+    "synthetic_expected.json": {
+      "bytes": 487,
+      "sha256": "3581455018e6d57f602c573356df701b05828937997cb908293280ccbb24eac3"
+    }
+  },
+  "research_only": true
+}

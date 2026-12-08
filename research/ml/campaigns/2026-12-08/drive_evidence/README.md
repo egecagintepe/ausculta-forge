@@ -1,0 +1,3 @@
+# Drive evidence addendum
+
+19 original aggregate JSON files were retrieved directly from the operator's Drive after the initial archival commits, parsed and checked against the provider's byte counts. They supplement, not overwrite, the chat-transcribed records. Byte-count agreement is not cryptographic verification. Patient index/split membership, patient-level predictions, clinical audio, model binaries and example-recording waveform plots remain private in Drive. The run directories also contain checkpoint files, model cards, and additional M4 seed/arm histories; their individual contents are not yet archived here. This addendum supersedes the diary's earlier statement that original top-level JSON/history files were unavailable.

@@ -1,0 +1,278 @@
+{
+  "scope": "CirCor source recordings with synthetic attenuation. Background files have no injected event.",
+  "status": "OFFLINE_CANDIDATE_PHYSICAL_VALIDATION_PENDING",
+  "config": {
+    "ratio": 0.4,
+    "minimum_s": 0.5
+  },
+  "provenance": {
+    "development": [
+      {
+        "subject": "13918",
+        "file": "13918_AV.wav",
+        "sha256": "714be6cfc65ae41151e3e867b48279254e4235b2c73057471f35a73edb2891ad"
+      },
+      {
+        "subject": "14241",
+        "file": "14241_AV.wav",
+        "sha256": "6883a833dc021173d82ab6f3dd5882f7db974c01992b97800680793d89593efb"
+      },
+      {
+        "subject": "23625",
+        "file": "23625_AV.wav",
+        "sha256": "4874ea96da056ffbc2974668d8999ee122d8b7a79bfa219c41d9f26df70f791c"
+      },
+      {
+        "subject": "24160",
+        "file": "24160_AV.wav",
+        "sha256": "faca81b15f555530d816708c4df5bc112a3210ea55f1d0c858636c7c91d7d413"
+      },
+      {
+        "subject": "29045",
+        "file": "29045_AV.wav",
+        "sha256": "2010190fa0f24497f25d2210757936110461851a1013ef92be088bb8a81a6998"
+      },
+      {
+        "subject": "29378",
+        "file": "29378_AV.wav",
+        "sha256": "e4801b195f10a4a407aa366a4a7fa0960a84767a6ddb9d0dfbd98259cae05e2a"
+      },
+      {
+        "subject": "31737",
+        "file": "31737_AV.wav",
+        "sha256": "d74f158d84441ac8532bfebc2835578204692a271ae93893f355e9f3f9a2bc5d"
+      },
+      {
+        "subject": "33151",
+        "file": "33151_AV.wav",
+        "sha256": "b8b6a2dcc244fae6a093f651c34c9d75384f2a19b430b5174ab8386708b87fdc"
+      },
+      {
+        "subject": "36327",
+        "file": "36327_AV.wav",
+        "sha256": "e4b7642e1f3c8ab793dc2e35698f46d1a4e15d83b178cfc0e50290de12715c6b"
+      },
+      {
+        "subject": "38337",
+        "file": "38337_AV.wav",
+        "sha256": "5056e884db6609272ee45f8aeb3deb2913a6c0a0f4c981bde6c5ef5d9e4fb454"
+      },
+      {
+        "subject": "39043",
+        "file": "39043_AV.wav",
+        "sha256": "155cf136110b55ec21cd6c6cbeb73adba4dbe847f0f09a0b781cc0bd276147a0"
+      },
+      {
+        "subject": "40798",
+        "file": "40798_AV.wav",
+        "sha256": "852097fba19c1dd8d89c200af7165962814863a3f7916354f2b3cc04400e74c3"
+      },
+      {
+        "subject": "40840",
+        "file": "40840_AV.wav",
+        "sha256": "6bd42c1eeeee96fea7150af643291f60fe045c12035c24cd57f4b31eeec73a4c"
+      },
+      {
+        "subject": "43852",
+        "file": "43852_AV.wav",
+        "sha256": "5507324e184f8e5c7610f07839c4d1e38aa89a1b1459dac918c8d8ddec5a692a"
+      },
+      {
+        "subject": "44514",
+        "file": "44514_AV.wav",
+        "sha256": "198983a94a15ba933fdd04188bc6cdd868ae6d05cefd967cf7fad430771a844e"
+      },
+      {
+        "subject": "45843",
+        "file": "45843_AV.wav",
+        "sha256": "129be41ad2c98efd5834ddcb48aea439a663b7dd84e146958d9df0833c8fb95c"
+      },
+      {
+        "subject": "46065",
+        "file": "46065_AV.wav",
+        "sha256": "1da455772acc34049780b9e7bd46d76f5351f84667eb479ed37ba11d87b4a035"
+      },
+      {
+        "subject": "46532",
+        "file": "46532_AV.wav",
+        "sha256": "7e8aef9dd1076ad1c6bb3b93cdb351873abf95a9cf3cfbf9a626fd244df15ff2"
+      },
+      {
+        "subject": "47002",
+        "file": "47002_AV.wav",
+        "sha256": "019353aa493ef88ab9a905aec56a501bd603e5be3ad9c6bdee0daf123cbdfcea"
+      },
+      {
+        "subject": "49558",
+        "file": "49558_AV.wav",
+        "sha256": "5327489c45126511ee73c7a827673e77b9582c1bd78f9295b4c42c4079d1bce6"
+      },
+      {
+        "subject": "49562",
+        "file": "49562_AV.wav",
+        "sha256": "6c7f877e07c665cf7755d53998615ac52d5a2a79818c440c8071b55d25403065"
+      },
+      {
+        "subject": "49568",
+        "file": "49568_AV.wav",
+        "sha256": "ab063502525a330cc17a3837d0b95f84b507cd2471efb6abf30fc626df78fb94"
+      },
+      {
+        "subject": "49574",
+        "file": "49574_AV.wav",
+        "sha256": "9c67e548ff00ee58c6dadcebdf5f69de55d8d2c01120b79f9e4e0fbe4a9f077c"
+      },
+      {
+        "subject": "49577",
+        "file": "49577_AV.wav",
+        "sha256": "f1396c862e71e689bdda98bab6e3abd2614d3faf152d1a933981a4a9a4df7887"
+      },
+      {
+        "subject": "49585",
+        "file": "49585_AV.wav",
+        "sha256": "b1963d0d11990d66535e9e7304ab00088f35cf850b92114cfae31f068794ee69"
+      },
+      {
+        "subject": "49598",
+        "file": "49598_AV.wav",
+        "sha256": "8a6880f1f42cbdf8172ea1505a37d8f80d682c345f57cdac8866270052a7ef18"
+      },
+      {
+        "subject": "49610",
+        "file": "49610_AV.wav",
+        "sha256": "7292a24acc16532cdf971b8b1bce9c745d0ea2c82344897ac542653fc77c7ecf"
+      },
+      {
+        "subject": "49618",
+        "file": "49618_AV.wav",
+        "sha256": "4f10bb610ad0b8368c6b31bca790e682bd35b578d32dda13efdec5f19dbf4950"
+      },
+      {
+        "subject": "49622",
+        "file": "49622_AV.wav",
+        "sha256": "9d38e4047541148b2543de71b496b99da2b2c8a6818bd3b7e1b93116d6bec3be"
+      },
+      {
+        "subject": "49627",
+        "file": "49627_AV.wav",
+        "sha256": "6edc8a2c36b46071c58a35bb0a6bf8e640d4c37d6ba6190768e5c4472ba5fc12"
+      },
+      {
+        "subject": "49628",
+        "file": "49628_AV.wav",
+        "sha256": "f9bfcf9200070f3555babc86f8ed6d7cd455524613a8771322b0cf729eee3eb0"
+      },
+      {
+        "subject": "49630",
+        "file": "49630_AV.wav",
+        "sha256": "ba7676e8b5f7ba68fb0276acac78e4925ed191e7b394fe3fce8fa658ea5bcaf0"
+      },
+      {
+        "subject": "49631",
+        "file": "49631_AV.wav",
+        "sha256": "704f6f723c94f117f6ab29be954cf93f9f28d98a8788721b55878e74d2e6b553"
+      },
+      {
+        "subject": "49638",
+        "file": "49638_AV.wav",
+        "sha256": "9f11d1816a27ce857febfc57206e49274457b2d33ba7bd7c5707b526f3ed3166"
+      },
+      {
+        "subject": "49641",
+        "file": "49641_AV.wav",
+        "sha256": "4dd44d8ae83b896a602379cc52e143f6e9a3515592a130b103e304c91a6f6d00"
+      },
+      {
+        "subject": "49653",
+        "file": "49653_AV.wav",
+        "sha256": "07235b3c1c4e721bde057eaaaaef7f47a5558092c8cc51fabf86e3d48dfa12a5"
+      },
+      {
+        "subject": "49659",
+        "file": "49659_AV.wav",
+        "sha256": "55a3b16193895c026376303e3b5f70e260b5c88bb05ac100788860e6b979a223"
+      }
+    ],
+    "held_out": [
+      {
+        "subject": "14998",
+        "file": "14998_AV.wav",
+        "sha256": "c1f94daa3707b4029f65cf53ceaa10dfbcee5117388c93363d11f3f87e445af5"
+      },
+      {
+        "subject": "2530",
+        "file": "2530_AV.wav",
+        "sha256": "493602122456932b91e62a694bd42f4d2c14f952804d17be85a1613f1ccd4e9f"
+      },
+      {
+        "subject": "39403",
+        "file": "39403_AV.wav",
+        "sha256": "3a01b8f0b5c622dec4819d9eda95220299b34b8f3df8ba642a13f41af287717a"
+      },
+      {
+        "subject": "40058",
+        "file": "40058_AV.wav",
+        "sha256": "108df8f77491a5706209aa5b467ed10ac43f2a0b847801fe666ba8146dcbf8e8"
+      },
+      {
+        "subject": "46579",
+        "file": "46579_AV.wav",
+        "sha256": "23beae7c888b7cc88dabd3b19fc25bdd0525e7b9201acd28344ef89e6f37723a"
+      },
+      {
+        "subject": "49561",
+        "file": "49561_AV.wav",
+        "sha256": "09201d230872f901bb0814f56f371c23fa2aa0a22650a57258d932c07c550775"
+      },
+      {
+        "subject": "49595",
+        "file": "49595_AV.wav",
+        "sha256": "6c3db8eb99a2bf55ffa5318a5c0b8a5b71961c04d5ad26519206733e220b5e3d"
+      },
+      {
+        "subject": "49661",
+        "file": "49661_AV.wav",
+        "sha256": "1740a539c9eb3ba52ff4b4ee9c715e363c8555c9e64cdf988ca8abddf87b2e8c"
+      }
+    ]
+  },
+  "development": {
+    "tp": 102,
+    "fp": 2,
+    "fn": 9,
+    "tn": 35,
+    "precision": 0.9807692307692307,
+    "recall": 0.918918918918919,
+    "false_positive_rate": 0.05405405405405406,
+    "missed_localizations_with_unmatched_alerts": 2
+  },
+  "held_out_baseline": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 24,
+    "tn": 8,
+    "precision": null,
+    "recall": 0.0,
+    "false_positive_rate": 0.0,
+    "missed_localizations_with_unmatched_alerts": 0
+  },
+  "held_out_candidate": {
+    "tp": 21,
+    "fp": 0,
+    "fn": 3,
+    "tn": 8,
+    "precision": 1.0,
+    "recall": 0.875,
+    "false_positive_rate": 0.0,
+    "missed_localizations_with_unmatched_alerts": 1
+  },
+  "injection": {
+    "attenuation_amplitude_ratio": 0.1,
+    "start_s": 3.2,
+    "durations_s": [
+      0.5,
+      0.8,
+      1.2
+    ]
+  }
+}

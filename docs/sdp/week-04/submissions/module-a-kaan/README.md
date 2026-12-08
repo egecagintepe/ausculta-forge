@@ -1,6 +1,12 @@
 # Module A -- Acquisition Hardware and Characterisation
 ## Submission Folder -- Week 4
 
+## Updated submission — 6 December 2026
+
+- [Updated acquisition requirements report](W04_A_acquisition-requirements-report_v02.pdf) — The report consolidates the transducer choice, as-built materials and verification criteria for gain, bandwidth, noise floor and clipping margin. It incorporates the 2 December measurements as later evidence. Numerical acceptance limits and the written scope disposition remain open.
+
+The October requirements baseline and its original PDF are retained below.
+
 | Field | Value |
 |---|---|
 | **Owner** | Kaan |

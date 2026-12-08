@@ -1,0 +1,40 @@
+{
+  "status": "FLASH_BINARY_HASHES_MATCH_CONFIG_PROVENANCE_EXCEPTION",
+  "files": {
+    "auscultaforge_g1.bin": {
+      "expected": "22af47eef7a4a51765254a1144627bf44b39c53dfab8b8ce13f18a10ebd67dbb",
+      "actual": "22af47eef7a4a51765254a1144627bf44b39c53dfab8b8ce13f18a10ebd67dbb",
+      "match": true
+    },
+    "bootloader/bootloader.bin": {
+      "expected": "28e9a026860d4b75c1573dacdf89570770186435983156b3347a107925e6dbe0",
+      "actual": "28e9a026860d4b75c1573dacdf89570770186435983156b3347a107925e6dbe0",
+      "match": true
+    },
+    "dependencies.lock": {
+      "expected": "618443a9d9b1ffd85d4920b41211b6712d1c16887c7c93ed807e9127acbfb330",
+      "actual": "618443a9d9b1ffd85d4920b41211b6712d1c16887c7c93ed807e9127acbfb330",
+      "match": true
+    },
+    "firmware_build_manifest.json": {
+      "expected": "3d5747cb3d16a955b041eaa19909df39abcc3d3484d4503f8d7d634a6aac195c",
+      "actual": "3d5747cb3d16a955b041eaa19909df39abcc3d3484d4503f8d7d634a6aac195c",
+      "match": true
+    },
+    "flasher_args.json": {
+      "expected": "240f0164eda8a562c0aa8854721b4ec1739e4acf16341e490c91453fbc4c4a6a",
+      "actual": "240f0164eda8a562c0aa8854721b4ec1739e4acf16341e490c91453fbc4c4a6a",
+      "match": true
+    },
+    "partition_table/partition-table.bin": {
+      "expected": "73c0b5c3e5fcba3a151cc70c453c93dd5f4798899e7f2f8cca76da1f32ffc501",
+      "actual": "73c0b5c3e5fcba3a151cc70c453c93dd5f4798899e7f2f8cca76da1f32ffc501",
+      "match": true
+    },
+    "sdkconfig": {
+      "expected": "fc56de3b431da13d219b1a1a99acc783834760ab8fb59283eb78ab0a60f1ef71",
+      "actual": "4595a31e29be514319fdbc5c65c3906fee8a964ad3594e617740ae959f7ef245",
+      "match": false
+    }
+  }
+}

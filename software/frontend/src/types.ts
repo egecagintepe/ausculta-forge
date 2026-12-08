@@ -1,4 +1,4 @@
-export type NavigationDestination = 'home' | 'live' | 'samples' | 'device' | 'settings' | 'analysis' | 'research';
+export type NavigationDestination = 'home' | 'live' | 'samples' | 'device' | 'settings' | 'analysis' | 'research' | 'campaign';
 
 export type AudioSourceType = 'none' | 'file' | 'device' | 'sample' | 'session' | 'synthetic';
 
@@ -944,6 +944,9 @@ export interface ResearchPredictionResponse {
   score_interpretation: string;
   model_id: string;
   model_version: string;
+  artifact_sha256?: string;
+  input_sha256?: string[];
+  inference_wall_ms?: number;
   task: string;
   patient_identifier: string;
   subject_integrity: SubjectIntegrityInfo;
@@ -981,5 +984,186 @@ export interface WednesdayLabStatus {
   operator_prompt_checklist?: string;
   latest_return_zip: WednesdayReturnZipSummary | null;
   github_evidence_drop?: { status?: string; uploaded?: boolean; reason?: string };
+}
+
+export interface ResearchAIStatus {
+  feature_enabled: boolean;
+  feature_flag_default: boolean;
+  research_only: boolean;
+  test_evaluated: boolean;
+  offline_only: boolean;
+  bundle_dir: string;
+  bundle_verified: boolean;
+  bundle_version: string | null;
+  manifest_sha256: string | null;
+  bundle_error: string | null;
+  ast_seed: number | null;
+  limitations: string[];
+  dependencies: {
+    ready: boolean;
+    missing: string[];
+    versions: Record<string, string | null>;
+  };
+  small_models_loaded: boolean;
+  ast_loaded: boolean;
+  active_or_queued_jobs: number;
+  max_queued_jobs: number;
+  recent_jobs: ResearchAIJobResponse[];
+}
+
+export interface ResearchAIWindowResult {
+  recording_id: string;
+  auscultation_site: string;
+  window_index: number;
+  start_s: number;
+  end_s: number;
+  qc_predicted_index: number;
+  qc_predicted_class: string;
+  qc_advisory_only: boolean;
+  qc_severe_advisory: boolean;
+  qc_probabilities: Record<string, number>;
+  qc_logits: number[];
+  processing_mode: 'qc_routed_heartclean' | 'bypassed_unmodified' | 'bypassed_severe_advisory' | string;
+  timings_ms: {
+    heartqc: number;
+    heartclean: number;
+    heartseg: number;
+  };
+  state_counts_100hz: Record<string, number>;
+}
+
+export interface ResearchAISegmentInterval {
+  recording_id: string;
+  window_index: number;
+  state_index: number;
+  state_name: 'S1' | 'systole' | 'S2' | 'diastole' | string;
+  start_s: number;
+  end_s: number;
+  duration_s: number;
+  start_frame_100hz: number;
+  end_frame_100hz: number;
+  mean_softmax_score: number;
+}
+
+export interface ResearchAIAstResult {
+  executed: boolean;
+  uncalibrated_research_score: number;
+  score_interpretation: string;
+  ast_seed: number;
+  single_seed_51_only: boolean;
+  equivalent_to_3seed_ensemble: boolean;
+  do_not_interpret_as_91_percent_accuracy: boolean;
+  clinical_diagnosis_prohibited: boolean;
+  independent_dsp_path: Record<string, unknown>;
+  selection: {
+    selection_recipe: string;
+    recipe_matches_m6_validation: boolean;
+    recipe_note: string;
+    clips: Array<{
+      clip_index: number;
+      recording_id: string;
+      auscultation_site: string;
+      offset_s: number;
+      duration_s: number;
+    }>;
+  };
+  disclaimer: string;
+}
+
+export interface ResearchAIDualBranchResult {
+  research_only: boolean;
+  strictly_nonclinical: boolean;
+  test_evaluated: boolean;
+  is_synthetic_fixture: boolean;
+  source_kind: 'SYNTHETIC_DEMONSTRATION_FIXTURE' | 'LOCAL_WAV_RECORDING' | string;
+  source_notice: string;
+  bundle_provenance: {
+    bundle_version: string;
+    manifest_sha256: string;
+    ast_seed: number;
+    ast_base: string;
+    ast_revision: string;
+  };
+  policy_notice: string;
+  summary: {
+    window_count: number;
+    duration_s: number;
+    sample_rate_hz: number;
+    routed_to_heartclean_count: number;
+    bypassed_count: number;
+    severe_advisory_count: number;
+    auto_rejected_count: number;
+    s1_event_count: number;
+    s2_event_count: number;
+  };
+  windows: ResearchAIWindowResult[];
+  segmentation_intervals: ResearchAISegmentInterval[];
+  waveforms: {
+    sample_rate_hz: number;
+    raw: { time_s: number[]; amplitude: number[] };
+    processed: { time_s: number[]; amplitude: number[] };
+    raw_rms: number;
+    processed_rms: number;
+  };
+  ast_research_branch: ResearchAIAstResult | null;
+  timings_ms: {
+    num_threads: number;
+    small_models_cold_load: boolean;
+    small_models_load_ms: number;
+    heartqc_total_ms: number;
+    heartclean_total_ms: number;
+    heartseg_total_ms: number;
+    ast_cold_load: boolean;
+    ast_load_ms: number;
+    ast_dsp_preprocess_ms: number;
+    ast_forward_ms: number;
+    total_wall_ms: number;
+    end_to_end_job_ms?: number;
+  };
+}
+
+export interface ResearchAIJobResponse {
+  job_id: string;
+  input_mode: 'synthetic_fixture' | 'wav_files' | 'session' | string;
+  run_ast: boolean;
+  num_threads: number;
+  status: 'QUEUED' | 'RUNNING' | 'COMPLETED' | 'CANCELLED' | 'FAILED' | string;
+  stage: string;
+  progress: number;
+  created_at_utc: string;
+  started_at_utc: string | null;
+  finished_at_utc: string | null;
+  error: string | null;
+  has_audio_comparison: boolean;
+  result: ResearchAIDualBranchResult | null;
+}
+
+export interface ResearchAIJobRequest {
+  input_mode: 'synthetic_fixture' | 'wav_files' | 'session';
+  file_paths?: string[];
+  session_id?: string;
+  run_ast?: boolean;
+  num_threads?: number;
+  same_subject_attestation?: boolean;
+  recording_metadata?: Array<{ recording_id?: string; auscultation_site?: string }>;
+}
+
+export interface ResearchAISyntheticVerificationResult {
+  passed: boolean;
+  bundle_version: string;
+  manifest_sha256: string;
+  tolerance: number;
+  ast_expected_score: number;
+  ast_observed_score: number;
+  ast_abs_diff: number;
+  qc_logits_max_abs_diff: number;
+  clean_shape: number[];
+  seg_shape: number[];
+  all_finite: boolean;
+  timings_ms: {
+    ast_dsp_preprocess_ms: number;
+    ast_forward_ms: number;
+  };
+  environment: Record<string, unknown>;
 }
 

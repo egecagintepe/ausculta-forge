@@ -76,6 +76,7 @@ class CanonicalSessionEngine:
         on_telemetry: Optional[Callable[[StatusTelemetry], None]] = None,
         on_disconnect: Optional[Callable[[str], None]] = None,
         on_error: Optional[Callable[[str], None]] = None,
+        before_read: Optional[Callable[[], None]] = None,
     ) -> None:
         self.diagnostic_journal = diagnostic_journal
         self.on_audio_packet = on_audio_packet
@@ -83,6 +84,7 @@ class CanonicalSessionEngine:
         self.on_telemetry = on_telemetry
         self.on_disconnect = on_disconnect
         self.on_error = on_error
+        self.before_read = before_read
 
         self.transport: Optional[BaseTransportAdapter] = None
         self.session: HostProtocolSession = HostProtocolSession(
@@ -295,13 +297,13 @@ class CanonicalSessionEngine:
                 fut.set_result(None)
                 return fut
 
-            self._stop_event.set()
             cmd = EngineCommand(
                 cmd_type=EngineCommandType.DISCONNECT,
                 future=fut,
                 deadline=time.monotonic() + timeout_s,
             )
             self._cmd_queue.put(cmd)
+            self._stop_event.set()
         return fut
 
     # =========================================================================
@@ -347,6 +349,8 @@ class CanonicalSessionEngine:
                 chunk = b""
                 if self.transport is not None:
                     try:
+                        if self.before_read is not None:
+                            self.before_read()
                         chunk = self.transport.read(max_bytes=4096)
                     except Exception as e:
                         disc_msg = f"Transport read failure: {e}"
@@ -455,7 +459,7 @@ class CanonicalSessionEngine:
                 queued = self._cmd_queue.get_nowait()
                 if not queued.future.done():
                     if queued.cmd_type == EngineCommandType.DISCONNECT:
-                        queued.future.set_result(None)
+                        disconnect_future = queued.future
                     else:
                         queued.future.set_exception(ConnectionError("USB worker closed before command completed."))
             self._teardown_transport()

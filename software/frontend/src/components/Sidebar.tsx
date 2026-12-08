@@ -9,6 +9,7 @@ import {
   Terminal,
   Layers,
   Brain,
+  FlaskConical,
 } from 'lucide-react';
 import { NavigationDestination } from '../types';
 
@@ -63,6 +64,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <Brain size={18} strokeWidth={2} />
     },
     {
+      id: 'campaign',
+      label: 'Lab Campaign',
+      subLabel: 'Campaign',
+      icon: <FlaskConical size={18} strokeWidth={2} />
+    },
+    {
       id: 'settings',
       label: 'DSP & Calibration',
       subLabel: 'Settings',
@@ -86,15 +93,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Modality Console Header */}
         <button
           onClick={() => onNavigate('home')}
-          className="px-3 pb-2 border-b text-left group cursor-pointer"
+          className="flex items-center gap-2 px-3 pb-2 border-b text-left group cursor-pointer"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
-          <div className="font-mono-code text-[10px] uppercase tracking-wider text-[var(--accent-metal)] font-bold">
-            AuscultaForge
-          </div>
-          <div className="font-serif-display text-lg font-semibold text-[var(--accent-oxblood)] tracking-tight">
-            Workstation
-          </div>
+          <img src="/brand/logo-mark.svg" width="32" height="32" alt="" />
+          <span>
+            <span className="block font-mono-code text-[10px] uppercase tracking-wider text-[var(--accent-metal)] font-bold">
+              AuscultaForge
+            </span>
+            <span className="block font-serif-display text-lg font-semibold text-[var(--accent-oxblood)] tracking-tight">
+              Workstation
+            </span>
+          </span>
         </button>
 
         {/* Primary Navigation Items */}
@@ -105,6 +115,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 key={item.id}
                 id={`nav-${item.id}`}
+                aria-current={isSelected ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded text-xs transition-colors text-left cursor-pointer ${
                   isSelected
