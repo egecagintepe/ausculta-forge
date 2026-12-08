@@ -53,6 +53,10 @@ import {
   G1EvidenceData,
   ResearchModelInfo,
   ResearchPredictionResponse,
+  ResearchAIStatus,
+  ResearchAIJobRequest,
+  ResearchAIJobResponse,
+  ResearchAISyntheticVerificationResult,
   WednesdayLabStatus,
   WednesdayReturnZipSummary,
 } from '../types';
@@ -1461,6 +1465,105 @@ class BridgeClient {
       throw new Error(err.detail || `Return ZIP failed (${resp.status})`);
     }
     return await resp.json();
+  }
+
+  public async getResearchAIStatus(): Promise<ResearchAIStatus> {
+    const resp = await this.request('/research/ai/status');
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `Failed to load Research AI status (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async setResearchAIFeatureFlag(enabled: boolean): Promise<ResearchAIStatus> {
+    const resp = await this.request('/research/ai/feature-flag', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `Failed to toggle Research AI flag (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async importResearchAIBundle(zipPath: string, targetRoot?: string): Promise<Record<string, unknown>> {
+    const resp = await this.request('/research/ai/import-bundle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ zip_path: zipPath, target_root: targetRoot }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `Bundle import failed (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async submitResearchAIJob(req: ResearchAIJobRequest): Promise<ResearchAIJobResponse> {
+    const resp = await this.request('/research/ai/jobs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `Job submission failed (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async getResearchAIJob(jobId: string): Promise<ResearchAIJobResponse> {
+    const resp = await this.request(`/research/ai/jobs/${encodeURIComponent(jobId)}`);
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `Failed to poll job (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async cancelResearchAIJob(jobId: string): Promise<ResearchAIJobResponse> {
+    const resp = await this.request(`/research/ai/jobs/${encodeURIComponent(jobId)}/cancel`, {
+      method: 'POST',
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `Failed to cancel job (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async unloadResearchAIAst(): Promise<{ ast_unloaded: boolean; ast_loaded: boolean }> {
+    const resp = await this.request('/research/ai/unload', { method: 'POST' });
+    if (!resp.ok) {
+      throw new Error(`Failed to unload AST (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async verifyResearchAISynthetic(numThreads: number = 2): Promise<ResearchAISyntheticVerificationResult> {
+    const resp = await this.request('/research/ai/verify-synthetic', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ num_threads: numThreads }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      throw new Error(err.detail || `Synthetic verification failed (${resp.status})`);
+    }
+    return await resp.json();
+  }
+
+  public async getResearchAIJobAudioBlob(jobId: string, variant: 'raw' | 'processed'): Promise<Blob | null> {
+    try {
+      const resp = await this.request(`/research/ai/jobs/${encodeURIComponent(jobId)}/audio/${variant}`);
+      if (!resp.ok) return null;
+      return await resp.blob();
+    } catch {
+      return null;
+    }
   }
 }
 

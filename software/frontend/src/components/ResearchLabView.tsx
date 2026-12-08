@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { ResearchModelInfo, ResearchPredictionResponse } from '../types';
 import { bridgeClient } from '../api/bridgeClient';
+import { ResearchDualBranchPanel } from './ResearchDualBranchPanel';
 
 interface ResearchLabViewProps {
   isDark: boolean;
@@ -29,6 +30,7 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
   backendConnected,
   addToast,
 }) => {
+  const [activeResearchTab, setActiveResearchTab] = useState<'m11b_dual_branch' | 'murmur_mil_legacy'>('m11b_dual_branch');
   const [models, setModels] = useState<ResearchModelInfo[]>([]);
   const [selectedModelId, setSelectedModelId] = useState<string>('af_murmur_mil_1.0');
   const [loadingModels, setLoadingModels] = useState<boolean>(false);
@@ -205,6 +207,44 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
             </p>
           </div>
         </div>
+
+        {/* Mode Switcher: M11B Dual-Branch Offline Bundle vs Legacy MurmurMIL Prototype */}
+        <div className="flex flex-wrap items-center gap-2 font-mono-code text-xs">
+          <button
+            id="tab-research-m11b"
+            onClick={() => setActiveResearchTab('m11b_dual_branch')}
+            className={`px-3.5 py-2 rounded-lg border cursor-pointer transition-colors ${
+              activeResearchTab === 'm11b_dual_branch'
+                ? 'bg-[var(--accent-oxblood)] text-white border-[var(--accent-oxblood)] font-bold'
+                : 'bg-[var(--surface-card)] text-[var(--on-surface)] border-[var(--border-subtle)] hover:bg-[var(--surface-muted)]'
+            }`}
+          >
+            Dual-Branch Research AI (M11B Offline)
+          </button>
+          <button
+            id="tab-research-legacy"
+            onClick={() => setActiveResearchTab('murmur_mil_legacy')}
+            className={`px-3.5 py-2 rounded-lg border cursor-pointer transition-colors ${
+              activeResearchTab === 'murmur_mil_legacy'
+                ? 'bg-[var(--accent-oxblood)] text-white border-[var(--accent-oxblood)] font-bold'
+                : 'bg-[var(--surface-card)] text-[var(--on-surface)] border-[var(--border-subtle)] hover:bg-[var(--surface-muted)]'
+            }`}
+          >
+            Legacy MurmurMIL Prototype
+          </button>
+        </div>
+
+        {activeResearchTab === 'm11b_dual_branch' && (
+          <ResearchDualBranchPanel
+            backendConnected={backendConnected}
+            models={models}
+            onRefreshModels={loadModels}
+            addToast={addToast}
+          />
+        )}
+
+        {activeResearchTab === 'murmur_mil_legacy' && (
+          <>
 
         {/* SECTION 2: ACTIVE MODEL CARD */}
         {selectedModel && (
@@ -657,6 +697,8 @@ export const ResearchLabView: React.FC<ResearchLabViewProps> = ({
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
     </div>
   );

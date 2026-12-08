@@ -94,6 +94,51 @@ class ResearchInferenceService:
         except ValueError:
             return path.name
 
+    def validate_research_ai_paths(
+        self,
+        file_paths: list[str],
+        *,
+        same_subject_attestation: bool = False,
+        require_subject_integrity: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Validate 1..8 WAV paths for M11B research AI (supports PCM & IEEE float WAVs)."""
+        if not file_paths:
+            raise AudioValidationError("At least one WAV recording path must be provided.")
+        if len(file_paths) > 8:
+            raise AudioValidationError("At most 8 recordings can be submitted in one research AI job.")
+
+        validated: list[dict[str, Any]] = []
+        for path_str in file_paths:
+            if "\x00" in path_str:
+                raise AudioValidationError("Invalid file path format: Null bytes detected.")
+            path = Path(path_str)
+            if not self._is_path_allowed(path):
+                raise UnauthorizedPathError(
+                    "File access denied: Path is outside approved research datasets and recording storage."
+                )
+            resolved = path.resolve()
+            if resolved.is_symlink() or not resolved.is_file():
+                raise AudioValidationError(f"Audio file does not exist or is not a regular file: {path.name}")
+            size_bytes = resolved.stat().st_size
+            if size_bytes < 44:
+                raise AudioValidationError(f"Audio file {path.name} is empty or corrupted (<44 bytes).")
+            if size_bytes > 50 * 1024 * 1024:
+                raise AudioValidationError(f"Audio file {path.name} exceeds 50 MB safety limit.")
+            validated.append(
+                {
+                    "file_path": str(resolved),
+                    "file_name": path.name,
+                    "display_path": self._sanitize_path(resolved),
+                }
+            )
+
+        if require_subject_integrity or len(validated) > 1:
+            self._validate_subject_integrity(
+                validated,
+                same_subject_attestation=same_subject_attestation,
+            )
+        return validated
+
     def validate_recording_group(
         self,
         file_paths: list[str],

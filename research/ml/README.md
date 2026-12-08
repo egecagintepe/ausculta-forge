@@ -64,3 +64,9 @@ Add a new versioned task under `ausculta_ml/` (e.g. `noise_v1`, `denoiser_v1`, `
 - No benchmark numbers are supplied in advance; results come only from actual Colab run.
 - Google Colab free resources and runtime duration are not guaranteed; checkpoint each epoch.
 - Future work: external test, baseline model, confidence intervals, calibration, site-specific murmur labels, QC/artefact labels, distortion-aware learned denoising, ONNX parity, desktop rollout and CI.
+
+## M11B Windows Desktop Offline Integration (2026-12-08)
+
+- **Bundle & Importer**: `software/pcg_app/ml/bundle_importer.py` verifies and extracts the private M11B bundle (`auscultaforge_research_models_v1.zip`) outside the Git repository using SHA-256 verification and strict path-traversal/symlink guards.
+- **Dual-Branch Runtime & Background Queue**: `software/pcg_app/ml/research_pipeline.py` and `software/pcg_app/ml/job_runner.py` implement the offline M10/M11B dual-branch pipeline (HeartQC -> conditional HeartClean -> HeartSeg; independent M8 spectral-subtraction DSP -> lazy-loaded AST Seed 51). Feature flag is OFF by default.
+- **Windows Integration Report & Diary**: See [2026-12-08_windows_ai_integration_report.md](../../docs/research/2026-12-08_windows_ai_integration_report.md) and [AI_INTEGRATION_RESEARCH_DIARY_2026-12-08.md](../../docs/research/AI_INTEGRATION_RESEARCH_DIARY_2026-12-08.md).
