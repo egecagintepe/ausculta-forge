@@ -1,6 +1,7 @@
 
 """Reproducible processing checks. All test signals are generated offline."""
 
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -46,7 +47,12 @@ def test_frozen_dsp_recovers_inverted_delayed_reference(tmp_path):
         rows.append(row)
     path = tmp_path / "pairs.json"
     path.write_text(json.dumps({"scope": "test simulated fixtures", "pairs": rows}), encoding="utf-8")
-    row = evaluate(path)["held_out"][0]
+    out = tmp_path / "report"
+    render_figures = importlib.util.find_spec("matplotlib") is not None
+    row = evaluate(path, report_dir=out if render_figures else None)["held_out"][0]
+    if render_figures:
+        assert (out / "capture_01/psd_overlay.svg").is_file()
+        assert (out / "paired_differences.csv").is_file()
     assert row["alignment_lag_ms"] == 125
     results = row["results"]
     assert results["raw"]["signed_ncc"] < -0.5
