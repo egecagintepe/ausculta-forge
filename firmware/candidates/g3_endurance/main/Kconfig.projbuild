@@ -1,0 +1,36 @@
+menu "AuscultaForge board profile"
+config AF_I2S_CONFIRMED_PROFILE
+    bool "Enable physically reviewed INMP441 wiring (hardware qualification still required)"
+    default n
+    help
+        Enable only after checking actual PCB headers, 3.3 V supply, ground,
+        and a soldered/verified INMP441 connection. Default firmware remains G1 only.
+config AF_I2S_BCLK
+    int "Confirmed BCLK GPIO"
+    depends on AF_I2S_CONFIRMED_PROFILE
+    default 4
+config AF_I2S_WS
+    int "Confirmed WS GPIO"
+    depends on AF_I2S_CONFIRMED_PROFILE
+    default 5
+config AF_I2S_DIN
+    int "Confirmed SD -> DIN GPIO"
+    depends on AF_I2S_CONFIRMED_PROFILE
+    default 6
+config AF_I2S_RIGHT_SLOT
+    bool "INMP441 L/R tied to 3.3 V (right slot); otherwise tie to GND (left)"
+    depends on AF_I2S_CONFIRMED_PROFILE
+    default n
+config AF_MIC_QUEUE_BLOCKS
+    int "G3: microphone->session queue depth in 256-sample blocks"
+    depends on AF_I2S_CONFIRMED_PROFILE
+    range 8 64
+    default 24
+    help
+        Bounded internal RAM: blocks x 1040 B. 24 blocks = 128 ms of host/USB jitter margin.
+config AF_I2S_DMA_DESC_NUM
+    int "G3: I2S DMA descriptor count (256 frames each)"
+    depends on AF_I2S_CONFIRMED_PROFILE
+    range 6 32
+    default 12
+endmenu
