@@ -109,6 +109,21 @@ class StatusTelemetry:
     error_code: int
 
 
+def g2_post_target_drain(telemetry: StatusTelemetry, caps: "HelloAck | None", target_samples: int) -> int:
+    """Identify the documented G2 1.1.0 host-STOP DMA tail after validating audio separately."""
+    if caps is None or (caps.firmware_version_major, caps.firmware_version_minor,
+                        caps.firmware_version_patch) != (1, 1, 0):
+        return 0
+    return 256 if (
+        telemetry.generated_samples == target_samples + 256
+        and telemetry.fully_queued_samples == target_samples
+        and telemetry.dropped_samples == 256
+        and telemetry.stop_reason == 1
+        and not (telemetry.dma_overflow_events or telemetry.ring_overflow_events
+                 or telemetry.usb_timeout_events or telemetry.usb_disconnect_events or telemetry.error_code)
+    ) else 0
+
+
 def encode_status_telemetry(t: StatusTelemetry) -> bytes:
     """Encode 72-byte telemetry payload to little-endian bytes."""
     return struct.pack(

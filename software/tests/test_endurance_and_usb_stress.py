@@ -37,7 +37,8 @@ class FakeEngine:
         return future
 
     def connect(self, port, timeout_s):
-        return self.reply(SimpleNamespace(firmware_version_major=1, firmware_version_minor=2))
+        return self.reply(SimpleNamespace(firmware_version_major=1, firmware_version_minor=2,
+                                          firmware_version_patch=0))
 
     def start_acquisition(self, target_samples, source_mode):
         for i in range(target_samples // 256):
@@ -107,3 +108,21 @@ def test_usb_backpressure_detects_loss_and_checks_recovery():
     assert report["status"] == "FAIL"
     assert report["suite"][0]["index_errors"] == 1
     assert report["recovery"]["status"] == "PASS"
+
+
+@pytest.mark.parametrize(("minor", "crc_errors", "status"), [(1, 0, "PASSED"), (1, 1, "FAILED"), (2, 0, "FAILED")])
+def test_g2_tail_never_overrides_wire_integrity(minor, crc_errors, status):
+    class TailEngine(FakeEngine):
+        def connect(self, port, timeout_s):
+            self.session.decoder.total_frames_corrupted = crc_errors
+            return self.reply(SimpleNamespace(firmware_version_major=1, firmware_version_minor=minor,
+                                              firmware_version_patch=0))
+
+        def stop_acquisition(self):
+            clean = super().stop_acquisition().result()
+            return self.reply(replace(clean, generated_samples=clean.generated_samples + 256,
+                                      dropped_samples=256, stop_reason=1))
+
+    report = endurance.capture_wire_session("COM99", 5120, strict_clock=False, engine_factory=TailEngine)
+    assert report["status"] == status
+    assert report["post_target_drained_samples"] == (256 if status == "PASSED" else 0)

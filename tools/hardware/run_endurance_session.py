@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "software"))
 
 from pcg_app.canonical.codec import (
+    g2_post_target_drain,
     FRAME_FLAG_DMA_BUFFER_OVERFLOW, FRAME_FLAG_SAMPLE_DISCONTINUITY,
     FRAME_FLAG_SIMULATED_SOURCE, FRAME_FLAG_TIMESTAMP_VALID, FRAME_FLAG_USB_QUEUE_OVERFLOW,
 )
@@ -91,6 +92,7 @@ def capture_wire_session(
     error = None
     interrupted = False
     final = None
+    drain = 0
     started = False
     offline = port.upper() in {"SIMULATED", "SIMULATED_ESP32_S3", "LOOPBACK"}
     started_at = time.monotonic()
@@ -138,6 +140,8 @@ def capture_wire_session(
             try:
                 reply = engine.stop_acquisition().result(timeout=4.0)
                 final = asdict(reply) if reply is not None else None
+                if reply is not None and not offline and not strict_clock:
+                    drain = g2_post_target_drain(reply, caps, target_samples)
             except Exception as exc:
                 fail(f"STOP failed: {exc}")
         try:
@@ -147,11 +151,12 @@ def capture_wire_session(
 
     crc_errors = engine.session.decoder.total_frames_corrupted
     transport_ok = final is not None and all(final[field] == 0 for field in (
-        "dropped_samples", "dma_overflow_events", "ring_overflow_events",
+        "dma_overflow_events", "ring_overflow_events",
         "usb_timeout_events", "error_code", "usb_disconnect_events",
     ))
     clean_stop = (
-        transport_ok and final["generated_samples"] == final["fully_queued_samples"] == target_samples
+        transport_ok and final["generated_samples"] == target_samples + drain
+        and final["fully_queued_samples"] == target_samples and final["dropped_samples"] == drain
         and final["audio_frames_queued"] == counts.frames
         and (not strict_clock or offline or final["stop_reason"] == 0)
     )
@@ -164,6 +169,7 @@ def capture_wire_session(
     return {
         **asdict(counts), "samples_received": counts.samples, "frames_received": counts.frames,
         "error": error, "interrupted": interrupted, "crc_errors": crc_errors, "stop_ack": final,
+        "post_target_drained_samples": drain if passed else 0,
         "elapsed_s": round(time.monotonic() - started_at, 3),
         "status": "PASSED" if passed else "INTERRUPTED_PARTIAL_PRESERVED" if interrupted else "FAILED",
         "mode": "SIMULATED_WIRE" if offline else "PHYSICAL" if engine.physical_transport_opened else "BLOCKED",

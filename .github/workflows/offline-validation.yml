@@ -20,6 +20,7 @@ jobs:
           python -m pytest -q
           software/tests/test_recording.py
           software/tests/test_lab_campaign.py
+          software/tests/test_lab_live_recording.py
           software/tests/test_physical_campaign_resume.py
           software/tests/test_w11_offline_processing.py
           software/tests/test_endurance_and_usb_stress.py

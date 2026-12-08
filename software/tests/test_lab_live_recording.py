@@ -37,7 +37,7 @@ def test_lab_record_10s_simulated_enforces_simulated_provenance(tmp_path: Path) 
         assert body["is_simulated"] is True
         sid = body["session_id"]
 
-        # Wait briefly for bounded capture to auto-finalize; fallback to explicit stop if still active
+        # The bounded capture must issue and verify STOP without a manual fallback.
         finalized = False
         for _ in range(40):
             sess_resp = client.get(f"/api/sessions/{sid}")
@@ -45,15 +45,15 @@ def test_lab_record_10s_simulated_enforces_simulated_provenance(tmp_path: Path) 
                 finalized = True
                 break
             time.sleep(0.05)
-        if not finalized:
-            client.post("/api/lab/record-10s/stop")
+        assert finalized
 
         sess = client.get(f"/api/sessions/{sid}").json()
         assert sess["status"] == "finalized"
         assert sess["acquisition_mode"] == "software_simulated"
         assert sess["processing_profile"]["experiment_type"] == "SIMULATED"
         assert sess["processing_profile"]["acquisition_origin"] == "software_simulated"
-        assert sess["total_samples"] >= 1024
+        assert sess["total_samples"] == 1024
+        assert sess["termination_reason"] == "completed"
 
         client.post("/api/device/usb/disconnect")
 

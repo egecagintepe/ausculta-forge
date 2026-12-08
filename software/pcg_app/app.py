@@ -29,6 +29,7 @@ from pcg_core.recording import (
 )
 from pcg_core.scientific import SystemIdConfig
 from pcg_core.scientific_config import list_analysis_profiles
+from .canonical.codec import g2_post_target_drain
 from .state import StreamManager
 from .device_runtime import DeviceRuntime, DeviceState
 from .analysis_service import AnalysisService
@@ -717,7 +718,7 @@ def create_app(
                     await asyncio.sleep(0.1)
                     if not manager.recorder.is_recording or manager.recorder.session_id != sid:
                         return
-                    accepted = engine.session.counters.host_samples_accepted
+                    accepted = engine.session.host_samples_accepted
                     if accepted >= req.target_samples:
                         term_reason = "completed"
                         break
@@ -738,11 +739,14 @@ def create_app(
                 try:
                     final = await asyncio.wrap_future(engine.stop_acquisition(timeout_s=4.0))
                     counters = engine.session
+                    drain = g2_post_target_drain(final, counters.device_capabilities, req.target_samples) if (
+                        final is not None and not engine.is_simulated and req.source_mode == 0
+                    ) else 0
                     if term_reason == "completed" and (
-                        final is None or final.error_code or final.dropped_samples or final.dma_overflow_events
-                        or final.ring_overflow_events or final.usb_timeout_events
+                        final is None or final.error_code or final.dropped_samples != drain or final.dma_overflow_events
+                        or final.ring_overflow_events or final.usb_timeout_events or final.usb_disconnect_events
                         or counters.decoder.total_frames_corrupted or counters.host_index_discontinuities
-                        or final.generated_samples != req.target_samples
+                        or final.generated_samples != req.target_samples + drain
                         or final.fully_queued_samples != req.target_samples
                         or manager.recorder.total_samples != req.target_samples
                     ):
