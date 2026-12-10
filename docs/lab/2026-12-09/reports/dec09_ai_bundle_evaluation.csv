@@ -1,0 +1,10 @@
+recording,qc_top_class,qc_top_prob,qc_unmodified_prob,qc_hum_prob,qc_contact_loss_prob,raw_4s_max_abs_ncc_vs_ref,heartclean_4s_max_abs_ncc_vs_ref,seg_raw_s1_pct,seg_raw_s2_pct,seg_clean_s1_pct,seg_clean_s2_pct,ast_seed51_score
+Clinical_Ref_40058_AV,unmodified,0.6394,0.6394,0.0,0.3586,0.1777,0.1458,18.2,20.8,17.8,20.0,0.0041
+Nov25_Cardboard_P01,clipping,0.639,0.0097,0.0,0.0001,0.0735,0.08,21.0,22.2,21.5,15.5,0.0091
+Dec02_Silicone_PCG_V2,clipping,0.9856,0.0032,0.0,0.0001,0.0269,0.0326,26.8,16.8,25.0,15.5,0.6914
+Dec09_Silicone_P01,clipping,0.9852,0.0039,0.0,0.0003,0.0314,0.0431,24.0,14.5,20.5,14.0,0.7176
+Dec02_StageD_Repeat1,clipping,0.9724,0.0076,0.0,0.0041,0.0395,0.0568,22.0,15.5,23.0,14.0,0.0916
+Dec09_Q01_OFF_1,clipping,0.9642,0.0034,0.0,0.0001,0.04,0.0469,15.5,21.0,13.2,12.2,0.3429
+Dec09_Q01_ON_1,clipping,0.9807,0.0032,0.0,0.0001,0.0266,0.0292,25.0,16.0,22.2,13.5,0.6301
+Dec09_ContactLoss_1_5s,clipping,0.5653,0.0028,0.0,0.0001,0.044,0.0741,16.2,12.2,20.8,15.2,0.0588
+Dec09_ContactLoss_5_9s,motion,0.6081,0.0179,0.0,0.0764,0.0784,0.0753,19.0,9.5,13.5,6.2,0.5039

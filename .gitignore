@@ -13,6 +13,8 @@ wheels/
 
 # Python virtual environments
 .venv/
+.venv_ml/
+research_models/
 venv/
 ENV/
 env/

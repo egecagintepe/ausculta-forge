@@ -1,0 +1,27 @@
+{
+  "generated_utc": "2026-12-10T14:57:54.281102+00:00",
+  "figures": [
+    "fig1_w05_w12_noise_and_50hz.png",
+    "fig2_w06_w08_sweep_transfer.png",
+    "fig3_w09_w10_p01_dsp_comparison.png",
+    "fig4_dec09_contact_loss_and_ai.png"
+  ],
+  "manifest_wav_count": 26,
+  "matrix_counts": {
+    "ACADEMIC_PASS_WITH_DOC_RECONCILIATION": 36,
+    "VERIFIED_PASS": 49,
+    "REQUIRES_SCOPE_RECONCILIATION": 2,
+    "ACADEMIC_PASS": 9,
+    "PARTIAL": 17,
+    "REQUIRES_ADVISOR_DECISION": 1,
+    "ACADEMIC_PARTIAL_RELATIVE_ONLY": 8,
+    "NOT_EXECUTED": 5,
+    "ACADEMIC_PASS_SUBCRITERIA": 1,
+    "INCONCLUSIVE_NOT_MEASURED": 1,
+    "ACADEMIC_PARTIAL_PHYSICAL_INCONCLUSIVE": 11,
+    "ACADEMIC_PASS_WITH_AI_LIMITATIONS": 4,
+    "PLANNED": 20,
+    "PHYSICAL_FAIL_PRESERVED": 1,
+    "ACADEMIC_PASS_DETECTOR_INCONCLUSIVE": 1
+  }
+}

@@ -1,0 +1,13 @@
+label,wav_path,duration_s,rms_full_20_500,rms_steady_20_500,rms_steady_300_3400,psd_50hz_db,prominence_50hz_db,prominence_100hz_db,prominence_150hz_db
+Dec02_OFF_session_20261202_102611_87e4ee99,experiments\w11_lab\dec02_final_campaign\stage_a_quiet_off\session_20261202_102611_87e4ee99\raw.wav,10.0,0.002446,0.000738,0.000129,-82.49,4.34,8.75,2.82
+Dec02_OFF_session_20261202_102624_10cc3366,experiments\w11_lab\dec02_final_campaign\stage_a_quiet_off\session_20261202_102624_10cc3366\raw.wav,10.0,0.026573,0.000568,7.8e-05,-82.82,7.28,11.26,0.9
+Dec02_OFF_session_20261202_102636_acfc241f,experiments\w11_lab\dec02_final_campaign\stage_a_quiet_off\session_20261202_102636_acfc241f\raw.wav,10.0,0.026938,0.000816,9.3e-05,-69.86,9.76,5.12,2.92
+Dec02_ON_session_20261202_102751_0c5e85aa,experiments\w11_lab\dec02_final_campaign\stage_a_quiet_on\session_20261202_102751_0c5e85aa\raw.wav,10.0,0.002284,0.000722,0.000219,-73.94,15.39,23.25,24.33
+Dec02_ON_session_20261202_102803_48bd9aa5,experiments\w11_lab\dec02_final_campaign\stage_a_quiet_on\session_20261202_102803_48bd9aa5\raw.wav,10.0,0.026704,0.000959,0.000284,-73.29,13.84,21.91,26.67
+Dec02_ON_session_20261202_102816_38fb21e0,experiments\w11_lab\dec02_final_campaign\stage_a_quiet_on\session_20261202_102816_38fb21e0\raw.wav,10.0,0.02703,0.000788,0.000243,-72.97,13.79,26.94,26.19
+Dec09_OFF_1,experiments\sessions\dec09_physical_campaign\q01_off_1\endurance_raw.wav,30.0,0.007009,0.006811,0.003871,-62.88,7.87,2.65,1.94
+Dec09_ON_1,experiments\sessions\dec09_physical_campaign\q01_on_1\endurance_raw.wav,30.0,0.003507,0.003185,0.001421,-64.84,19.71,9.35,3.38
+Dec09_OFF_2,experiments\sessions\dec09_physical_campaign\q01_off_2\endurance_raw.wav,30.0,0.017123,0.008054,0.004736,-58.77,8.68,2.84,0.44
+Dec09_ON_2,experiments\sessions\dec09_physical_campaign\q01_on_2\endurance_raw.wav,30.0,0.015626,0.002837,0.001694,-64.49,17.07,10.72,1.19
+Dec09_OFF_3,experiments\sessions\dec09_physical_campaign\q01_off_3\endurance_raw.wav,30.0,0.013489,0.005277,0.003121,-61.4,6.09,4.61,5.01
+Dec09_ON_3,experiments\sessions\dec09_physical_campaign\q01_on_3\endurance_raw.wav,30.0,0.015845,0.002997,0.002045,-63.49,20.74,10.45,1.84

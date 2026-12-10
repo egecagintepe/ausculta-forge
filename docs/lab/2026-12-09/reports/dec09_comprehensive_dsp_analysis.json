@@ -1,0 +1,863 @@
+{
+  "noise_and_50hz": [
+    {
+      "label": "Dec02_OFF_session_20261202_102611_87e4ee99",
+      "wav_path": "experiments\\w11_lab\\dec02_final_campaign\\stage_a_quiet_off\\session_20261202_102611_87e4ee99\\raw.wav",
+      "duration_s": 10.0,
+      "rms_full_20_500": 0.002446,
+      "rms_steady_20_500": 0.000738,
+      "rms_steady_300_3400": 0.000129,
+      "psd_50hz_db": -82.49,
+      "prominence_50hz_db": 4.34,
+      "prominence_100hz_db": 8.75,
+      "prominence_150hz_db": 2.82
+    },
+    {
+      "label": "Dec02_OFF_session_20261202_102624_10cc3366",
+      "wav_path": "experiments\\w11_lab\\dec02_final_campaign\\stage_a_quiet_off\\session_20261202_102624_10cc3366\\raw.wav",
+      "duration_s": 10.0,
+      "rms_full_20_500": 0.026573,
+      "rms_steady_20_500": 0.000568,
+      "rms_steady_300_3400": 7.8e-05,
+      "psd_50hz_db": -82.82,
+      "prominence_50hz_db": 7.28,
+      "prominence_100hz_db": 11.26,
+      "prominence_150hz_db": 0.9
+    },
+    {
+      "label": "Dec02_OFF_session_20261202_102636_acfc241f",
+      "wav_path": "experiments\\w11_lab\\dec02_final_campaign\\stage_a_quiet_off\\session_20261202_102636_acfc241f\\raw.wav",
+      "duration_s": 10.0,
+      "rms_full_20_500": 0.026938,
+      "rms_steady_20_500": 0.000816,
+      "rms_steady_300_3400": 9.3e-05,
+      "psd_50hz_db": -69.86,
+      "prominence_50hz_db": 9.76,
+      "prominence_100hz_db": 5.12,
+      "prominence_150hz_db": 2.92
+    },
+    {
+      "label": "Dec02_ON_session_20261202_102751_0c5e85aa",
+      "wav_path": "experiments\\w11_lab\\dec02_final_campaign\\stage_a_quiet_on\\session_20261202_102751_0c5e85aa\\raw.wav",
+      "duration_s": 10.0,
+      "rms_full_20_500": 0.002284,
+      "rms_steady_20_500": 0.000722,
+      "rms_steady_300_3400": 0.000219,
+      "psd_50hz_db": -73.94,
+      "prominence_50hz_db": 15.39,
+      "prominence_100hz_db": 23.25,
+      "prominence_150hz_db": 24.33
+    },
+    {
+      "label": "Dec02_ON_session_20261202_102803_48bd9aa5",
+      "wav_path": "experiments\\w11_lab\\dec02_final_campaign\\stage_a_quiet_on\\session_20261202_102803_48bd9aa5\\raw.wav",
+      "duration_s": 10.0,
+      "rms_full_20_500": 0.026704,
+      "rms_steady_20_500": 0.000959,
+      "rms_steady_300_3400": 0.000284,
+      "psd_50hz_db": -73.29,
+      "prominence_50hz_db": 13.84,
+      "prominence_100hz_db": 21.91,
+      "prominence_150hz_db": 26.67
+    },
+    {
+      "label": "Dec02_ON_session_20261202_102816_38fb21e0",
+      "wav_path": "experiments\\w11_lab\\dec02_final_campaign\\stage_a_quiet_on\\session_20261202_102816_38fb21e0\\raw.wav",
+      "duration_s": 10.0,
+      "rms_full_20_500": 0.02703,
+      "rms_steady_20_500": 0.000788,
+      "rms_steady_300_3400": 0.000243,
+      "psd_50hz_db": -72.97,
+      "prominence_50hz_db": 13.79,
+      "prominence_100hz_db": 26.94,
+      "prominence_150hz_db": 26.19
+    },
+    {
+      "label": "Dec09_OFF_1",
+      "wav_path": "experiments\\sessions\\dec09_physical_campaign\\q01_off_1\\endurance_raw.wav",
+      "duration_s": 30.0,
+      "rms_full_20_500": 0.007009,
+      "rms_steady_20_500": 0.006811,
+      "rms_steady_300_3400": 0.003871,
+      "psd_50hz_db": -62.88,
+      "prominence_50hz_db": 7.87,
+      "prominence_100hz_db": 2.65,
+      "prominence_150hz_db": 1.94
+    },
+    {
+      "label": "Dec09_ON_1",
+      "wav_path": "experiments\\sessions\\dec09_physical_campaign\\q01_on_1\\endurance_raw.wav",
+      "duration_s": 30.0,
+      "rms_full_20_500": 0.003507,
+      "rms_steady_20_500": 0.003185,
+      "rms_steady_300_3400": 0.001421,
+      "psd_50hz_db": -64.84,
+      "prominence_50hz_db": 19.71,
+      "prominence_100hz_db": 9.35,
+      "prominence_150hz_db": 3.38
+    },
+    {
+      "label": "Dec09_OFF_2",
+      "wav_path": "experiments\\sessions\\dec09_physical_campaign\\q01_off_2\\endurance_raw.wav",
+      "duration_s": 30.0,
+      "rms_full_20_500": 0.017123,
+      "rms_steady_20_500": 0.008054,
+      "rms_steady_300_3400": 0.004736,
+      "psd_50hz_db": -58.77,
+      "prominence_50hz_db": 8.68,
+      "prominence_100hz_db": 2.84,
+      "prominence_150hz_db": 0.44
+    },
+    {
+      "label": "Dec09_ON_2",
+      "wav_path": "experiments\\sessions\\dec09_physical_campaign\\q01_on_2\\endurance_raw.wav",
+      "duration_s": 30.0,
+      "rms_full_20_500": 0.015626,
+      "rms_steady_20_500": 0.002837,
+      "rms_steady_300_3400": 0.001694,
+      "psd_50hz_db": -64.49,
+      "prominence_50hz_db": 17.07,
+      "prominence_100hz_db": 10.72,
+      "prominence_150hz_db": 1.19
+    },
+    {
+      "label": "Dec09_OFF_3",
+      "wav_path": "experiments\\sessions\\dec09_physical_campaign\\q01_off_3\\endurance_raw.wav",
+      "duration_s": 30.0,
+      "rms_full_20_500": 0.013489,
+      "rms_steady_20_500": 0.005277,
+      "rms_steady_300_3400": 0.003121,
+      "psd_50hz_db": -61.4,
+      "prominence_50hz_db": 6.09,
+      "prominence_100hz_db": 4.61,
+      "prominence_150hz_db": 5.01
+    },
+    {
+      "label": "Dec09_ON_3",
+      "wav_path": "experiments\\sessions\\dec09_physical_campaign\\q01_on_3\\endurance_raw.wav",
+      "duration_s": 30.0,
+      "rms_full_20_500": 0.015845,
+      "rms_steady_20_500": 0.002997,
+      "rms_steady_300_3400": 0.002045,
+      "psd_50hz_db": -63.49,
+      "prominence_50hz_db": 20.74,
+      "prominence_100hz_db": 10.45,
+      "prominence_150hz_db": 1.84
+    }
+  ],
+  "sweeps": [
+    {
+      "label": "Dec02_Sweep_1",
+      "peak_freq_hz": 213.87,
+      "peak_rel_100hz_db": 21.93,
+      "mean_coherence_20_500": 0.001,
+      "minus_3db_cutoff_note": "Peak at 213.9 Hz (+21.93 dB vs 100 Hz); 155/164 bins in 20-500 Hz are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "freq_points": {
+        "20": {
+          "rel_db_vs_100hz": -1.86,
+          "coherence": 0.0262
+        },
+        "30": {
+          "rel_db_vs_100hz": -6.92,
+          "coherence": 0.0018
+        },
+        "50": {
+          "rel_db_vs_100hz": 14.11,
+          "coherence": 0.0
+        },
+        "75": {
+          "rel_db_vs_100hz": 0.07,
+          "coherence": 0.0002
+        },
+        "100": {
+          "rel_db_vs_100hz": 0.45,
+          "coherence": 0.0018
+        },
+        "120": {
+          "rel_db_vs_100hz": 6.06,
+          "coherence": 0.0004
+        },
+        "150": {
+          "rel_db_vs_100hz": 15.15,
+          "coherence": 0.0005
+        },
+        "200": {
+          "rel_db_vs_100hz": 21.08,
+          "coherence": 0.0001
+        },
+        "250": {
+          "rel_db_vs_100hz": 3.8,
+          "coherence": 0.0014
+        },
+        "300": {
+          "rel_db_vs_100hz": 0.66,
+          "coherence": 0.0003
+        },
+        "400": {
+          "rel_db_vs_100hz": 9.24,
+          "coherence": 0.0002
+        },
+        "500": {
+          "rel_db_vs_100hz": 19.59,
+          "coherence": 0.0009
+        }
+      }
+    },
+    {
+      "label": "Dec02_Sweep_2",
+      "peak_freq_hz": 205.08,
+      "peak_rel_100hz_db": 22.41,
+      "mean_coherence_20_500": 0.0057,
+      "minus_3db_cutoff_note": "Peak at 205.1 Hz (+22.41 dB vs 100 Hz); 157/164 bins in 20-500 Hz are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "freq_points": {
+        "20": {
+          "rel_db_vs_100hz": -1.57,
+          "coherence": 0.0099
+        },
+        "30": {
+          "rel_db_vs_100hz": -7.54,
+          "coherence": 0.0315
+        },
+        "50": {
+          "rel_db_vs_100hz": 12.72,
+          "coherence": 0.0092
+        },
+        "75": {
+          "rel_db_vs_100hz": -2.23,
+          "coherence": 0.01
+        },
+        "100": {
+          "rel_db_vs_100hz": -0.69,
+          "coherence": 0.0076
+        },
+        "120": {
+          "rel_db_vs_100hz": 4.72,
+          "coherence": 0.0061
+        },
+        "150": {
+          "rel_db_vs_100hz": 14.63,
+          "coherence": 0.0009
+        },
+        "200": {
+          "rel_db_vs_100hz": 19.15,
+          "coherence": 0.0012
+        },
+        "250": {
+          "rel_db_vs_100hz": 1.52,
+          "coherence": 0.0042
+        },
+        "300": {
+          "rel_db_vs_100hz": 1.79,
+          "coherence": 0.0
+        },
+        "400": {
+          "rel_db_vs_100hz": 7.67,
+          "coherence": 0.0002
+        },
+        "500": {
+          "rel_db_vs_100hz": 21.56,
+          "coherence": 0.0007
+        }
+      }
+    },
+    {
+      "label": "Dec02_Sweep_3",
+      "peak_freq_hz": 202.15,
+      "peak_rel_100hz_db": 22.54,
+      "mean_coherence_20_500": 0.001,
+      "minus_3db_cutoff_note": "Peak at 202.1 Hz (+22.54 dB vs 100 Hz); 154/164 bins in 20-500 Hz are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "freq_points": {
+        "20": {
+          "rel_db_vs_100hz": -1.44,
+          "coherence": 0.0101
+        },
+        "30": {
+          "rel_db_vs_100hz": -6.14,
+          "coherence": 0.0209
+        },
+        "50": {
+          "rel_db_vs_100hz": 14.62,
+          "coherence": 0.0
+        },
+        "75": {
+          "rel_db_vs_100hz": -1.04,
+          "coherence": 0.0002
+        },
+        "100": {
+          "rel_db_vs_100hz": 0.61,
+          "coherence": 0.0038
+        },
+        "120": {
+          "rel_db_vs_100hz": 7.53,
+          "coherence": 0.0
+        },
+        "150": {
+          "rel_db_vs_100hz": 16.25,
+          "coherence": 0.0006
+        },
+        "200": {
+          "rel_db_vs_100hz": 22.03,
+          "coherence": 0.0001
+        },
+        "250": {
+          "rel_db_vs_100hz": 3.76,
+          "coherence": 0.0024
+        },
+        "300": {
+          "rel_db_vs_100hz": 1.89,
+          "coherence": 0.0
+        },
+        "400": {
+          "rel_db_vs_100hz": 9.9,
+          "coherence": 0.0004
+        },
+        "500": {
+          "rel_db_vs_100hz": 22.01,
+          "coherence": 0.0009
+        }
+      }
+    },
+    {
+      "label": "Dec02_Sweep_4",
+      "peak_freq_hz": 202.15,
+      "peak_rel_100hz_db": 22.19,
+      "mean_coherence_20_500": 0.0006,
+      "minus_3db_cutoff_note": "Peak at 202.1 Hz (+22.19 dB vs 100 Hz); 154/164 bins in 20-500 Hz are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "freq_points": {
+        "20": {
+          "rel_db_vs_100hz": -0.83,
+          "coherence": 0.0141
+        },
+        "30": {
+          "rel_db_vs_100hz": -6.54,
+          "coherence": 0.0037
+        },
+        "50": {
+          "rel_db_vs_100hz": 14.27,
+          "coherence": 0.0
+        },
+        "75": {
+          "rel_db_vs_100hz": -2.45,
+          "coherence": 0.0005
+        },
+        "100": {
+          "rel_db_vs_100hz": 0.56,
+          "coherence": 0.002
+        },
+        "120": {
+          "rel_db_vs_100hz": 7.33,
+          "coherence": 0.0001
+        },
+        "150": {
+          "rel_db_vs_100hz": 15.8,
+          "coherence": 0.0004
+        },
+        "200": {
+          "rel_db_vs_100hz": 21.72,
+          "coherence": 0.0001
+        },
+        "250": {
+          "rel_db_vs_100hz": 3.43,
+          "coherence": 0.0023
+        },
+        "300": {
+          "rel_db_vs_100hz": 1.41,
+          "coherence": 0.0001
+        },
+        "400": {
+          "rel_db_vs_100hz": 9.8,
+          "coherence": 0.0002
+        },
+        "500": {
+          "rel_db_vs_100hz": 19.71,
+          "coherence": 0.0012
+        }
+      }
+    },
+    {
+      "label": "Dec09_Sweep_1",
+      "peak_freq_hz": 498.05,
+      "peak_rel_100hz_db": 11.89,
+      "mean_coherence_20_500": 0.0057,
+      "minus_3db_cutoff_note": "Peak at 498.0 Hz (+11.89 dB vs 100 Hz); 147/164 bins in 20-500 Hz are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "freq_points": {
+        "20": {
+          "rel_db_vs_100hz": -2.71,
+          "coherence": 0.0071
+        },
+        "30": {
+          "rel_db_vs_100hz": -13.84,
+          "coherence": 0.015
+        },
+        "50": {
+          "rel_db_vs_100hz": 1.66,
+          "coherence": 0.0017
+        },
+        "75": {
+          "rel_db_vs_100hz": -12.83,
+          "coherence": 0.0424
+        },
+        "100": {
+          "rel_db_vs_100hz": -0.57,
+          "coherence": 0.0037
+        },
+        "120": {
+          "rel_db_vs_100hz": -1.09,
+          "coherence": 0.0061
+        },
+        "150": {
+          "rel_db_vs_100hz": 1.84,
+          "coherence": 0.0203
+        },
+        "200": {
+          "rel_db_vs_100hz": -3.34,
+          "coherence": 0.0009
+        },
+        "250": {
+          "rel_db_vs_100hz": 1.7,
+          "coherence": 0.0001
+        },
+        "300": {
+          "rel_db_vs_100hz": 7.73,
+          "coherence": 0.0011
+        },
+        "400": {
+          "rel_db_vs_100hz": 5.27,
+          "coherence": 0.0001
+        },
+        "500": {
+          "rel_db_vs_100hz": 14.43,
+          "coherence": 0.0001
+        }
+      }
+    },
+    {
+      "label": "Dec09_Sweep_2",
+      "peak_freq_hz": 430.66,
+      "peak_rel_100hz_db": 18.36,
+      "mean_coherence_20_500": 0.0031,
+      "minus_3db_cutoff_note": "Peak at 430.7 Hz (+18.36 dB vs 100 Hz); 157/164 bins in 20-500 Hz are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "freq_points": {
+        "20": {
+          "rel_db_vs_100hz": 9.72,
+          "coherence": 0.0471
+        },
+        "30": {
+          "rel_db_vs_100hz": -1.91,
+          "coherence": 0.0023
+        },
+        "50": {
+          "rel_db_vs_100hz": 1.63,
+          "coherence": 0.0018
+        },
+        "75": {
+          "rel_db_vs_100hz": -10.46,
+          "coherence": 0.0017
+        },
+        "100": {
+          "rel_db_vs_100hz": -0.08,
+          "coherence": 0.0001
+        },
+        "120": {
+          "rel_db_vs_100hz": 1.0,
+          "coherence": 0.0008
+        },
+        "150": {
+          "rel_db_vs_100hz": 8.57,
+          "coherence": 0.0003
+        },
+        "200": {
+          "rel_db_vs_100hz": 8.39,
+          "coherence": 0.0001
+        },
+        "250": {
+          "rel_db_vs_100hz": 2.7,
+          "coherence": 0.0
+        },
+        "300": {
+          "rel_db_vs_100hz": 9.66,
+          "coherence": 0.0001
+        },
+        "400": {
+          "rel_db_vs_100hz": 12.76,
+          "coherence": 0.0015
+        },
+        "500": {
+          "rel_db_vs_100hz": 14.39,
+          "coherence": 0.0041
+        }
+      }
+    },
+    {
+      "label": "Dec09_Sweep_3",
+      "peak_freq_hz": 395.51,
+      "peak_rel_100hz_db": 14.89,
+      "mean_coherence_20_500": 0.002,
+      "minus_3db_cutoff_note": "Peak at 395.5 Hz (+14.89 dB vs 100 Hz); 157/164 bins in 20-500 Hz are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "freq_points": {
+        "20": {
+          "rel_db_vs_100hz": -5.74,
+          "coherence": 0.0052
+        },
+        "30": {
+          "rel_db_vs_100hz": -14.2,
+          "coherence": 0.0149
+        },
+        "50": {
+          "rel_db_vs_100hz": 1.2,
+          "coherence": 0.0035
+        },
+        "75": {
+          "rel_db_vs_100hz": -12.16,
+          "coherence": 0.0006
+        },
+        "100": {
+          "rel_db_vs_100hz": -1.0,
+          "coherence": 0.0002
+        },
+        "120": {
+          "rel_db_vs_100hz": -1.16,
+          "coherence": 0.0061
+        },
+        "150": {
+          "rel_db_vs_100hz": 2.72,
+          "coherence": 0.0033
+        },
+        "200": {
+          "rel_db_vs_100hz": 0.45,
+          "coherence": 0.004
+        },
+        "250": {
+          "rel_db_vs_100hz": 2.9,
+          "coherence": 0.0001
+        },
+        "300": {
+          "rel_db_vs_100hz": 8.44,
+          "coherence": 0.0
+        },
+        "400": {
+          "rel_db_vs_100hz": 12.64,
+          "coherence": 0.0
+        },
+        "500": {
+          "rel_db_vs_100hz": 14.1,
+          "coherence": 0.0001
+        }
+      }
+    }
+  ],
+  "p01_dsp_variants": [
+    {
+      "trial": "Nov25_Cardboard_P01",
+      "filter_variant": "raw",
+      "snr_full_db": 26.15,
+      "snr_steady_db": 23.47,
+      "lag_ms": 643.0,
+      "signed_ncc": -0.2229,
+      "abs_ncc": 0.2229,
+      "envelope_ncc": 0.6443,
+      "coherence_20_250": 0.5737,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.4943
+    },
+    {
+      "trial": "Nov25_Cardboard_P01",
+      "filter_variant": "bp_20_500",
+      "snr_full_db": 28.95,
+      "snr_steady_db": 23.26,
+      "lag_ms": 643.0,
+      "signed_ncc": -0.3561,
+      "abs_ncc": 0.3561,
+      "envelope_ncc": 0.9022,
+      "coherence_20_250": 0.5746,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.6376
+    },
+    {
+      "trial": "Nov25_Cardboard_P01",
+      "filter_variant": "bp_25_400",
+      "snr_full_db": 29.64,
+      "snr_steady_db": 22.64,
+      "lag_ms": 643.0,
+      "signed_ncc": -0.291,
+      "abs_ncc": 0.291,
+      "envelope_ncc": 0.826,
+      "coherence_20_250": 0.5747,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.6248
+    },
+    {
+      "trial": "Nov25_Cardboard_P01",
+      "filter_variant": "bp_20_250",
+      "snr_full_db": 28.52,
+      "snr_steady_db": 20.93,
+      "lag_ms": 644.0,
+      "signed_ncc": -0.2336,
+      "abs_ncc": 0.2336,
+      "envelope_ncc": 0.6379,
+      "coherence_20_250": 0.5547,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.6652
+    },
+    {
+      "trial": "Nov25_Cardboard_P01",
+      "filter_variant": "bp_20_500_notch50",
+      "snr_full_db": 28.88,
+      "snr_steady_db": 24.42,
+      "lag_ms": 643.0,
+      "signed_ncc": -0.3586,
+      "abs_ncc": 0.3586,
+      "envelope_ncc": 0.9233,
+      "coherence_20_250": 0.5755,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.6349
+    },
+    {
+      "trial": "Nov25_Cardboard_P01",
+      "filter_variant": "bp_notch_spectral",
+      "snr_full_db": 29.68,
+      "snr_steady_db": 32.82,
+      "lag_ms": 643.0,
+      "signed_ncc": -0.3704,
+      "abs_ncc": 0.3704,
+      "envelope_ncc": 0.9379,
+      "coherence_20_250": 0.5631,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.6383
+    },
+    {
+      "trial": "Dec02_Silicone_PCG_V2",
+      "filter_variant": "raw",
+      "snr_full_db": 20.51,
+      "snr_steady_db": 15.48,
+      "lag_ms": 1453.5,
+      "signed_ncc": -0.025,
+      "abs_ncc": 0.025,
+      "envelope_ncc": 0.5424,
+      "coherence_20_250": 0.1606,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.498
+    },
+    {
+      "trial": "Dec02_Silicone_PCG_V2",
+      "filter_variant": "bp_20_500",
+      "snr_full_db": 23.24,
+      "snr_steady_db": 15.76,
+      "lag_ms": 1453.5,
+      "signed_ncc": -0.0915,
+      "abs_ncc": 0.0915,
+      "envelope_ncc": 0.4889,
+      "coherence_20_250": 0.1615,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5339
+    },
+    {
+      "trial": "Dec02_Silicone_PCG_V2",
+      "filter_variant": "bp_25_400",
+      "snr_full_db": 23.77,
+      "snr_steady_db": 16.12,
+      "lag_ms": 1453.5,
+      "signed_ncc": -0.096,
+      "abs_ncc": 0.096,
+      "envelope_ncc": 0.4836,
+      "coherence_20_250": 0.1619,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5362
+    },
+    {
+      "trial": "Dec02_Silicone_PCG_V2",
+      "filter_variant": "bp_20_250",
+      "snr_full_db": 23.11,
+      "snr_steady_db": 15.0,
+      "lag_ms": 1453.5,
+      "signed_ncc": -0.1077,
+      "abs_ncc": 0.1077,
+      "envelope_ncc": 0.4599,
+      "coherence_20_250": 0.1675,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5486
+    },
+    {
+      "trial": "Dec02_Silicone_PCG_V2",
+      "filter_variant": "bp_20_500_notch50",
+      "snr_full_db": 23.45,
+      "snr_steady_db": 16.72,
+      "lag_ms": 1453.5,
+      "signed_ncc": -0.0879,
+      "abs_ncc": 0.0879,
+      "envelope_ncc": 0.4636,
+      "coherence_20_250": 0.159,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.525
+    },
+    {
+      "trial": "Dec02_Silicone_PCG_V2",
+      "filter_variant": "bp_notch_spectral",
+      "snr_full_db": 24.29,
+      "snr_steady_db": 24.67,
+      "lag_ms": 1453.5,
+      "signed_ncc": -0.0768,
+      "abs_ncc": 0.0768,
+      "envelope_ncc": 0.4876,
+      "coherence_20_250": 0.1287,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5045
+    },
+    {
+      "trial": "Dec02_StageD_Repeat1",
+      "filter_variant": "raw",
+      "snr_full_db": 21.52,
+      "snr_steady_db": 11.02,
+      "lag_ms": 626.0,
+      "signed_ncc": -0.0248,
+      "abs_ncc": 0.0248,
+      "envelope_ncc": 0.5506,
+      "coherence_20_250": 0.2845,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.4757
+    },
+    {
+      "trial": "Dec02_StageD_Repeat1",
+      "filter_variant": "bp_20_500",
+      "snr_full_db": 24.39,
+      "snr_steady_db": 11.25,
+      "lag_ms": 626.0,
+      "signed_ncc": -0.1573,
+      "abs_ncc": 0.1573,
+      "envelope_ncc": 0.6629,
+      "coherence_20_250": 0.2887,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5712
+    },
+    {
+      "trial": "Dec02_StageD_Repeat1",
+      "filter_variant": "bp_25_400",
+      "snr_full_db": 25.05,
+      "snr_steady_db": 11.7,
+      "lag_ms": 626.0,
+      "signed_ncc": -0.1612,
+      "abs_ncc": 0.1612,
+      "envelope_ncc": 0.6735,
+      "coherence_20_250": 0.2913,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5787
+    },
+    {
+      "trial": "Dec02_StageD_Repeat1",
+      "filter_variant": "bp_20_250",
+      "snr_full_db": 24.1,
+      "snr_steady_db": 10.74,
+      "lag_ms": 626.0,
+      "signed_ncc": -0.1589,
+      "abs_ncc": 0.1589,
+      "envelope_ncc": 0.655,
+      "coherence_20_250": 0.2887,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5758
+    },
+    {
+      "trial": "Dec02_StageD_Repeat1",
+      "filter_variant": "bp_20_500_notch50",
+      "snr_full_db": 24.46,
+      "snr_steady_db": 12.26,
+      "lag_ms": 626.0,
+      "signed_ncc": -0.1586,
+      "abs_ncc": 0.1586,
+      "envelope_ncc": 0.6724,
+      "coherence_20_250": 0.2905,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5736
+    },
+    {
+      "trial": "Dec02_StageD_Repeat1",
+      "filter_variant": "bp_notch_spectral",
+      "snr_full_db": 25.32,
+      "snr_steady_db": 19.14,
+      "lag_ms": 626.0,
+      "signed_ncc": -0.1669,
+      "abs_ncc": 0.1669,
+      "envelope_ncc": 0.7099,
+      "coherence_20_250": 0.2869,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.5728
+    },
+    {
+      "trial": "Dec09_Silicone_P01",
+      "filter_variant": "raw",
+      "snr_full_db": 15.34,
+      "snr_steady_db": -2.63,
+      "lag_ms": 667.5,
+      "signed_ncc": -0.0178,
+      "abs_ncc": 0.0178,
+      "envelope_ncc": 0.5042,
+      "coherence_20_250": 0.0546,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.4417
+    },
+    {
+      "trial": "Dec09_Silicone_P01",
+      "filter_variant": "bp_20_500",
+      "snr_full_db": 15.81,
+      "snr_steady_db": -2.77,
+      "lag_ms": 663.0,
+      "signed_ncc": 0.0825,
+      "abs_ncc": 0.0825,
+      "envelope_ncc": 0.4153,
+      "coherence_20_250": 0.0885,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.3133
+    },
+    {
+      "trial": "Dec09_Silicone_P01",
+      "filter_variant": "bp_25_400",
+      "snr_full_db": 15.6,
+      "snr_steady_db": -2.94,
+      "lag_ms": 662.5,
+      "signed_ncc": 0.0827,
+      "abs_ncc": 0.0827,
+      "envelope_ncc": 0.4056,
+      "coherence_20_250": 0.0921,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.282
+    },
+    {
+      "trial": "Dec09_Silicone_P01",
+      "filter_variant": "bp_20_250",
+      "snr_full_db": 16.05,
+      "snr_steady_db": -3.84,
+      "lag_ms": 663.0,
+      "signed_ncc": 0.0936,
+      "abs_ncc": 0.0936,
+      "envelope_ncc": 0.4038,
+      "coherence_20_250": 0.0865,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.2756
+    },
+    {
+      "trial": "Dec09_Silicone_P01",
+      "filter_variant": "bp_20_500_notch50",
+      "snr_full_db": 15.97,
+      "snr_steady_db": -2.62,
+      "lag_ms": 663.0,
+      "signed_ncc": 0.0769,
+      "abs_ncc": 0.0769,
+      "envelope_ncc": 0.411,
+      "coherence_20_250": 0.0866,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.3239
+    },
+    {
+      "trial": "Dec09_Silicone_P01",
+      "filter_variant": "bp_notch_spectral",
+      "snr_full_db": 17.23,
+      "snr_steady_db": -3.34,
+      "lag_ms": 663.0,
+      "signed_ncc": 0.065,
+      "abs_ncc": 0.065,
+      "envelope_ncc": 0.4196,
+      "coherence_20_250": 0.0817,
+      "s1s2_match_pct": 0.0,
+      "norm_rmse": 1.351
+    }
+  ]
+}

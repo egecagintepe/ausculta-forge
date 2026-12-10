@@ -1,0 +1,213 @@
+{
+  "smoke_check": {
+    "ast_score_actual": 0.62740839,
+    "ast_score_expected": 0.4340876340866089,
+    "ast_abs_diff": 0.19332075119018555,
+    "qc_max_logit_diff": 9.5367431640625e-07,
+    "clean_shape": [
+      1,
+      1,
+      8000
+    ],
+    "seg_shape": [
+      1,
+      4,
+      400
+    ],
+    "smoke_pass": false
+  },
+  "contract": {
+    "bundle_version": "auscultaforge-research-2026-12-08-v1",
+    "research_only": true,
+    "test_evaluated": false,
+    "ast_seed": 51,
+    "ast_base": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "ast_revision": "f826b80d28226b62986cc218e5cec390b1096902",
+    "ast_dtype": "float32",
+    "ast_input": "4 x 4 seconds, 2000 Hz normalized, fixed DSP, resample 8x to 16000 Hz, DC/std normalize, local AST feature extractor -> [1,4,1024,128]",
+    "ast_head": "LayerNorm(768), Linear(768,128), GELU, Dropout(.1) disabled in eval, Linear(128,1), sigmoid on mean pooler embedding across four clips",
+    "dsp_config": {
+      "family": "spectral_subtraction",
+      "floor": 0.1,
+      "nfft": 256,
+      "quantile": 0.2,
+      "strength": 2.0
+    },
+    "qc_input": "[B,1,8000] normalized 2 kHz float32",
+    "qc_classes": [
+      "unmodified",
+      "white",
+      "colored",
+      "hum",
+      "motion",
+      "mixed",
+      "contact_loss",
+      "clipping"
+    ],
+    "clean_input": "[B,1,8000] normalized 2 kHz float32",
+    "seg_input": "[B,1,4000] normalized 1 kHz float32",
+    "seg_classes": [
+      "S1",
+      "systole",
+      "S2",
+      "diastole"
+    ],
+    "seg_output": "[B,4,400] logits, 100 Hz",
+    "policy": "Preserve original WAV. QC advisory only. Clean only predicted additive classes for display and segmentation; independent fixed DSP/AST path. Never use scores for diagnosis.",
+    "dependencies": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.24.1",
+      "numpy": "2.4.6"
+    },
+    "provenance": {
+      "m11_audit_sha256": "6780e1bf6ba0403ec902aca07c1449f0478d0e709dc6abda28290d029f902569",
+      "m6_seed51_checkpoint_sha256": "64c2a3ce78385480ed7a10933942ce392162b86e847e6d005a96ebd00cbe28a9",
+      "m1_sha256": "aac59025048e729ae42ede5b3e8fac77fe27f2be9948ec9c365ca6bd50e48115",
+      "m2_sha256": "cf1320e3596b8994abaaf9890be56c0642bc9d510b88f1633afc23e30d5d0fb4",
+      "m3_sha256": "1123e8c2a29e0ff2e6a11654c15923b99482927a9e84f7f5b0a51752e822a795"
+    },
+    "limitations": [
+      "Single seed 51, not M10 three-seed ensemble",
+      "Offline CPU package, not target Windows tested",
+      "No license redistribution audit completed; retain private",
+      "No clinical, physical, streaming or independent test claim"
+    ]
+  },
+  "evaluations": [
+    {
+      "recording": "Clinical_Ref_40058_AV",
+      "qc_top_class": "unmodified",
+      "qc_top_prob": 0.6394,
+      "qc_unmodified_prob": 0.6394,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.3586,
+      "raw_4s_max_abs_ncc_vs_ref": 0.1777,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.1458,
+      "seg_raw_s1_pct": 18.2,
+      "seg_raw_s2_pct": 20.8,
+      "seg_clean_s1_pct": 17.8,
+      "seg_clean_s2_pct": 20.0,
+      "ast_seed51_score": 0.0041
+    },
+    {
+      "recording": "Nov25_Cardboard_P01",
+      "qc_top_class": "clipping",
+      "qc_top_prob": 0.639,
+      "qc_unmodified_prob": 0.0097,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0001,
+      "raw_4s_max_abs_ncc_vs_ref": 0.0735,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.08,
+      "seg_raw_s1_pct": 21.0,
+      "seg_raw_s2_pct": 22.2,
+      "seg_clean_s1_pct": 21.5,
+      "seg_clean_s2_pct": 15.5,
+      "ast_seed51_score": 0.0091
+    },
+    {
+      "recording": "Dec02_Silicone_PCG_V2",
+      "qc_top_class": "clipping",
+      "qc_top_prob": 0.9856,
+      "qc_unmodified_prob": 0.0032,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0001,
+      "raw_4s_max_abs_ncc_vs_ref": 0.0269,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.0326,
+      "seg_raw_s1_pct": 26.8,
+      "seg_raw_s2_pct": 16.8,
+      "seg_clean_s1_pct": 25.0,
+      "seg_clean_s2_pct": 15.5,
+      "ast_seed51_score": 0.6914
+    },
+    {
+      "recording": "Dec09_Silicone_P01",
+      "qc_top_class": "clipping",
+      "qc_top_prob": 0.9852,
+      "qc_unmodified_prob": 0.0039,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0003,
+      "raw_4s_max_abs_ncc_vs_ref": 0.0314,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.0431,
+      "seg_raw_s1_pct": 24.0,
+      "seg_raw_s2_pct": 14.5,
+      "seg_clean_s1_pct": 20.5,
+      "seg_clean_s2_pct": 14.0,
+      "ast_seed51_score": 0.7176
+    },
+    {
+      "recording": "Dec02_StageD_Repeat1",
+      "qc_top_class": "clipping",
+      "qc_top_prob": 0.9724,
+      "qc_unmodified_prob": 0.0076,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0041,
+      "raw_4s_max_abs_ncc_vs_ref": 0.0395,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.0568,
+      "seg_raw_s1_pct": 22.0,
+      "seg_raw_s2_pct": 15.5,
+      "seg_clean_s1_pct": 23.0,
+      "seg_clean_s2_pct": 14.0,
+      "ast_seed51_score": 0.0916
+    },
+    {
+      "recording": "Dec09_Q01_OFF_1",
+      "qc_top_class": "clipping",
+      "qc_top_prob": 0.9642,
+      "qc_unmodified_prob": 0.0034,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0001,
+      "raw_4s_max_abs_ncc_vs_ref": 0.04,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.0469,
+      "seg_raw_s1_pct": 15.5,
+      "seg_raw_s2_pct": 21.0,
+      "seg_clean_s1_pct": 13.2,
+      "seg_clean_s2_pct": 12.2,
+      "ast_seed51_score": 0.3429
+    },
+    {
+      "recording": "Dec09_Q01_ON_1",
+      "qc_top_class": "clipping",
+      "qc_top_prob": 0.9807,
+      "qc_unmodified_prob": 0.0032,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0001,
+      "raw_4s_max_abs_ncc_vs_ref": 0.0266,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.0292,
+      "seg_raw_s1_pct": 25.0,
+      "seg_raw_s2_pct": 16.0,
+      "seg_clean_s1_pct": 22.2,
+      "seg_clean_s2_pct": 13.5,
+      "ast_seed51_score": 0.6301
+    },
+    {
+      "recording": "Dec09_ContactLoss_1_5s",
+      "qc_top_class": "clipping",
+      "qc_top_prob": 0.5653,
+      "qc_unmodified_prob": 0.0028,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0001,
+      "raw_4s_max_abs_ncc_vs_ref": 0.044,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.0741,
+      "seg_raw_s1_pct": 16.2,
+      "seg_raw_s2_pct": 12.2,
+      "seg_clean_s1_pct": 20.8,
+      "seg_clean_s2_pct": 15.2,
+      "ast_seed51_score": 0.0588
+    },
+    {
+      "recording": "Dec09_ContactLoss_5_9s",
+      "qc_top_class": "motion",
+      "qc_top_prob": 0.6081,
+      "qc_unmodified_prob": 0.0179,
+      "qc_hum_prob": 0.0,
+      "qc_contact_loss_prob": 0.0764,
+      "raw_4s_max_abs_ncc_vs_ref": 0.0784,
+      "heartclean_4s_max_abs_ncc_vs_ref": 0.0753,
+      "seg_raw_s1_pct": 19.0,
+      "seg_raw_s2_pct": 9.5,
+      "seg_clean_s1_pct": 13.5,
+      "seg_clean_s2_pct": 6.2,
+      "ast_seed51_score": 0.5039
+    }
+  ]
+}

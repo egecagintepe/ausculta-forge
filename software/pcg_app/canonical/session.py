@@ -82,7 +82,7 @@ class SessionState(str, Enum):
     ERROR         = "ERROR"
 
 
-SUPPORTED_FIRMWARE_VERSIONS = ((1, 0, 0), (1, 1, 0))
+SUPPORTED_FIRMWARE_VERSIONS = ((1, 0, 0), (1, 1, 0), (1, 2, 0))
 
 
 class HostProtocolSession:
