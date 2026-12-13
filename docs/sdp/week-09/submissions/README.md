@@ -1,5 +1,11 @@
 # Week 9 — Module Submissions (16–22 Kasım 2026)
 
+**Module A · 13 December 2026**
+
+[Phantom PCG feasibility, v02](module-a-kaan/W09_A_phantom-pcg-feasibility_v02.pdf) · [Test record](module-a-kaan/W09_A_feasibility-test.md)
+
+The digital acquisition path was tested through the phantom on 25 November and on 2 and 9 December. The formal S1/S2 assessment remains inconclusive. The table below preserves the historical 20 November record.
+
 **Güncelleme:** 20 Kasım 2026. Önceki 17 Kasım hazırlık durumu, 18 Kasım gerçekleşen deneylere göre güncellendi; geçmiş deneyler yeniden tarihlenmedi.
 
 | Modül | Sorumlu | 20 Kasım itibarıyla gerçekleşen | Açık kalan resmî kapı |
@@ -15,4 +21,4 @@
 - [B — REV04 QA ve açık kanıt raporu](module-b-ozan/AuscultaForge_W09_REV04_QA_2026-11-20.md)
 - [C — Week 09 kaynak-kayıt notu](module-c-ege/W09_C_source-capture-comparison.md)
 
-**Kanıt sınırı:** 18 Kasım hava ortamında canlı INMP441 G2 ölçümü başarılı; akustik fantomda bağımsız S1/S2 geçerleme testi henüz yapılmadı. Yerel RAW WAV arşivi Git deposuna eklenmez; üçüncü/dördüncü WAV hash uyuşmazlığı doğrulama bekliyor.
+**20 Kasım 2026 tarihindeki kanıt sınırı** 18 Kasım hava ortamında canlı INMP441 G2 ölçümü başarılı; akustik fantomda bağımsız S1/S2 geçerleme testi henüz yapılmadı. Yerel RAW WAV arşivi Git deposuna eklenmez; üçüncü/dördüncü WAV hash uyuşmazlığı doğrulama bekliyor.

@@ -1,27 +1,19 @@
-# Module A -- Acquisition Hardware and Characterisation
-## Submission Folder -- Week 9
+# Week 9 · Module A · Acquisition Hardware and Characterisation
 
-## Updated submission — 6 December 2026
+**Ünal Kaan Öztürk** · 16–22 November 2026 · Updated 13 December 2026
 
-- [Updated phantom PCG feasibility report](W09_A_phantom-pcg-feasibility_v01.pdf) — The 2 December follow-up documents tone transmission, coupling limitations and the PCG acceptance checks. The SNR criterion passed. The overall P01 result remains inconclusive.
+## Current submission
 
-The original 18 November breadboard record is retained below. This is the first PDF in this weekly folder.
+- [Phantom PCG feasibility, v02 · English report, 3 pages](W09_A_phantom-pcg-feasibility_v02.pdf)
+- [Experimental record, supporting evidence and proposed repeat test](W09_A_feasibility-test.md)
 
-| Field | Value |
-|---|---|
-| **Owner** | Kaan |
-| **Module** | A -- Acquisition Hardware and Characterisation |
-| **Week** | 9 (16–22 Kasım 2026) |
-| **Lab Date** | 18 Kasım 2026 |
-| **Deliverable** | [W09_A_feasibility-test.md](W09_A_feasibility-test.md) |
-| **Status** | **COMPLETED (Breadboard Wiring & Sound Test) / ACOUSTIC CALIBRATION PENDING** |
+The INMP441 and ESP32-S3 captured a signal from the phantom. Agreement with the reference heart sounds remained below the team’s criterion in the two December P01 trials. The next experiment will compare two positions of the digital microphone under controlled conditions.
 
-## Summary of Completed Work
-On 18 November 2026, Kaan assembled the INMP441 MEMS microphone with the ESP32-S3 microcontroller on the breadboard, routing SCK (GPIO4), WS (GPIO5), SD (GPIO6), and GND (Left channel). Feasibility of physical sound transduction was verified with a 23.2 dB acoustic response difference between quiet room noise and test stimulus.
+The external analogue microphone front end has been deferred to the second semester. The first-semester feasibility assessment concerns the digital acquisition path.
 
-## Photographic & Experimental Evidence
-- Setup photographs archived locally in `ilkentegrasyonolcumleri/images/`:
-  - `lab_photo_esp32_top.jpg`: ESP32-S3 module top view on breadboard.
-  - `lab_photo_inmp441_esp32_wiring_top.jpg`: Detail of INMP441 wiring and pin routing.
-  - `lab_photo_breadboard_angle.jpg`: Breadboard angle overview.
-- Open documentation gaps: INMP441 acoustic port underside macro photo and multimeter display photo were not captured during the lab session.
+## Previous submissions
+
+- [First phantom feasibility report, v01](W09_A_phantom-pcg-feasibility_v01.pdf) · 6 December 2026. This report covers the 2 December follow-up.
+- [Original breadboard record, 18 November 2026](W09_A_feasibility-test.md#original-breadboard-record) · Wiring, airborne response and local photograph references.
+
+This student project uses phantom playback and makes no diagnostic claim.

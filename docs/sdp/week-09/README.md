@@ -6,13 +6,17 @@
   - ESP32-S3 + INMP441 breadboard integration: **PASSED** (0 loss across 1,920,000 real I²S samples).
   - VDD rail voltage: **3.28 V** (Agilent U1232A, attested; safe operating range 1.62V–3.63V).
   - Acoustic transduction: **PASSED** (23.2 dB power ratio in 20–500 Hz cardiac band).
-  - Acoustic calibration, phantom frequency response & clinical certification: **PENDING** (Scheduled for Weeks 10–12).
+  - The 18 November session established the airborne response. Phantom testing followed on 25 November and in December.
+
+## Module A update · 13 December 2026
+
+The INMP441 was evaluated through the phantom against a known phonocardiogram. Reference-event agreement was 58.82% on 2 December and 58.8% on 9 December. The team’s 70% criterion was unmet in both trials. The proposed comparison of microphone positions remains to be performed.
 
 ## Submission Structure
 
 | Folder | Owner | Module | Current Status |
 |---|---|---|---|
-| `submissions/module-a-kaan/` | Kaan | A -- Acquisition Hardware and Characterisation | **COMPLETED / CALIBRATION PENDING** ([W09_A_feasibility-test.md](submissions/module-a-kaan/W09_A_feasibility-test.md) — Breadboard wiring, INMP441 placement, acoustic sound test) |
+| `submissions/module-a-kaan/` | Kaan | A — Acquisition Hardware and Characterisation | [Phantom PCG feasibility, v02](submissions/module-a-kaan/W09_A_phantom-pcg-feasibility_v02.pdf) · [Test record](submissions/module-a-kaan/W09_A_feasibility-test.md) · Transmission demonstrated. S1/S2 feasibility remains inconclusive. |
 | `submissions/module-b-ozan/` | Ozan | B -- Embedded Acquisition and Data Path | **COMPLETED / REV04 INTEGRATED** ([W09_B](submissions/module-b-ozan/W09_B_continuity-clipping-verification.md), [REV04 Spec (.docx)](submissions/module-b-ozan/W09_B_system-design-technical-specification_REV04_2026-11-20.docx), [REV04 BOM (.xlsx)](submissions/module-b-ozan/W09_B_procurement-bom-test_REV04_2026-11-20.xlsx), [REV04 QA Note](submissions/module-b-ozan/AuscultaForge_W09_REV04_QA_2026-11-20.md)) |
 | `submissions/module-c-ege/` | Ege | C -- Computer Application and Quality Assessment | **COMPLETED / PHANTOM PENDING** ([W09_C_source-capture-comparison.md](submissions/module-c-ege/W09_C_source-capture-comparison.md) — Physical acceptance report, Welch PSD analysis, startup transient & clipping root-cause analysis) |
 
