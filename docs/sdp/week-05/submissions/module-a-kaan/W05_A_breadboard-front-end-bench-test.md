@@ -1,61 +1,60 @@
-# W05 Module A: Breadboard Front-End Bench Test
+# Week 5 · Breadboard integration and background noise
 
-**Week:** 5 (19-25 October 2026)
-**Module:** A
-**Owner:** Kaan
-**Status:** PREPARATION DOCUMENTED; PHYSICAL TESTS PENDING
-**Updated:** 27 October 2026 (repository reconciliation; report prepared 26 October)
+**Module A · Acquisition Hardware and Characterisation**
+
+**Author** Ünal Kaan Öztürk · **Scheduled period** 19–25 October 2026 · **Updated** 13 December 2026
+
+**Current submission** · [Digital acquisition and background noise, v02 (PDF)](W05_A_acoustic-hardware-preparation-report_v02.pdf)
 
 ## Objective
 
-Prepare the acquisition hardware, removable INMP441 acoustic mounting and mechanical phantom for integration. Preserve the original advisor's Week 5 analogue front-end and shorted-input-noise task as an explicit outstanding experiment. The new coordination brief defers unapproved analogue construction; advisor confirmation of timing and scope remains required.
+The [semester plan, §7](../../../../official-docs/SDP4_Digital_Stethoscope_Plan_TR.docx) specified a breadboard front end and a noise measurement with the analogue input shorted. The selected INMP441 microphone digitises the signal internally and supplies I²S data. The implemented system has no accessible analogue microphone input for that test. Background levels were therefore measured with the microphone connected and playback silent.
 
 ## Inputs / Dependencies
 
-- Main path: INMP441 digital I2S microphone and ESP32-S3. PUI was replaced due to supplier lead time.
-- Kingstate KECG2740PBJ remains the academic comparison candidate; MCP6022 is a proposed analogue-stage component, not an ADC.
-- Latest owner confirmation: all items in the inventory table have arrived except Kingstate, which is awaiting delivery. Ordered quantities do not establish accepted quantities or inspection results.
-- Actual board pinouts, head/PCB dimensions, exciter rating, mechanical materials, instruments and current Module B/Module C interfaces require confirmation.
-- The report's Module B baseline is historical Week 4 documentation, not a newly approved pin map.
+- **Acquisition.** The INMP441 was supplied from the nominal 3.3 V rail. The left channel was selected by grounding L/R. GPIO 4, 5 and 6 carried the bit clock, word select and data signals, respectively. The ESP32-S3 acquired 24-bit samples in 32-bit slots at 48 kHz.
+- **Playback.** A PAM8403 amplifier drove a 12 Ω exciter coupled to the silicone phantom. The stethoscope diaphragm and tubing formed the acoustic path to the microphone. During background measurements, the amplifier was either unpowered (OFF) or powered with no playback (ON).
 
 ## Work Performed
 
-### Completed design and preparation
-
-A1-A5 were documented: receipt status, dimensioned removable microphone cassette and phantom proposals, coupling alternatives, a ten-remount method, BTL precautions, ECM/ADC research questions and Week 6 test prerequisites. The report is revision 1.1. Page 2 has two columns; all listed items except Kingstate are marked RECEIVED.
-
-### Experiments with physical evidence
-
-**NOT YET MEASURED for Module A.** No Module A measured data, hardware PASS or completed breadboard assembly is claimed. The [shared Week 5 status](../../README.md) records separate 26 October CLI/GUI G1 work; this submission neither repeats that work nor attributes it to Kaan. Real microphone G2 and acoustic characterisation remain pending.
-
-### Work still blocked or not performed
-
-The Kingstate comparison awaits the microphone and an approved bias/AFE/ADC path. The analogue shorted-input-noise experiment remains outstanding. Mechanical fit, fixture availability and all W6-A01 to W6-A08 tests remain unverified or unperformed. Receipt alone does not validate hardware.
+| Date in 2026 | Evidence and scope |
+|---|---|
+| 19–25 October | Week 5 was allocated to hardware preparation. The inventory, mounting proposals, comparison plan and test checklist were documented in the original report dated 26 October. |
+| 26 October | The [team USB test](../../README.md) transferred 480,000 synthetic samples in 1,875 frames without reported integrity or drop errors. This check addressed digital transport. |
+| 18 November | Kaan assembled the microphone and breadboard connections. Ozan verified the supply and operated the firmware. Ege supported software development and evidence review. |
+| 25 November | Kaan contributed to phantom assembly, chestpiece positioning and tubing seals. The bench photograph is reproduced in Figure 1 of v02. |
+| 2 and 9 December | Three recordings per amplifier state were acquired on each date. Module A assessed the effects of the analysis interval, amplifier state and room conditions on the reported levels. |
 
 ## Evidence
 
-- [English report](W05_A_acoustic-hardware-preparation-report_v01.pdf) - 10 pages, internal revision 1.1.
-- [Material inventory](W05_A_material-inventory_v01.md).
-- [Mechanical design and first-drive procedure](W05_A_mechanical-design_v01.md) - dimensioned drawings in report pages 3-4.
-- [Week 6 test checklist](W05_A_week06-test-readiness_v01.md).
-
-These are documentary outputs, not raw experimental evidence. No photographs or measurements were supplied.
+- [October preparation report, v01](W05_A_acoustic-hardware-preparation-report_v01.pdf), [inventory](W05_A_material-inventory_v01.md), [mechanical design](W05_A_mechanical-design_v01.md) and [test checklist](W05_A_week06-test-readiness_v01.md)
+- [18 November integration and wiring](../../../../engineering/release/WEEK9_18NOV2026_PHYSICAL_G2_ACCEPTANCE.md) and [25 November laboratory photographs](../../../week-06/submissions/module-a-kaan/W06_A_first-transducer-lab-update-report_v01.pdf)
+- [2 December hardware report](../../../../lab/2026-12-02/MODULE_A_KAAN_DEC02_HARDWARE_REPORT.md) and [9 December laboratory report](../../../../lab/2026-12-09/reports/AUSCULTAFORGE_DEC09_FINAL_REPORT_TR.md)
+- [Twelve measurement records](../../../../lab/2026-12-09/reports/w05_w12_noise_50hz_table.csv), [analysis script](../../../../../tools/hardware/analyze_dec09_comprehensive_dsp.py) and [archived results](../../../../lab/2026-12-09/reports/dec09_comprehensive_dsp_analysis.json)
 
 ## Results
 
-Design/preparation documented. **Physical results: PENDING.** No gain, noise floor, response, clipping or repeatability measurement exists. No original Week 5 milestone completion is claimed.
+The team’s analysis applied a 20–500 Hz Butterworth band-pass filter in both directions. Root-mean-square (RMS) amplitudes were reported in units of digital full scale (FS). Figure 2 of v02 preserves the complete and shortened estimates for each recording. The table summarises the intervals starting at 1 s. The sample standard deviation uses a denominator of two for each group of three recordings.
+
+| Session | PAM8403 | Interval | Mean RMS (FS) | Sample SD (FS) | 50 Hz prominence (dB) |
+|---|---|---|---:|---:|---:|
+| 2 December | OFF | 1–10 s | 0.000707 | 0.000127 | 4.34–9.76 |
+| 2 December | ON | 1–10 s | 0.000823 | 0.000122 | 13.79–15.39 |
+| 9 December | OFF | 1–30 s | 0.006714 | 0.001391 | 6.09–8.68 |
+| 9 December | ON | 1–30 s | 0.003006 | 0.000174 | 17.07–20.74 |
+
+On 2 December, one full recording per amplifier state passed the team’s quiet-record check (Q01). The laboratory record associated four failures with start-up transients. Excluding the first second for descriptive analysis left those decisions unchanged.
+
+On 9 December, all six recordings exhibited bursts in the 300–3400 Hz band. Conversation was reported in the laboratory. The mean RMS with the amplifier powered was 3.65 times the corresponding 2 December value. Room conditions preclude attribution of this difference to the amplifier alone.
+
+The 50 Hz peak was more prominent relative to neighbouring frequencies with the amplifier powered on both dates. Its source remains unresolved. The statistics were generated from published measurements and checked against the archived analysis. Private audio files were not reprocessed for this revision.
 
 ## Open Decisions / Risks
 
-- OPEN: advisor confirmation of deferred analogue/noise task and revised evidence requirements.
-- OPEN: Kingstate receipt; ADC/AFE schematic and defined noise-test point.
-- OPEN: actual part dimensions, mechanical fit, exciter power rating and available instrumentation.
-- OPEN: INMP441 20-60 Hz response; whole-chain attenuation cannot be assigned to the microphone alone.
-- OPEN: numerical acceptance limits, proposed 1 N contact force, proposed 6 dB headroom and current interface confirmation.
-- PAM8403 BTL outputs must not be grounded or connected to an oscilloscope ground clip.
+The original analogue shorted-input measurement was not performed. Formal acceptance of the digital method remains open. The observed background combines acoustic, mechanical and electronic contributions, so intrinsic microphone self-noise cannot be inferred. The occupied-room recordings are unsuitable as a controlled quiet reference.
 
 ## Next Week Handoff
 
-Apply W6-A01 to W6-A08 as their prerequisites become available: verify supplies/wiring, capture first I2S samples, record quiet system noise, test controlled 50/100/200/500 Hz and 20-60 Hz, compare contact conditions and prepare the team-selected S1/S2 PCG playback. Retain raw samples, settings, fixture revision, firmware commit and loss/clipping counts. Retain the original Week 6 electrical AFE gain/bandwidth measurement as a separate approved experiment.
+The [Week 6 measurement report](../../../week-06/submissions/module-a-kaan/W06_A_first-transducer-lab-update-report_v02.pdf) documents subsequent acquisition tests. A repeat baseline should retain the same mounting and cable layout, alternate amplifier states in a quiet room and preserve complete recordings alongside predefined analysis windows. The [Week 12 interference study](../../../week-12/submissions/module-a-kaan/W12_A_mains-interference-test.md) requires separate comparisons of grounding and cable routing.
 
-This is a student project with no diagnostic claim. Physical tests are phantom-only. No shared decision or another module owner's work is modified.
+This student project uses a phantom for cardiac playback and makes no diagnostic claim.
