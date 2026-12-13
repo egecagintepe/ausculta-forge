@@ -1,74 +1,49 @@
-# W08 Module A: Phantom Frequency Response
+# Week 8 · Frequency response of the phantom system
 
-- **Week:** 8 (9–15 November 2026)
-- **Module:** A (Acquisition Hardware and Characterisation)
-- **Owner:** Kaan
-- **Official Module Role:** Transducer comparison, analogue front end, mechanical coupling, chestpiece, acoustic phantom construction, and bench measurements.
-- **Status:** NOT EXECUTED (DEPENDENT ON W07 PHYSICAL PHANTOM BUILD)
+**Module A · Acquisition Hardware and Characterisation**
 
----
+**Author** Ünal Kaan Öztürk · **Scheduled period** 9–15 November 2026 · **Updated** 13 December 2026
 
-## 1. Objective (Planned vs. Syllabus)
+**Current submission** · [Final report in English, v01 (PDF, 3 pages)](W08_A_phantom-frequency-response_v01.pdf)
 
-According to the official project plan (`SDP4_Digital_Stethoscope_Plan_EN.docx`):
-> *"Week 8 Module A: Measure the frequency response of the complete chain on the phantom using a swept signal."*
+The assembled phantom was tested with swept excitation from 20 to 500 Hz on 2 and 9 December. Relative levels were obtained for the complete playback and acquisition chain. The available data do not establish a calibrated transfer function, phase response or lower −3 dB cutoff.
 
-The goal was to drive a calibrated sinusoidal sweep (20–500 Hz) through the acoustic exciter and phantom medium, record the transmitted acoustic pressure via the chestpiece and INMP441 microphone, and compute the magnitude and phase frequency response function (FRF) and coherence of the acoustic acquisition chain.
+## 1. Objective and timing
 
----
+The [semester plan, §7](../../../../official-docs/SDP4_Digital_Stethoscope_Plan_TR.docx) called for a swept measurement of the complete chain on the phantom. The task was deferred during the examination recess because assembly was incomplete. The 18 November airborne microphone test preceded the [25 November phantom build](../../../week-07/submissions/module-a-kaan/W07_A_acoustic-phantom-build_v01.pdf). The 23.2 dB stimulus-to-quiet power difference observed in air was excluded from this frequency-response assessment.
 
-## 2. Inputs & Dependencies
+## 2. Experimental procedure and individual contribution
 
-- Fully assembled acoustic phantom (Module A Week 7 dependency — unbuilt).
-- Audio power amplifier (PAM8403) and 30 mm surface exciter.
-- Stethoscope chestpiece with acoustic coupling gel.
-- Calibrated swept-sine stimulus (`software/pcg_core/stimulus.py:generate_log_sweep`).
-- Signal processing FRF estimation script (`software/pcg_core/metrology/workflows.py:compute_phantom_frf`).
+Module A work covered the physical playback path, chestpiece coupling and assessment of variation across runs. The team's scripts were used for acquisition and spectral analysis. Ege Çağın Tepe's earlier software metrology work provided the basis for automated evaluation. The physical results below were taken from the dated laboratory records.
 
----
+A laptop audio output drove the PAM8403 and 12 Ω exciter. Vibration passed through the silicone, chestpiece and tubing to the INMP441. The ESP32-S3 sampled the digital microphone at 48 kHz. The reported levels include the effects of playback, mounting and acoustic coupling.
 
-## 3. Work Performed During Week 8 (9–15 November 2026)
+### 2 December · Active sweep analysis
 
-- **Calendar Context:** Week 8 coincided with the second week of the university midterm examination recess.
-- **Substantiated Work & Limitations:**
-  - Physical measurement of the phantom frequency response was **NOT EXECUTED** because the physical acoustic phantom (Week 7 dependency) had not been assembled.
-  - No physical swept-sine signals were transduced through phantom tissue.
-  - No synthetic data is fabricated or claimed as physical frequency response evidence.
+The [campaign script](../../../../../tools/hardware/run_dec02_final_campaign.py) generated a 10 s stimulus with 1 s of silence, a 7.5 s logarithmic sweep and 1.5 s of trailing silence. Following delay estimation by cross-correlation, the recorded power in four bands was expressed relative to the 90–110 Hz band.
 
----
+The [Stage C report](../../../../lab/2026-12-02/MODULE_A_KAAN_DEC02_HARDWARE_REPORT.md) documents three sweeps, mean coherence values of 0.391, 0.409 and 0.3957, and a repeat spread below 1.6 dB. Four entries appear in the later batch analysis. The three values above follow the original session report. No subset of the later entries was selected.
 
-## 4. Evidence & Contribution Breakdown
+### 9 December · Relative spectral levels
 
-- **Software Metrology Preparation (Authored by Ege Çağın Tepe):**
-  - Implemented SISO $H_1$ frequency response estimation, transfer function magnitude, phase, and Welch coherence calculation in `software/pcg_core/scientific/system_id.py` and `software/pcg_core/metrology/workflows.py`.
-- **Module A Execution (Kaan):**
-  - Bench measurement was blocked awaiting hardware procurement and physical phantom assembly.
+The [offline analysis](../../../../../tools/hardware/analyze_dec09_comprehensive_dsp.py) estimated Welch spectra using 16,384-sample segments. The square root of the captured-to-reference spectral power ratio was normalised to the bin nearest 100 Hz and expressed in decibels. Each reported level is the median within ±3 Hz of the stated frequency. Figure 2 and Table 2 in the PDF show all twelve frequencies.
 
----
+| Centre frequency | Run 1 | Run 2 | Run 3 | Maximum minus minimum |
+|---|---:|---:|---:|---:|
+| 20 Hz | −2.71 dB | +9.72 dB | −5.74 dB | 15.46 dB |
+| 30 Hz | −13.84 dB | −1.91 dB | −14.20 dB | 12.29 dB |
+| 50 Hz | +1.66 dB | +1.63 dB | +1.20 dB | 0.46 dB |
 
-## 5. Results & Compliance
+Source data are available in the [DSP results](../../../../lab/2026-12-09/reports/dec09_comprehensive_dsp_analysis.json). The [SHA-256 manifest](../../../../lab/2026-12-09/reports/dec09_evidence_sha256_manifest.csv) identifies the three recordings under `sweeps_3x`. The private WAV files were not reprocessed for this report.
 
-- **Physical Frequency Response:** `NOT MEASURED`.
-- **Metrology Software Pipeline:** Pass synthetic test harness (`software/tests/test_metrology_automation.py`), but awaiting physical phantom excitation data.
+## 3. Interpretation and limits
 
----
+The first second of each capture was omitted from the offline calculation while the reference began at time zero. Unequal time origins can affect coherence for a swept signal. The offline mean coherence values were 0.0057, 0.0031 and 0.0020. Comparisons with the delay-aligned 2 December results or the [capture-time estimates](../../../week-11/submissions/module-a-kaan/W11_A_experimental-results-and-laboratory-measurements_v01.pdf) require a common analysis procedure.
 
-## 6. Subsequent Dated Follow-Up (18 November 2026 — Week 9)
+The large spread at 20 and 30 Hz limits the precision of the low-frequency estimate. The [background measurements](../../../../lab/2026-12-09/reports/AUSCULTAFORGE_DEC09_FINAL_REPORT_TR.md) also showed a prominent 50 Hz component with the amplifier powered. Its contribution to the recorded sweep remains uncertain. No separate 60 Hz estimate was available.
 
-On Wednesday, 18 November 2026, Kaan and Ozan performed the initial physical breadboard bringup of the INMP441 with ESP32-S3 in air:
-- Evaluated acoustic sensitivity to room audio stimulus tones (`W09_A_feasibility-test.md`).
-- Confirmed a 23.2 dB power ratio in the 20–500 Hz cardiac passband between active acoustic excitation and ambient quiet baseline.
-- **Crucial Distinction:** This test confirmed that the digital MEMS microphone functions and transduces sound waves in air. It did **NOT** measure the frequency response of the acoustic phantom channel.
+## 4. Further work
 
----
+A repeat measurement should document chestpiece load and position, verify the tube seal and include quiet recordings before and after excitation. A synchronised drive reference and matched analysis windows would improve the magnitude and phase estimates. Microphone sensitivity would require an independent acoustic calibration.
 
-## 7. Open Decisions & Risks
-
-1. **Exciter Linearity & Damping:** Electrodynamic exciters exhibit mechanical resonance peaks below 150 Hz when uncoupled; proper silicone/gelatin mass loading is required to obtain valid transfer function curves.
-2. **Gain Setting:** PAM8403 input sensitivity must be calibrated to avoid driving the exciter into mechanical clipping.
-
----
-
-## 8. Next Lab Handoff
-
-Once the physical acoustic phantom is constructed, run `PHANTOM_LOG_SWEEP_20_500HZ_V1` through `tools/hardware/run_phantom_pcg_experiment.py` or the metrology CLI to produce the official Week 8 frequency response curve.
+This student project uses phantom-only physical testing and makes no diagnostic claim.
