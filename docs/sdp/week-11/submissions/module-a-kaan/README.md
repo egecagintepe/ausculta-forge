@@ -27,4 +27,9 @@ All files in this folder must follow the canonical naming pattern:
 
 ## Status
 
-All tasks for Week 11 are initially **NOT STARTED**. Update status fields as work progresses.
+**13 December 2026 · Repeatability completed for the tested configuration.** Ten valid Stage D recordings were obtained on 2 December. The 20–500 Hz RMS coefficient of variation was 1.59%. The separate 9 December P01 result remains inconclusive.
+
+- [Week 11 Module A methods, statistics and handoff](W11_A_repeatability-test.md)
+- [Illustrated experimental report](W11_A_experimental-results-and-laboratory-measurements_v01.pdf) — team findings with the Module A sweep and repeatability results on page 6 and the physical PCG assessment on page 7.
+
+The reported spread applies to the tested mounting conditions. Independent remounts were undocumented. This is a student project with no diagnostic claim.
