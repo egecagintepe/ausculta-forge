@@ -1,20 +1,14 @@
-# Module A -- Acquisition Hardware and Characterisation
-## Submission Folder -- Week 8
+# Week 8 · Module A · Acquisition Hardware and Characterisation
 
-| Field | Value |
-|---|---|
-| **Owner** | Kaan |
-| **Module** | A -- Acquisition Hardware and Characterisation |
-| **Week** | 8 (9–15 November 2026) |
-| **Task** | Phantom Frequency Response Measurement |
-| **Status** | **NOT EXECUTED (DEPENDENT ON W07 PHYSICAL PHANTOM BUILD)** |
+**Ünal Kaan Öztürk** · 9–15 November 2026 · Updated 13 December 2026
 
-## Submissions
+## Frequency response of the phantom system
 
-- [W08_A_phantom-frequency-response.md](W08_A_phantom-frequency-response.md) — Documented status of Week 8 phantom swept-sine task, midterm pause, and 18 November follow-up.
+**Sweeps recorded on 2 and 9 December. Relative response only.**
 
-## Status Summary
+- [Final English report, v01 · 3 pages](W08_A_phantom-frequency-response_v01.pdf)
+- [Experimental record, individual contribution and supporting evidence](W08_A_phantom-frequency-response.md)
 
-- Week 8 coincided with the university midterm examination recess.
-- Physical phantom frequency response measurement was not executed because the physical acoustic phantom (Week 7 dependency) had not been assembled.
-- On 18 November 2026 (Week 9), Kaan participated in testing standalone microphone acoustic responsiveness in air (`W09_A_feasibility-test.md`), confirming 23.2 dB passband power ratio between stimulus and quiet. Physical phantom frequency response remains pending physical assembly.
+The measurement was deferred until the phantom had been assembled. The complete chain was examined over 20–500 Hz. The 9 December recordings differed by 15.46 dB at 20 Hz. Uncertainty in the low-frequency response precludes a reliable lower cutoff estimate.
+
+The dates in the report distinguish the scheduled assignment from the subsequent laboratory sessions. This student project uses phantom-only physical testing and makes no diagnostic claim.

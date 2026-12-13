@@ -1,20 +1,14 @@
-# Module A -- Acquisition Hardware and Characterisation
-## Submission Folder -- Week 7
+# Week 7 · Module A · Acquisition Hardware and Characterisation
 
-| Field | Value |
-|---|---|
-| **Owner** | Kaan |
-| **Module** | A -- Acquisition Hardware and Characterisation |
-| **Week** | 7 (2–8 November 2026) |
-| **Task** | Acoustic Phantom Build |
-| **Status** | **NOT EXECUTED DURING CALENDAR WEEK (PHYSICAL BUILD PENDING)** |
+**Ünal Kaan Öztürk** · 2–8 November 2026 · Updated 13 December 2026
 
-## Submissions
+## Construction of an acoustic phantom
 
-- [W07_A_acoustic-phantom-build.md](W07_A_acoustic-phantom-build.md) — Honest record of Week 7 phantom specification status, midterm pause, and 18 November follow-up.
+**Phantom assembled on 25 November. Transmission was demonstrated.**
 
-## Status Summary
+- [Final English report, v01 · 2 pages](W07_A_acoustic-phantom-build_v01.pdf)
+- [Experimental record, individual contribution and supporting evidence](W07_A_acoustic-phantom-build.md)
 
-- Week 7 coincided with the university midterm examination recess.
-- Preliminary component specification was conducted, but physical assembly of the acoustic phantom (exciter, PAM8403, silicone block, and chestpiece) was not executed.
-- On 18 November 2026 (Week 9), Kaan participated in wiring the standalone INMP441 breadboard setup in air (`W09_A_feasibility-test.md`). Physical acoustic phantom assembly remains pending for the upcoming laboratory session.
+The planned build was deferred during the examination recess. The silicone was cast on 23 November and integrated with a suspended support, exciter and chestpiece on 25 November. Playback and subsequent tone measurements supported physical transmission. Post-cure dimensions and contact force were unrecorded.
+
+The dates in the report distinguish the scheduled assignment from the subsequent laboratory sessions. This student project uses phantom-only physical testing and makes no diagnostic claim.
