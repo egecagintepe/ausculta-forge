@@ -1,30 +1,14 @@
-# Module A -- Acquisition Hardware and Characterisation
-## Submission Folder -- Week 10
+# Week 10 · Module A · Acquisition Hardware and Characterisation
 
-| Field | Value |
-|---|---|
-| **Owner** | Kaan |
-| **Module** | A -- Acquisition Hardware and Characterisation |
-| **Week** | 10 |
-| **Purpose** | Collect all Week-10 deliverables for Module A |
+**Ünal Kaan Öztürk** · Updated 13 December 2026
 
-## Naming Convention
+## Current submission
 
-All files in this folder must follow the canonical naming pattern:
+- [Transducer comparison, v01 · Final Week 10 report in English, 3 pages](W10_A_transducer-comparison_v01.pdf)
+- [Experimental record, evidence and Semester II protocol](W10_A_transducer-comparison.md)
 
-`W10_A_<short-description>_vNN.<ext>`
+The INMP441 digital acquisition chain was characterised on a silicone phantom. Measurements from 25 November and follow-up sessions on 2 and 9 December are reported separately. Following discussion with the advisor, the analogue implementation was deferred to Semester II because of the extended overseas delivery time for the Kingstate KECG2740PBJ.
 
-**Examples:**
-- `W10_A_example-task_v01.pdf`
-- `W10_A_example-task_v01.md`
+The two transducers have yet to be tested under identical conditions. The relative response of the digital chain cannot establish the sensitivity of either microphone in isolation.
 
-## Instructions
-
-- Original PDF, DOCX, and XLSX deliverables may be placed in this folder alongside Markdown summaries.
-- **Do not fabricate measurements, results, or component decisions.** Record only what has actually been performed.
-- **Preserve original source files** when uploading (do not replace earlier versions; increment the version suffix instead).
-- Where possible, commit evidence files from your own GitHub account so the contribution history reflects your individual work.
-
-## Status
-
-All tasks for Week 10 are initially **NOT STARTED**. Update status fields as work progresses.
+This student project evaluates phantom playback. No diagnostic claim is made.
