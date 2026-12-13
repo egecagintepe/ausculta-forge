@@ -7,14 +7,14 @@
 
 | Folder | Owner | Module | Status |
 |---|---|---|---|
-| `submissions/module-a-kaan/` | Kaan | A -- Acquisition Hardware and Characterisation | **PLANNED / NOT_EXECUTED** ([W11_A_repeatability-test.md](submissions/module-a-kaan/W11_A_repeatability-test.md)) |
+| `submissions/module-a-kaan/` | Kaan | A -- Acquisition Hardware and Characterisation | **Repeatability verified for the tested setup** · [10 captures and statistics](submissions/module-a-kaan/W11_A_repeatability-test.md) · [Illustrated report](submissions/module-a-kaan/W11_A_experimental-results-and-laboratory-measurements_v01.pdf) |
 | `submissions/module-b-ozan/` | Ozan | B -- Embedded Acquisition and Data Path | **PLANNED / NOT_EXECUTED** ([W11_B_buffer-stress-test.md](submissions/module-b-ozan/W11_B_buffer-stress-test.md)) |
 | `submissions/module-c-ege/` | Ege | C -- Computer Application and Quality Assessment | **PLANNED / SOFTWARE FOUNDATION READY** ([W11_C_controlled-artifact-injection.md](submissions/module-c-ege/W11_C_controlled-artifact-injection.md)) |
 
 ## Decisions & Notes
 
 - See [decisions.md](decisions.md) and [`PROGRESS_ASOF_2026-11-17.md`](../PROGRESS_ASOF_2026-11-17.md).
-- Physical repeatability measurements await phantom + live G2 recordings.
+- Module A update, 13 December 2026. The ten captures acquired on 2 December yielded a 1.59% coefficient of variation in steady RMS. The 9 December raw PCG feasibility result remains inconclusive.
 
 ## 8 Aralık hazırlık durumu
 
