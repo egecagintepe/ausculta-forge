@@ -87,13 +87,47 @@ def _analyze_50hz_and_noise(wav_path: Path, label: str, skip_s: float = 1.0) -> 
 
 def _analyze_sweep_transfer(cap_wav: Path, ref_wav: Path, label: str) -> dict[str, Any]:
     sr, cap = load_wav_float(cap_wav)
-    sr_r, ref = load_wav_float(ref_wav)
-    # Use steady-state >1.0s
-    c = cap[sr:] if len(cap) > 2 * sr else cap
-    r = ref[: len(c)]
-    freqs, Pxy = scipy.signal.csd(r, c, fs=sr, nperseg=16384)
-    _, Pxx = scipy.signal.welch(r, fs=sr, nperseg=16384)
-    _, Pyy = scipy.signal.welch(c, fs=sr, nperseg=16384)
+    sr_r, ref_raw = load_wav_float(ref_wav)
+    if sr_r != sr:
+        ref = scipy.signal.resample_poly(ref_raw, sr, sr_r)
+    else:
+        ref = ref_raw
+
+    # Estimate playback-to-capture lag using 20-500 Hz bandpassed steady window (excluding <1.0s startup transient)
+    sos_bp = scipy.signal.butter(4, [20.0, 500.0], btype="bandpass", fs=sr, output="sos")
+    cap_bp = scipy.signal.sosfiltfilt(sos_bp, cap)
+    ref_bp = scipy.signal.sosfiltfilt(sos_bp, ref)
+    align = _estimate_alignment(ref_bp, cap_bp, sr, startup_mask_s=1.0)
+    lag = int(align["lag_samples"])
+
+    # Use identical aligned analysis window corresponding to active chirp [1.0s, 8.5s] in reference
+    ref_start = int(1.0 * sr)
+    ref_end = min(int(8.5 * sr), len(ref))
+    cap_start = ref_start + lag
+    cap_end = ref_end + lag
+    if cap_start < int(1.0 * sr):
+        shift = int(1.0 * sr) - cap_start
+        cap_start += shift
+        ref_start += shift
+    if cap_end > len(cap):
+        shift = cap_end - len(cap)
+        cap_end -= shift
+        ref_end -= shift
+    if ref_end <= ref_start + sr:
+        # Fallback if lag pushes window out of bounds
+        n_fb = min(len(cap) - sr, len(ref) - sr)
+        r = ref[sr : sr + n_fb]
+        c = cap[sr : sr + n_fb]
+        aligned_window_s = [1.0, round(1.0 + n_fb / sr, 3)]
+    else:
+        r = ref[ref_start:ref_end]
+        c = cap[cap_start:cap_end]
+        aligned_window_s = [round(cap_start / sr, 3), round(cap_end / sr, 3)]
+
+    nperseg = min(16384, max(1024, len(r) // 4))
+    freqs, Pxy = scipy.signal.csd(r, c, fs=sr, nperseg=nperseg)
+    _, Pxx = scipy.signal.welch(r, fs=sr, nperseg=nperseg)
+    _, Pyy = scipy.signal.welch(c, fs=sr, nperseg=nperseg)
     coh = np.abs(Pxy) ** 2 / (np.maximum(Pxx * Pyy, 1e-18))
     H_mag = np.sqrt(np.maximum(Pyy, 1e-18) / np.maximum(Pxx, 1e-18))
 
@@ -120,6 +154,8 @@ def _analyze_sweep_transfer(cap_wav: Path, ref_wav: Path, label: str) -> dict[st
     below_3db = fb[hb < (peak_db - 3.0)]
     return {
         "label": label,
+        "alignment_delay_ms": round(float(align["delay_ms"]), 2),
+        "aligned_capture_window_s": aligned_window_s,
         "peak_freq_hz": round(peak_f, 2),
         "peak_rel_100hz_db": round(peak_db, 2),
         "mean_coherence_20_500": round(float(np.mean(coh[band])), 4),
@@ -210,6 +246,9 @@ def _evaluate_p01_variants(cap_wav: Path, ref_wav: Path, quiet_wav: Path, trial_
     cap = cap[:n]
     ref = ref[:n]
 
+    sos_ref_bp = scipy.signal.butter(4, [20.0, 500.0], btype="bandpass", fs=sr, output="sos")
+    ref_bp_full = scipy.signal.sosfiltfilt(sos_ref_bp, ref)
+
     variants = ["raw", "bp_20_500", "bp_25_400", "bp_20_250", "bp_20_500_notch50", "bp_notch_spectral"]
     rows = []
     for var in variants:
@@ -223,13 +262,13 @@ def _evaluate_p01_variants(cap_wav: Path, ref_wav: Path, quiet_wav: Path, trial_
         rms_noi_st = _band_rms(quiet_proc[sr:], sr, 20.0, 500.0)
         snr_steady_db = 20.0 * np.log10(max(rms_sig_st, 1e-12) / max(rms_noi_st, 1e-12))
 
-        align = _estimate_alignment(ref, proc, sr, startup_mask_s=0.6)
+        align = _estimate_alignment(ref_bp_full, proc, sr, startup_mask_s=0.6)
         lag = int(align["lag_samples"])
         if lag >= 0:
-            r_al = ref[: n - lag]
+            r_al = ref_bp_full[: n - lag]
             p_al = proc[lag:]
         else:
-            r_al = ref[-lag:]
+            r_al = ref_bp_full[-lag:]
             p_al = proc[: n + lag]
         r_st = r_al[sr:] if len(r_al) > 2 * sr else r_al
         p_st = p_al[sr:] if len(p_al) > 2 * sr else p_al
@@ -237,7 +276,7 @@ def _evaluate_p01_variants(cap_wav: Path, ref_wav: Path, quiet_wav: Path, trial_
         p_n = (p_st - np.mean(p_st)) / max(np.std(p_st), 1e-9)
         rmse = float(np.sqrt(np.mean((r_n - p_n) ** 2)))
         coh_val = compute_coherence_pcg_band(r_st, p_st, sr)
-        _, _, s1s2_meta = verify_s1_s2_morphological_correspondence(ref, proc, sr, delay_ms=align["delay_ms"])
+        _, _, s1s2_meta = verify_s1_s2_morphological_correspondence(r_st, p_st, sr, delay_ms=0.0)
         rows.append({
             "trial": trial_label,
             "filter_variant": var,
@@ -248,7 +287,9 @@ def _evaluate_p01_variants(cap_wav: Path, ref_wav: Path, quiet_wav: Path, trial_
             "abs_ncc": round(float(align["abs_ncc"]), 4),
             "envelope_ncc": round(float(align["envelope_ncc"]), 4),
             "coherence_20_250": round(float(coh_val), 4),
-            "s1s2_match_pct": round(float(s1s2_meta.get("match_fraction", 0.0)) * 100.0, 1),
+            "s1s2_match_pct": round(float(s1s2_meta["matched_fraction"]) * 100.0, 1),
+            "s1s2_matched_peaks": int(s1s2_meta["matched_peak_count"]),
+            "s1s2_ref_peaks": int(s1s2_meta["ref_peak_count"]),
             "norm_rmse": round(rmse, 4),
         })
     return rows
@@ -292,35 +333,35 @@ def main() -> None:
     dec2_quiet = sorted((dec2 / "stage_a_quiet_on").glob("**/raw.wav"))[0]
     dec9_quiet = dec9 / "q01_on_1/endurance_raw.wav"
 
-    def _find_trial_raw_wav(trial_dir: Path) -> Path | None:
+    def _find_trial_wavs(trial_dir: Path) -> tuple[Path | None, Path]:
         hits = sorted(trial_dir.glob("**/raw.wav"))
-        if hits:
-            return hits[0]
-        cap = trial_dir / "captured_signal.wav"
-        return cap if cap.exists() else None
+        cap = hits[0] if hits else (trial_dir / "captured_signal.wav" if (trial_dir / "captured_signal.wav").exists() else None)
+        stim = trial_dir / "stimulus_pcg_48000hz.wav"
+        return cap, (stim if stim.exists() else ref_circor)
 
-    p01_candidates: list[tuple[Path, Path, str]] = []
+    p01_candidates: list[tuple[Path, Path, Path, str]] = []
     for trial_dir, q_w, lbl in [
         (REPO_ROOT / "experiments/phantom/trial_20261125_095717_275ae8", dec2_quiet, "Nov25_Cardboard_P01"),
         (REPO_ROOT / "experiments/phantom/trial_20261202_101416_1bcb7c", dec2_quiet, "Dec02_Silicone_PCG_V2"),
         (dec2 / "stage_d_10repeat/trial_20261202_102124_17e2da", dec2_quiet, "Dec02_StageD_Repeat1"),
     ]:
-        w = _find_trial_raw_wav(trial_dir) if trial_dir.exists() else None
-        if w is not None:
-            p01_candidates.append((w, q_w, lbl))
-    for td in sorted((dec2 / "stage_d_10repeat").glob("trial_*"))[:1]:
-        if not any(lbl == "Dec02_StageD_Repeat1" for _, _, lbl in p01_candidates):
-            w = _find_trial_raw_wav(td)
+        if trial_dir.exists():
+            w, r_w = _find_trial_wavs(trial_dir)
             if w is not None:
-                p01_candidates.append((w, dec2_quiet, "Dec02_StageD_Repeat1"))
+                p01_candidates.append((w, r_w, q_w, lbl))
+    for td in sorted((dec2 / "stage_d_10repeat").glob("trial_*"))[:1]:
+        if not any(lbl == "Dec02_StageD_Repeat1" for _, _, _, lbl in p01_candidates):
+            w, r_w = _find_trial_wavs(td)
+            if w is not None:
+                p01_candidates.append((w, r_w, dec2_quiet, "Dec02_StageD_Repeat1"))
     for td in sorted((dec9 / "p01_real").glob("trial_*"))[:1]:
-        w = _find_trial_raw_wav(td)
+        w, r_w = _find_trial_wavs(td)
         if w is not None:
-            p01_candidates.append((w, dec9_quiet, "Dec09_Silicone_P01"))
+            p01_candidates.append((w, r_w, dec9_quiet, "Dec09_Silicone_P01"))
 
     dsp_rows = []
-    for cap_w, q_w, lbl in p01_candidates:
-        dsp_rows.extend(_evaluate_p01_variants(cap_w, ref_circor, q_w, lbl))
+    for cap_w, r_w, q_w, lbl in p01_candidates:
+        dsp_rows.extend(_evaluate_p01_variants(cap_w, r_w, q_w, lbl))
 
     out_json = {
         "noise_and_50hz": noise_rows,
