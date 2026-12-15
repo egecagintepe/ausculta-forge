@@ -81,3 +81,10 @@ Bugünkü fiziksel laboratuvar kampanyası tamamlanmış olup tüm ham WAV dosya
 - [fig3_w09_w10_p01_dsp_comparison.png](file:///c:/Users/Ege%20Çağın/Downloads/AuscultaForge_Lab_Delivery_20261125/ausculta-forge/docs/lab/2026-12-09/reports/figures/fig3_w09_w10_p01_dsp_comparison.png)
 - [fig4_dec09_contact_loss_and_ai.png](file:///c:/Users/Ege%20Çağın/Downloads/AuscultaForge_Lab_Delivery_20261125/ausculta-forge/docs/lab/2026-12-09/reports/figures/fig4_dec09_contact_loss_and_ai.png)
 - [W01_W12_ACADEMIC_AND_ENGINEERING_MATRIX_2026-12-09.csv](file:///c:/Users/Ege%20Çağın/Downloads/AuscultaForge_Lab_Delivery_20261125/ausculta-forge/docs/lab/2026-12-09/reports/W01_W12_ACADEMIC_AND_ENGINEERING_MATRIX_2026-12-09.csv)
+
+---
+
+## 6. TARİHLİ DÜZELTME EKİ (15 ARALIK 2026 ADDENDUM)
+- **S1/S2 & Sweep Düzeltmesi:** `analyze_dec09_comprehensive_dsp.py` betiğinde `match_fraction` → `matched_fraction` anahtar hatası giderildi (`Nov25` `raw` %25,0, `bp_20_500` %62,5, `bp_20_250` %93,8, `bp_20_500_notch50` %56,2; `Dec02_StageD_Repeat1` %75,0; `Dec09_P01` %56,2–%62,5), sweep analizi gecikme-hizalı pencereye alındı ve `500 Hz` kenar bandı düşük referans PSD uyarımı (`Pxx < 1e-3 * max`) nedeniyle `unreliable` olarak işaretlendi.
+- **2 Aralık Sweep Kayıt Sayısı:** `stage_c_sweeps` klasöründeki 4 kaydın 3'ü resmi kampanya tekrarı (`102909`, `102922`, `102934`), `session_20261202_102841_b10e7b93` ise 28 sn önce alınmış keşif kaydıdır.
+- **Orijinal Kanıt:** 9 Aralık ham WAV dosyaları ve resmi kararlar değiştirilmeden korunmuştur.

@@ -63,7 +63,7 @@ def _generate_figures(dsp: dict[str, Any], ai: dict[str, Any], timeline: dict[st
         fig, ax = plt.subplots(figsize=(10, 5))
         for s in sweeps:
             pts = s["freq_points"]
-            freqs = [int(k) for k in pts.keys()]
+            freqs = [int(k) for k, v in pts.items() if v.get("rel_db_vs_100hz") is not None]
             vals = [pts[str(k)]["rel_db_vs_100hz"] for k in freqs]
             ls = "--" if "Dec02" in s["label"] else "-"
             ax.semilogx(freqs, vals, marker="o", linestyle=ls, label=s["label"])
@@ -222,6 +222,56 @@ def _update_w01_w12_matrix() -> dict[str, int]:
             evidence_class = "SIMULATION_AND_PHYSICAL_HYBRID"
             acad_status = "ACADEMIC_PASS_WITH_AI_LIMITATIONS"
             dec09_note = "Classical DSP + HeartQC/HeartClean/HeartSeg/AST Seed 51 evaluated on physical WAVs; domain shift documented"
+
+        # Reconcile specific obsolete NOT_EXECUTED / PLANNED original rows against Dec 02 & Dec 09 evidence
+        if rid == "W08-A-SWEEP":
+            strict_status = "PARTIAL"
+            r["Status"] = "PARTIAL"
+            r["Actual implementation state"] = "3x Dec02 sweeps (coh 0.391-0.409) + 3x Dec09 sweeps (coh 0.224-0.338); relative |H(f)| only"
+            r["Actual execution date"] = "2026-12-02; 2026-12-09"
+            evidence_class = "PHYSICAL_EVIDENCE"
+            acad_status = "ACADEMIC_PARTIAL_RELATIVE_ONLY"
+            dec09_note = "Relative end-to-end 20-500 Hz sweeps executed; electrical H1(f) and calibrated SPL missing"
+        elif rid in ("W11-A-TEN", "W11-A-SPREAD"):
+            strict_status = "VERIFIED_PASS"
+            r["Status"] = "VERIFIED_PASS"
+            r["Actual implementation state"] = "Dec 02 Stage D N=10 repeats: RMS CV 1.59%, mean S1/S2 agreement 76.47%"
+            r["Actual execution date"] = "2026-12-02"
+            evidence_class = "PHYSICAL_EVIDENCE"
+            acad_status = "ACADEMIC_PASS"
+            dec09_note = "Reconciled with Dec 02 Stage D 10-repeat series (W11_A_repeatability-test.md)"
+        elif rid in ("W11-B-STRESS", "W11-B-FAILURE"):
+            strict_status = "VERIFIED_PASS"
+            r["Status"] = "VERIFIED_PASS"
+            r["Actual implementation state"] = "Dec 09 G2 USB backpressure (0/20/100/500 ms + recovery) & G3 post-error recovery PASS"
+            r["Actual execution date"] = "2026-12-09"
+            evidence_class = "PHYSICAL_EVIDENCE"
+            acad_status = "ACADEMIC_PASS"
+            dec09_note = "USB stress & error recovery physically verified; 30-min uninterrupted endurance remains technical limitation"
+        elif rid == "W12-A-LEVEL":
+            strict_status = "PARTIAL"
+            r["Status"] = "PARTIAL"
+            r["Actual implementation state"] = "50/100/150 Hz prominence measured from Dec 02 & Dec 09 OFF/ON captures (+13.8..+20.7 dB @ 50 Hz ON)"
+            r["Actual execution date"] = "2026-12-02; 2026-12-09"
+            evidence_class = "PHYSICAL_EVIDENCE"
+            acad_status = "ACADEMIC_PASS"
+            dec09_note = "Natural OFF/ON mains harmonics measured; controlled mains injection NOT_EXECUTED"
+        elif rid == "W12-B-FREEZE":
+            strict_status = "PARTIAL"
+            r["Status"] = "PARTIAL"
+            r["Actual implementation state"] = "Canonical protocol spec documented (1068 B/frame, CRC, seq, us timestamp); B/C sign-off PENDING"
+            r["Actual execution date"] = "2026-12-15"
+            evidence_class = "DOCUMENTATION"
+            acad_status = "PARTIAL_PENDING_SIGNOFF"
+            dec09_note = "Protocol spec complete in CANONICAL_PROTOCOL_SPEC.md; Module B & C sign-off pending"
+        elif rid in ("W12-C-EVALUATE", "W12-C-RATE"):
+            strict_status = "PARTIAL"
+            r["Status"] = "PARTIAL"
+            r["Actual implementation state"] = "Digital artefact eval N=16 (Precision 100%, Recall 66.7%, FPR 0%); physical contact-loss detector INCONCLUSIVE"
+            r["Actual execution date"] = "2026-12-02; 2026-12-09"
+            evidence_class = "SIMULATION_AND_PHYSICAL_HYBRID"
+            acad_status = "ACADEMIC_PARTIAL_DIGITAL_ONLY"
+            dec09_note = "Digital injection per-class rates verified; physical contact-loss automated detector INCONCLUSIVE"
 
         r_new = dict(r)
         r_new["Strict_Engineering_Status"] = strict_status

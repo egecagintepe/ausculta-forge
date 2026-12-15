@@ -131,37 +131,63 @@ def _analyze_sweep_transfer(cap_wav: Path, ref_wav: Path, label: str) -> dict[st
     coh = np.abs(Pxy) ** 2 / (np.maximum(Pxx * Pyy, 1e-18))
     H_mag = np.sqrt(np.maximum(Pyy, 1e-18) / np.maximum(Pxx, 1e-18))
 
-    # Normalize H_mag to 100 Hz
+    # Mask bins with insufficient reference spectral excitation (< 0.1% of peak in-band Pxx)
+    band = (freqs >= 20.0) & (freqs <= 500.0)
+    pxx_band_max = float(np.max(Pxx[band])) if np.any(band) else 1.0
+    pxx_thresh = max(1e-3 * pxx_band_max, 1e-18)
+    reliable = band & (Pxx >= pxx_thresh)
+
+    # Normalize H_mag to 100 Hz (reliable bin)
     idx100 = int(np.argmin(np.abs(freqs - 100.0)))
     h100 = float(H_mag[idx100])
     H_rel_db = 20.0 * np.log10(np.maximum(H_mag, 1e-12) / max(h100, 1e-12))
 
     eval_freqs = [20, 30, 50, 75, 100, 120, 150, 200, 250, 300, 400, 500]
     points = {}
+    unreliable_eval_freqs = []
     for f0 in eval_freqs:
         mask = (freqs >= f0 - 3.0) & (freqs <= f0 + 3.0)
-        points[str(f0)] = {
-            "rel_db_vs_100hz": round(float(np.median(H_rel_db[mask])), 2),
-            "coherence": round(float(np.median(coh[mask])), 4),
-        }
+        rel_mask = mask & reliable
+        if np.any(rel_mask):
+            points[str(f0)] = {
+                "rel_db_vs_100hz": round(float(np.median(H_rel_db[rel_mask])), 2),
+                "coherence": round(float(np.median(coh[rel_mask])), 4),
+                "unreliable": False,
+            }
+        else:
+            unreliable_eval_freqs.append(f0)
+            points[str(f0)] = {
+                "rel_db_vs_100hz": None,
+                "coherence": round(float(np.median(coh[mask])), 4) if np.any(mask) else None,
+                "unreliable": True,
+                "reason": "insufficient_reference_psd_excitation",
+            }
 
-    # Check -3 dB points relative to peak in 20-500 Hz
-    band = (freqs >= 20.0) & (freqs <= 500.0)
-    fb = freqs[band]
-    hb = H_rel_db[band]
-    peak_db = float(np.max(hb))
-    peak_f = float(fb[int(np.argmax(hb))])
-    below_3db = fb[hb < (peak_db - 3.0)]
+    # Check -3 dB points relative to peak ONLY across well-excited reliable bins
+    fb = freqs[reliable]
+    hb = H_rel_db[reliable]
+    if len(fb) > 0:
+        peak_db = float(np.max(hb))
+        peak_f = float(fb[int(np.argmax(hb))])
+        below_3db = fb[hb < (peak_db - 3.0)]
+    else:
+        peak_db = 0.0
+        peak_f = 0.0
+        below_3db = np.array([])
     return {
         "label": label,
         "alignment_delay_ms": round(float(align["delay_ms"]), 2),
         "aligned_capture_window_s": aligned_window_s,
+        "pxx_excitation_threshold": pxx_thresh,
+        "reliable_bins_count": int(np.sum(reliable)),
+        "total_band_bins_count": int(np.sum(band)),
+        "unreliable_eval_freqs_hz": unreliable_eval_freqs,
         "peak_freq_hz": round(peak_f, 2),
         "peak_rel_100hz_db": round(peak_db, 2),
         "mean_coherence_20_500": round(float(np.mean(coh[band])), 4),
         "minus_3db_cutoff_note": (
-            f"Peak at {peak_f:.1f} Hz ({peak_db:+.2f} dB vs 100 Hz); "
-            f"{len(below_3db)}/{len(fb)} bins in 20-500 Hz are >3 dB below peak "
+            f"Peak at {peak_f:.1f} Hz ({peak_db:+.2f} dB vs 100 Hz) over {int(np.sum(reliable))}/{int(np.sum(band))} well-excited bins; "
+            f"{len(below_3db)}/{len(fb)} reliable bins are >3 dB below peak "
             "(relative end-to-end without electrical H1(f) reference)"
         ),
         "freq_points": points,
@@ -317,12 +343,20 @@ def main() -> None:
 
     noise_rows = [_analyze_50hz_and_noise(p, lbl) for p, lbl in noise_files]
 
-    # 2. Sweep Transfer Function across Dec 2 and Dec 9
+    # 2. Sweep Transfer Function across Dec 2 (3 campaign repeats + 1 earlier exploratory) and Dec 9 (3 repeats)
     sweep_rows = []
     dec2_ref = dec2 / "stage_c_sweeps/bounded_chirp_20_500hz_10s.wav"
     if dec2_ref.exists():
-        for idx, p in enumerate(sorted((dec2 / "stage_c_sweeps").glob("session_*/raw.wav")), 1):
-            sweep_rows.append(_analyze_sweep_transfer(p, dec2_ref, f"Dec02_Sweep_{idx}"))
+        campaign_ids = ["session_20261202_102909_4f6e94ca", "session_20261202_102922_35891405", "session_20261202_102934_4389a4d9"]
+        camp_idx = 0
+        for p in sorted((dec2 / "stage_c_sweeps").glob("session_*/raw.wav")):
+            sid = p.parent.name
+            if sid in campaign_ids:
+                camp_idx += 1
+                lbl = f"Dec02_Sweep_{camp_idx}"
+            else:
+                lbl = f"Dec02_Sweep_Exploratory_{sid.split('_')[1]}"
+            sweep_rows.append(_analyze_sweep_transfer(p, dec2_ref, lbl))
     dec9_ref = dec9 / "sweeps_3x/bounded_chirp_20_500hz_10s.wav"
     if dec9_ref.exists():
         for idx, p in enumerate(sorted((dec9 / "sweeps_3x").glob("session_*/raw.wav")), 1):

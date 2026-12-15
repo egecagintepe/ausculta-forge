@@ -45,3 +45,27 @@ def test_sweep_transfer_aligns_delayed_chirp(tmp_path: Path) -> None:
     res = _analyze_sweep_transfer(cap_wav, ref_wav, "synthetic_delayed_chirp")
     assert abs(res["alignment_delay_ms"] - 250.0) < 15.0
     assert res["mean_coherence_20_500"] > 0.90
+
+
+def test_sweep_transfer_masks_unexcited_edge_bins(tmp_path: Path) -> None:
+    sr = 48000
+    dur = 10.0
+    n = int(dur * sr)
+    t = np.linspace(0, dur, n, endpoint=False)
+    ref = np.zeros(n, dtype=np.float32)
+    active = (t >= 1.0) & (t <= 8.5)
+    # Chirp stops at 350 Hz so 500 Hz has near-zero reference excitation
+    ref[active] = 0.25 * scipy.signal.chirp(t[active] - 1.0, f0=20.0, f1=350.0, t1=7.5, method="logarithmic")
+
+    rng = np.random.default_rng(42)
+    cap = 0.5 * ref + 0.005 * rng.standard_normal(n).astype(np.float32)
+
+    ref_wav = tmp_path / "ref_350.wav"
+    cap_wav = tmp_path / "cap_350.wav"
+    scipy.io.wavfile.write(str(ref_wav), sr, ref)
+    scipy.io.wavfile.write(str(cap_wav), sr, cap)
+
+    res = _analyze_sweep_transfer(cap_wav, ref_wav, "band_limited_chirp")
+    assert res["freq_points"]["500"]["unreliable"] is True
+    assert res["freq_points"]["500"]["rel_db_vs_100hz"] is None
+    assert res["peak_freq_hz"] <= 360.0

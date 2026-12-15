@@ -11,12 +11,24 @@
 Module A/B/C measurable requirements are consolidated in `REQUIREMENTS_TRACEABILITY_MATRIX.csv`, separating approved baseline items (`SDP4_Digital_Stethoscope_Plan_EN.docx`) from `[PROPOSED]` quantitative targets (`< 0.002 FS` quiet floor, `CV < 5%`, `200.25 kB/s` USB throughput) awaiting Dec 18 advisor sign-off.
 
 ### Week 8 & Weeks 11–12 (Protocol Spec, Endurance, Clocks & Confusion Matrix)
-- **Canonical Device-to-Computer Protocol:** Profile B `48 kHz`, `24-bit` I²S (`3-byte` packed WAV on disk), `256` samples/frame (`5.333 ms`), `1,068 bytes/frame` (`187.5 fps` = `200,250 B/s` ≈ `1.602 Mbps`), monotonic `sequence_id`, `µs` `timestamp_us`, CRC per frame, `HELLO` -> `START` -> `START_ACK` -> `AUDIO` -> `STOP` -> `STOP_ACK` state machine (`SessionState.ERROR` on CRC/index discontinuity).
+- **Canonical Device-to-Computer Protocol:** See [CANONICAL_PROTOCOL_SPEC.md](CANONICAL_PROTOCOL_SPEC.md) (Profile B `48 kHz`, `24-bit`, `256` samples/frame, `1,068 B/frame`, `200,250 B/s`, CRC, sequence, `µs` timestamp, `HELLO/START/STOP`, `SessionState.ERROR` recovery). **Module B (Ozan) & Module C (Ege) Sign-Off: PENDING.**
 - **Endurance & Clocks:** `12-min` zero-loss `PASS` (`34,560,000` samples, `0` CRC/gaps); `30.50-min` cumulative across 2 sessions (`0.00729%` loss); `g3_endurance` `FAILED` at `1,111.063 s` preserved; `BCLK 3.07–3.08 MHz` & `WS 47.994–48.008 kHz` `PASS`; E2E acoustic latency `NOT_MEASURED`.
-- **W10 / W11 Quality Detection & Confusion Matrix Separation:**
-  - *Offline Digital Injection (`N=16`, Dec 02 Stage G):* `50hz_hum` & `clipping` detected (`TP`); sub-interval `contact_loss` missed (`FN`) by whole-record `is_silent`.
-  - *Physical Contact Loss (Dec 09 `session_20261209_100222_fe57d51f`):* `32.3%` physical RMS drop observed (`0.002772 -> 0.001876 FS`, `0` CRC/drops); automated detector `INCONCLUSIVE` due to room noise & `1–2 s` countdown lag.
-  - *50 Hz Interference (Dec 02 & Dec 09 OFF/ON):* Clear `50/100/150 Hz` PSU/amp harmonics (`+13.8..+20.7 dB` @ `50 Hz` when ON); controlled mains injection `NOT_EXECUTED`.
+- **Week 12 Per-Class Digital Artefact Detection & Confusion Matrix (`dec02_w10_and_latency_audit.json`, `N=16`):**
+
+| Class / Condition | Count (`N`) | Predicted Normal | Predicted Abnormal | Rate / Metric |
+| :--- | :---: | :---: | :---: | :--- |
+| Clean Physical PCG (`Stage D`, `10` steady) | `10` | `10` (`TN`) | `0` (`FP`) | `100%` specificity |
+| Clean Quiet Amp ON (`Stage A`, `3` steady) | `3` | `3` (`TN`) | `0` (`FP`) | `100%` specificity |
+| Digital `50hz_hum` Injection | `1` | `0` (`FN`) | `1` (`TP`, hum+clip) | `100%` (`1/1`) |
+| Digital `clipping` Injection | `1` | `0` (`FN`) | `1` (`TP`, clip) | `100%` (`1/1`) |
+| Digital `contact_loss` Sub-Interval Injection | `1` | `1` (`FN`) | `0` (`TP`) | `0%` (`0/1` whole-record) |
+| **Overall (`N=16`)** | **`16`** | **`13 TN + 1 FN`** | **`2 TP + 0 FP`** | **Precision `100.0%`, Recall `66.7%`, FPR `0.0%`** |
+
+  - *Missing Physical Validation:* Controlled physical mains (`50 Hz`) injection is `NOT_EXECUTED` (natural OFF/ON harmonics measured instead), and the physical Contact Loss automated detector (`session_20261209_100222_fe57d51f`) is `INCONCLUSIVE` due to room noise & countdown lag.
+- **Analysis Revision Log (Pre-Correction vs Post-Correction Preserved):**
+  - *S1/S2 Schema (`analyze_dec09_comprehensive_dsp.py`):* Pre-correction read `match_fraction` on unfiltered ref (`0.0%`); post-correction reads `matched_fraction` on `20–500 Hz` bandpassed ref (`Nov25` `25.0%` raw, `62.5%` `bp_20_500`, `93.8%` `bp_20_250`; `Dec02_StageD_Repeat1` `75.0%`; `Dec09_P01` `56.2%–62.5%`).
+  - *Sweep Alignment & Edge PSD:* Pre-correction unaligned windows yielded `coh ~ 0.001` and `+77–80 dB` blowup at `498–500 Hz` from near-zero `Pxx` division; post-correction lag-aligned windows yield `0.383–0.409` (Dec 02) / `0.224–0.338` (Dec 09), and `500 Hz` is flagged `unreliable` (`Pxx < 1e-3 * max(Pxx_band)`).
+  - *Dec 02 Sweep Provenance:* `stage_c_sweeps` contains `3` official campaign sweeps (`102909`, `102922`, `102934`) plus `1` earlier exploratory sweep (`session_20261202_102841_b10e7b93`), now labelled separately.
 
 ---
 
