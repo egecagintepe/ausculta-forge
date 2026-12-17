@@ -1,0 +1,172 @@
+{
+  "timestamp_utc": "2026-12-15T08:42:51.268338+00:00",
+  "mode": "OFFLINE_REPLAY_FALLBACK",
+  "steps": [
+    {
+      "step": "health_and_status",
+      "health": {
+        "status": "ok",
+        "app": "AuscultaForge",
+        "version": "0.1.0-alpha.1"
+      },
+      "status_keys": [
+        "capabilities",
+        "state",
+        "device"
+      ]
+    },
+    {
+      "step": "upload_reference_wav",
+      "status_code": 200,
+      "response": {
+        "status": "ok",
+        "source_type": "realtime_wav",
+        "path": "experiments\\analysis-assets\\stream_108df8f77491_40058_AV.wav",
+        "filename": "40058_AV.wav",
+        "sha256": "108df8f77491a5706209aa5b467ed10ac43f2a0b847801fe666ba8146dcbf8e8",
+        "sample_rate_hz": 4000,
+        "total_samples": 47552,
+        "duration_s": 11.888,
+        "stream_state": {
+          "is_streaming": true,
+          "is_paused": false,
+          "is_recording": false,
+          "active_session_id": null,
+          "source_type": "realtime_wav",
+          "active_source_name": "Replay: stream_108df8f77491_40058_AV.wav",
+          "sample_rate_hz": 4000,
+          "filter_preset": "recommended",
+          "filter_low_hz": 20.0,
+          "filter_high_hz": 200.0,
+          "device_state": "absent",
+          "device_info": {
+            "state": "absent",
+            "device_state": "absent",
+            "connected": false,
+            "is_connected": false,
+            "device_id": null,
+            "firmware_version": null,
+            "sample_rate_hz": null,
+            "sample_format": null,
+            "channels": null,
+            "sample_container_bits": 32,
+            "meaningful_data_bits": 24,
+            "transport_type": null,
+            "connected_at_utc": null,
+            "disconnected_at_utc": null,
+            "last_error": null,
+            "discovery_status": "Hardware discovery pending Phase-1 ESP32-S3 Native USB descriptors (Hardware Rev-A proposal: CDC-ACM under review)",
+            "negotiated_block_size": 512,
+            "acquisition_profile": {
+              "profile_id": "rev_a_pui_dmm4026",
+              "preferred_sample_rate_hz": 48000,
+              "channels": 1,
+              "sample_container_bits": 32,
+              "meaningful_data_bits": 24,
+              "sample_encoding": "signed_pcm",
+              "preferred_block_size": 512,
+              "negotiated_block_size": 512,
+              "description": "Hardware Rev-A baseline (PUI DMM-4026-B-I2S-R: 48 kHz mono 24-in-32 signed PCM)"
+            },
+            "supervisor_active": false,
+            "decoder_type": null,
+            "canonical_session": null
+          },
+          "connected_clients": 0,
+          "display_telemetry": {
+            "frames_produced": 0,
+            "frames_dropped": 0,
+            "target_display_hz": 25.0
+          }
+        }
+      }
+    },
+    {
+      "step": "phantom_stream_dsp_and_record",
+      "upload_status": 200,
+      "filter_toggle_status": 200,
+      "stream_start_status": 200,
+      "record_stop_status": 200,
+      "session_id": "session_20261215_084251_122695f5"
+    },
+    {
+      "step": "analysis_and_export",
+      "analysis_status": 200,
+      "analysis_keys": [
+        "session_id",
+        "started_at_utc",
+        "ended_at_utc",
+        "duration_s",
+        "sample_rate_hz",
+        "total_samples",
+        "total_blocks",
+        "acquisition_mode",
+        "source",
+        "termination_reason",
+        "schema_version",
+        "storage_format",
+        "wire_format",
+        "storage_disclaimer",
+        "raw_wav_sha256",
+        "git_commit_sha",
+        "device_info",
+        "stream_quality",
+        "metrics",
+        "display"
+      ],
+      "manifest_status": 200,
+      "manifest_keys": [
+        "manifest_version",
+        "manifest_type",
+        "exported_at_utc",
+        "session_id",
+        "acquisition",
+        "data_specification",
+        "hardware_provenance",
+        "dsp_provenance",
+        "integrity",
+        "environment",
+        "app_provenance"
+      ]
+    },
+    {
+      "step": "graceful_ai_fallback",
+      "ai_status": {
+        "feature_enabled": false,
+        "feature_flag_default": false,
+        "research_only": true,
+        "test_evaluated": false,
+        "offline_only": true,
+        "bundle_dir": "C:\\Users\\Ege \u00c7a\u011f\u0131n\\AppData\\Local\\AuscultaForge\\research_models\\auscultaforge-research-2026-12-08-v1",
+        "bundle_verified": false,
+        "bundle_version": null,
+        "manifest_sha256": null,
+        "bundle_error": "MISSING_ARCHIVE: Bundle directory not found at C:\\Users\\Ege \u00c7a\u011f\u0131n\\AppData\\Local\\AuscultaForge\\research_models\\auscultaforge-research-2026-12-08-v1",
+        "ast_seed": null,
+        "limitations": [],
+        "dependencies": {
+          "ready": false,
+          "missing": [
+            "torch",
+            "transformers",
+            "safetensors"
+          ],
+          "versions": {
+            "torch": null,
+            "transformers": null,
+            "safetensors": null,
+            "soundfile": "0.14.0",
+            "numpy": "2.4.6",
+            "scipy": "1.17.1"
+          }
+        },
+        "small_models_loaded": false,
+        "ast_loaded": false,
+        "active_or_queued_jobs": 0,
+        "max_queued_jobs": 4,
+        "recent_jobs": []
+      },
+      "ai_job_disabled_status_code": 403
+    }
+  ]
+}

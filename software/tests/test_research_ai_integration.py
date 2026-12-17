@@ -244,10 +244,16 @@ class TestInputValidationAndCoreIsolation:
             resp_v = client.post("/api/research/ai/verify-synthetic", json={"num_threads": 2})
             assert resp_v.status_code == 403
 
+        import importlib.util
+
         reg = ResearchModelRegistry(root_dir=tmp_path)
         models = {m.model_id: m for m in reg.list_models()}
-        assert models["af_heartqc_v1"].status == ModelStatus.MISSING_ARTIFACT
-        assert models["af_ast_research_seed51_v1"].status == ModelStatus.MISSING_ARTIFACT
+        has_torch = importlib.util.find_spec("torch") is not None
+        has_tf = importlib.util.find_spec("transformers") is not None
+        expected_qc = ModelStatus.MISSING_ARTIFACT if has_torch else ModelStatus.DEPENDENCY_MISSING
+        expected_ast = ModelStatus.MISSING_ARTIFACT if (has_torch and has_tf) else ModelStatus.DEPENDENCY_MISSING
+        assert models["af_heartqc_v1"].status == expected_qc
+        assert models["af_ast_research_seed51_v1"].status == expected_ast
 
 
 class TestRealBundleOfflineParityAndJobs:

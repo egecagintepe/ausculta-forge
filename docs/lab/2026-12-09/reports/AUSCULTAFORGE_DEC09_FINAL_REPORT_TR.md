@@ -81,3 +81,18 @@ Bugünkü fiziksel laboratuvar kampanyası tamamlanmış olup tüm ham WAV dosya
 - [fig3_w09_w10_p01_dsp_comparison.png](file:///c:/Users/Ege%20Çağın/Downloads/AuscultaForge_Lab_Delivery_20261125/ausculta-forge/docs/lab/2026-12-09/reports/figures/fig3_w09_w10_p01_dsp_comparison.png)
 - [fig4_dec09_contact_loss_and_ai.png](file:///c:/Users/Ege%20Çağın/Downloads/AuscultaForge_Lab_Delivery_20261125/ausculta-forge/docs/lab/2026-12-09/reports/figures/fig4_dec09_contact_loss_and_ai.png)
 - [W01_W12_ACADEMIC_AND_ENGINEERING_MATRIX_2026-12-09.csv](file:///c:/Users/Ege%20Çağın/Downloads/AuscultaForge_Lab_Delivery_20261125/ausculta-forge/docs/lab/2026-12-09/reports/W01_W12_ACADEMIC_AND_ENGINEERING_MATRIX_2026-12-09.csv)
+
+---
+
+## 6. TARİHLİ DÜZELTME EKİ (15 ARALIK 2026 ADDENDUM)
+- **S1/S2 & Sweep Düzeltmesi:** `analyze_dec09_comprehensive_dsp.py` betiğinde `match_fraction` → `matched_fraction` anahtar hatası giderildi (`Nov25` `raw` %25,0, `bp_20_500` %62,5, `bp_20_250` %93,8, `bp_20_500_notch50` %56,2; `Dec02_StageD_Repeat1` %75,0; `Dec09_P01` %56,2–%62,5), sweep analizi gecikme-hizalı pencereye alındı ve `500 Hz` kenar bandı düşük referans PSD uyarımı (`Pxx < 1e-3 * max`) nedeniyle `unreliable` olarak işaretlendi.
+- **2 Aralık Sweep Kayıt Sayısı:** `stage_c_sweeps` klasöründeki 4 kaydın 3'ü resmi kampanya tekrarı (`102909`, `102922`, `102934`), `session_20261202_102841_b10e7b93` ise 28 sn önce alınmış keşif kaydıdır.
+- **Orijinal Kanıt:** 9 Aralık ham WAV dosyaları ve resmi kararlar değiştirilmeden korunmuştur.
+
+---
+
+## 7. TARİHLİ DÜZELTME EKİ (17 ARALIK 2026 ADDENDUM)
+- **Sweep `H1(f)` Kestiricisi:** Eski `sqrt(Pyy/Pxx)` vekili düşük koherensli (`γ² < 0,5`) bölgelerde kazancı abarttığı için (`300–500 Hz`'de `+7,7..+14,4 dB` ve `460 Hz`'de `+26,8 dB` ön-düzeltme değeri) `H1 = |Pxy/Pxx|` kestiricisi eklendi. `H1` ile 2 Aralık resmi sweep'leri `75 Hz`'de `-0,40..-0,68 dB`, `208,01 Hz`'de `+22,12..+23,41 dB` tepe ve `300–400 Hz`'de düşüş (`-5,24..-12,49 dB`); 9 Aralık sweep'leri ise `75 Hz`'de `-13,01..-13,17 dB` ve `161,13 Hz`'de `+5,54..+6,18 dB` göstermektedir. `Sweep 1`'deki `680–695 ms` gecikme manuel başlatma değil, programatik `winsound` ilk-açılış gecikmesidir.
+- **SNR Tanımı & Nov 25:** Raporlanan SNR iki ayrı kayıt arası `(S+N)/N` seviye oranıdır (`20·log10(RMS(capture)/RMS(quiet))`). 9 Aralık `-2,63 dB` değeri `Q01_ON_1` konuşmalı tabanının P01'den yüksek olmasından kaynaklanır; PCG'nin gürültü altında kaldığını kanıtlamaz.
+- **AI Düzeltmesi:** `HeartClean` 9 pencerenin 7'sinde 4 sn `|NCC|` artırmış, 2'sinde düşürmüştür (`Dec09_ContactLoss_5_9s: 0,0784→0,0753`, `Clinical_Ref_40058_AV: 0,1777→0,1458`). `.venv_ml` AST parity testi başarısız olduğundan (`2 failed, 2 passed`) fiziksel AST skorları model çıktısı olarak yorumlanamaz.
+- **Matris Sütunu:** `Academic_Subcriteria_Status` sütunu `Team_Proposed_Academic_Status` olarak yeniden adlandırıldı ve satır bazlı kurallarla güncellendi.
