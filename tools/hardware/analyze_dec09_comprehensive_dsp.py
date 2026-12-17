@@ -129,18 +129,22 @@ def _analyze_sweep_transfer(cap_wav: Path, ref_wav: Path, label: str) -> dict[st
     _, Pxx = scipy.signal.welch(r, fs=sr, nperseg=nperseg)
     _, Pyy = scipy.signal.welch(c, fs=sr, nperseg=nperseg)
     coh = np.abs(Pxy) ** 2 / (np.maximum(Pxx * Pyy, 1e-18))
-    H_mag = np.sqrt(np.maximum(Pyy, 1e-18) / np.maximum(Pxx, 1e-18))
+    H_proxy = np.sqrt(np.maximum(Pyy, 1e-18) / np.maximum(Pxx, 1e-18))
+    H1_mag = np.abs(Pxy) / np.maximum(Pxx, 1e-18)
 
     # Mask bins with insufficient reference spectral excitation (< 0.1% of peak in-band Pxx)
     band = (freqs >= 20.0) & (freqs <= 500.0)
     pxx_band_max = float(np.max(Pxx[band])) if np.any(band) else 1.0
     pxx_thresh = max(1e-3 * pxx_band_max, 1e-18)
     reliable = band & (Pxx >= pxx_thresh)
+    h1_reliable = reliable & (coh >= 0.5)
 
-    # Normalize H_mag to 100 Hz (reliable bin)
+    # Normalize both estimators to 100 Hz (reliable bin)
     idx100 = int(np.argmin(np.abs(freqs - 100.0)))
-    h100 = float(H_mag[idx100])
-    H_rel_db = 20.0 * np.log10(np.maximum(H_mag, 1e-12) / max(h100, 1e-12))
+    h100_proxy = float(H_proxy[idx100])
+    h100_h1 = float(H1_mag[idx100])
+    H_proxy_db = 20.0 * np.log10(np.maximum(H_proxy, 1e-12) / max(h100_proxy, 1e-12))
+    H1_db = 20.0 * np.log10(np.maximum(H1_mag, 1e-12) / max(h100_h1, 1e-12))
 
     eval_freqs = [20, 30, 50, 75, 100, 120, 150, 200, 250, 300, 400, 500]
     points = {}
@@ -149,47 +153,59 @@ def _analyze_sweep_transfer(cap_wav: Path, ref_wav: Path, label: str) -> dict[st
         mask = (freqs >= f0 - 3.0) & (freqs <= f0 + 3.0)
         rel_mask = mask & reliable
         if np.any(rel_mask):
+            coh_med = float(np.median(coh[rel_mask]))
             points[str(f0)] = {
-                "rel_db_vs_100hz": round(float(np.median(H_rel_db[rel_mask])), 2),
-                "coherence": round(float(np.median(coh[rel_mask])), 4),
+                "rel_db_vs_100hz_h1": round(float(np.median(H1_db[rel_mask])), 2),
+                "rel_db_vs_100hz_psd_ratio_proxy": round(float(np.median(H_proxy_db[rel_mask])), 2),
+                "coherence": round(coh_med, 4),
+                "low_coherence": bool(coh_med < 0.5),
                 "unreliable": False,
             }
         else:
             unreliable_eval_freqs.append(f0)
+            coh_med = float(np.median(coh[mask])) if np.any(mask) else None
             points[str(f0)] = {
-                "rel_db_vs_100hz": None,
-                "coherence": round(float(np.median(coh[mask])), 4) if np.any(mask) else None,
+                "rel_db_vs_100hz_h1": None,
+                "rel_db_vs_100hz_psd_ratio_proxy": None,
+                "coherence": round(coh_med, 4) if coh_med is not None else None,
+                "low_coherence": True,
                 "unreliable": True,
                 "reason": "insufficient_reference_psd_excitation",
             }
 
-    # Check -3 dB points relative to peak ONLY across well-excited reliable bins
-    fb = freqs[reliable]
-    hb = H_rel_db[reliable]
+    # Peak and -3 dB notes MUST use H1 over bins that are both well-excited AND coherence >= 0.5
+    fb = freqs[h1_reliable]
+    hb = H1_db[h1_reliable]
     if len(fb) > 0:
         peak_db = float(np.max(hb))
         peak_f = float(fb[int(np.argmax(hb))])
         below_3db = fb[hb < (peak_db - 3.0)]
+        cutoff_note = (
+            f"H1 peak at {peak_f:.1f} Hz ({peak_db:+.2f} dB vs 100 Hz) over {int(np.sum(h1_reliable))}/{int(np.sum(band))} "
+            f"well-excited & coh>=0.5 bins; {len(below_3db)}/{len(fb)} qualifying bins are >3 dB below H1 peak "
+            "(relative end-to-end without electrical H1(f) reference)"
+        )
     else:
-        peak_db = 0.0
-        peak_f = 0.0
-        below_3db = np.array([])
+        peak_db = None
+        peak_f = None
+        cutoff_note = (
+            f"No bins in 20-500 Hz satisfied both Pxx>=thresh and coherence>=0.5 "
+            f"(well-excited={int(np.sum(reliable))}/{int(np.sum(band))}, max_coh={float(np.max(coh[reliable])) if np.any(reliable) else 0.0:.4f}); "
+            "H1 peak and -3 dB cutoff cannot be reliably determined."
+        )
     return {
         "label": label,
         "alignment_delay_ms": round(float(align["delay_ms"]), 2),
         "aligned_capture_window_s": aligned_window_s,
         "pxx_excitation_threshold": pxx_thresh,
         "reliable_bins_count": int(np.sum(reliable)),
+        "h1_high_coh_bins_count": int(np.sum(h1_reliable)),
         "total_band_bins_count": int(np.sum(band)),
         "unreliable_eval_freqs_hz": unreliable_eval_freqs,
-        "peak_freq_hz": round(peak_f, 2),
-        "peak_rel_100hz_db": round(peak_db, 2),
+        "peak_freq_hz": round(peak_f, 2) if peak_f is not None else None,
+        "peak_rel_100hz_db_h1": round(peak_db, 2) if peak_db is not None else None,
         "mean_coherence_20_500": round(float(np.mean(coh[band])), 4),
-        "minus_3db_cutoff_note": (
-            f"Peak at {peak_f:.1f} Hz ({peak_db:+.2f} dB vs 100 Hz) over {int(np.sum(reliable))}/{int(np.sum(band))} well-excited bins; "
-            f"{len(below_3db)}/{len(fb)} reliable bins are >3 dB below peak "
-            "(relative end-to-end without electrical H1(f) reference)"
-        ),
+        "minus_3db_cutoff_note": cutoff_note,
         "freq_points": points,
     }
 
@@ -373,13 +389,15 @@ def main() -> None:
         stim = trial_dir / "stimulus_pcg_48000hz.wav"
         return cap, (stim if stim.exists() else ref_circor)
 
+    nov25_quiet = REPO_ROOT / "experiments/phantom/quiet_baselines/session_20261125_093843_959d7eb0/raw.wav"
     p01_candidates: list[tuple[Path, Path, Path, str]] = []
     for trial_dir, q_w, lbl in [
         (REPO_ROOT / "experiments/phantom/trial_20261125_095717_275ae8", dec2_quiet, "Nov25_Cardboard_P01"),
+        (REPO_ROOT / "experiments/phantom/trial_20261125_095717_275ae8", nov25_quiet, "Nov25_Cardboard_P01_SameDayQuiet"),
         (REPO_ROOT / "experiments/phantom/trial_20261202_101416_1bcb7c", dec2_quiet, "Dec02_Silicone_PCG_V2"),
         (dec2 / "stage_d_10repeat/trial_20261202_102124_17e2da", dec2_quiet, "Dec02_StageD_Repeat1"),
     ]:
-        if trial_dir.exists():
+        if trial_dir.exists() and q_w.exists():
             w, r_w = _find_trial_wavs(trial_dir)
             if w is not None:
                 p01_candidates.append((w, r_w, q_w, lbl))

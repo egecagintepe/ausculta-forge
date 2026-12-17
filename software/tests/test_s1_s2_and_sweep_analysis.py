@@ -67,5 +67,33 @@ def test_sweep_transfer_masks_unexcited_edge_bins(tmp_path: Path) -> None:
 
     res = _analyze_sweep_transfer(cap_wav, ref_wav, "band_limited_chirp")
     assert res["freq_points"]["500"]["unreliable"] is True
-    assert res["freq_points"]["500"]["rel_db_vs_100hz"] is None
-    assert res["peak_freq_hz"] <= 360.0
+    assert res["freq_points"]["500"]["rel_db_vs_100hz_h1"] is None
+    assert res["peak_freq_hz"] is None or res["peak_freq_hz"] <= 360.0
+
+
+def test_sweep_h1_recovers_flat_gain_under_noise_while_proxy_overestimates(tmp_path: Path) -> None:
+    sr = 48000
+    dur = 10.0
+    n = int(dur * sr)
+    t = np.linspace(0, dur, n, endpoint=False)
+    ref = np.zeros(n, dtype=np.float32)
+    active = (t >= 1.0) & (t <= 8.5)
+    # Linear chirp gives uniform spectral excitation across 20-500 Hz; add uncorrelated output noise
+    ref[active] = 0.20 * scipy.signal.chirp(t[active] - 1.0, f0=20.0, f1=500.0, t1=7.5, method="linear")
+    rng = np.random.default_rng(42)
+    noise = rng.standard_normal(n).astype(np.float32)
+    sos_n = scipy.signal.butter(4, [290.0, 310.0], btype="bandpass", fs=sr, output="sos")
+    noise_300 = scipy.signal.sosfiltfilt(sos_n, noise).astype(np.float32)
+    cap = 0.5 * ref + 0.65 * noise_300
+
+    ref_wav = tmp_path / "ref_flat.wav"
+    cap_wav = tmp_path / "cap_flat.wav"
+    scipy.io.wavfile.write(str(ref_wav), sr, ref)
+    scipy.io.wavfile.write(str(cap_wav), sr, cap)
+
+    res = _analyze_sweep_transfer(cap_wav, ref_wav, "flat_gain_noisy")
+    # Flat gain -> H1 relative to 100 Hz stays within +-1 dB while proxy overestimates at noisy 300 Hz
+    pt300 = res["freq_points"]["300"]
+    assert abs(pt300["rel_db_vs_100hz_h1"]) < 1.0
+    assert pt300["rel_db_vs_100hz_psd_ratio_proxy"] > 3.0
+    assert pt300["low_coherence"] is True

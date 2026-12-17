@@ -155,73 +155,98 @@
       ],
       "pxx_excitation_threshold": 9.417006862994515e-08,
       "reliable_bins_count": 151,
+      "h1_high_coh_bins_count": 63,
       "total_band_bins_count": 164,
       "unreliable_eval_freqs_hz": [
         500
       ],
-      "peak_freq_hz": 213.87,
-      "peak_rel_100hz_db": 22.2,
+      "peak_freq_hz": 208.01,
+      "peak_rel_100hz_db_h1": 22.5,
       "mean_coherence_20_500": 0.3829,
-      "minus_3db_cutoff_note": "Peak at 213.9 Hz (+22.20 dB vs 100 Hz) over 151/164 well-excited bins; 141/151 reliable bins are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "minus_3db_cutoff_note": "H1 peak at 208.0 Hz (+22.50 dB vs 100 Hz) over 63/164 well-excited & coh>=0.5 bins; 53/63 qualifying bins are >3 dB below H1 peak (relative end-to-end without electrical H1(f) reference)",
       "freq_points": {
         "20": {
-          "rel_db_vs_100hz": -7.34,
+          "rel_db_vs_100hz_h1": -21.51,
+          "rel_db_vs_100hz_psd_ratio_proxy": -7.34,
           "coherence": 0.0305,
+          "low_coherence": true,
           "unreliable": false
         },
         "30": {
-          "rel_db_vs_100hz": -6.95,
+          "rel_db_vs_100hz_h1": -7.55,
+          "rel_db_vs_100hz_psd_ratio_proxy": -6.95,
           "coherence": 0.7057,
+          "low_coherence": false,
           "unreliable": false
         },
         "50": {
-          "rel_db_vs_100hz": 14.14,
+          "rel_db_vs_100hz_h1": 14.15,
+          "rel_db_vs_100hz_psd_ratio_proxy": 14.14,
           "coherence": 0.801,
+          "low_coherence": false,
           "unreliable": false
         },
         "75": {
-          "rel_db_vs_100hz": 0.27,
+          "rel_db_vs_100hz_h1": 0.84,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.27,
           "coherence": 0.9094,
+          "low_coherence": false,
           "unreliable": false
         },
         "100": {
-          "rel_db_vs_100hz": 0.38,
+          "rel_db_vs_100hz_h1": 0.36,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.38,
           "coherence": 0.7937,
+          "low_coherence": false,
           "unreliable": false
         },
         "120": {
-          "rel_db_vs_100hz": 6.09,
+          "rel_db_vs_100hz_h1": 6.75,
+          "rel_db_vs_100hz_psd_ratio_proxy": 6.09,
           "coherence": 0.9274,
+          "low_coherence": false,
           "unreliable": false
         },
         "150": {
-          "rel_db_vs_100hz": 15.12,
+          "rel_db_vs_100hz_h1": 15.76,
+          "rel_db_vs_100hz_psd_ratio_proxy": 15.12,
           "coherence": 0.9228,
+          "low_coherence": false,
           "unreliable": false
         },
         "200": {
-          "rel_db_vs_100hz": 20.64,
+          "rel_db_vs_100hz_h1": 20.55,
+          "rel_db_vs_100hz_psd_ratio_proxy": 20.64,
           "coherence": 0.7809,
+          "low_coherence": false,
           "unreliable": false
         },
         "250": {
-          "rel_db_vs_100hz": 3.98,
+          "rel_db_vs_100hz_h1": -4.85,
+          "rel_db_vs_100hz_psd_ratio_proxy": 3.98,
           "coherence": 0.1087,
+          "low_coherence": true,
           "unreliable": false
         },
         "300": {
-          "rel_db_vs_100hz": 0.59,
+          "rel_db_vs_100hz_h1": -10.45,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.59,
           "coherence": 0.0635,
+          "low_coherence": true,
           "unreliable": false
         },
         "400": {
-          "rel_db_vs_100hz": 7.75,
+          "rel_db_vs_100hz_h1": -9.75,
+          "rel_db_vs_100hz_psd_ratio_proxy": 7.75,
           "coherence": 0.0142,
+          "low_coherence": true,
           "unreliable": false
         },
         "500": {
-          "rel_db_vs_100hz": null,
+          "rel_db_vs_100hz_h1": null,
+          "rel_db_vs_100hz_psd_ratio_proxy": null,
           "coherence": 0.0003,
+          "low_coherence": true,
           "unreliable": true,
           "reason": "insufficient_reference_psd_excitation"
         }
@@ -236,73 +261,98 @@
       ],
       "pxx_excitation_threshold": 9.417006862994515e-08,
       "reliable_bins_count": 151,
+      "h1_high_coh_bins_count": 64,
       "total_band_bins_count": 164,
       "unreliable_eval_freqs_hz": [
         500
       ],
-      "peak_freq_hz": 459.96,
-      "peak_rel_100hz_db": 22.02,
+      "peak_freq_hz": 208.01,
+      "peak_rel_100hz_db_h1": 22.12,
       "mean_coherence_20_500": 0.3908,
-      "minus_3db_cutoff_note": "Peak at 460.0 Hz (+22.02 dB vs 100 Hz) over 151/164 well-excited bins; 140/151 reliable bins are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "minus_3db_cutoff_note": "H1 peak at 208.0 Hz (+22.12 dB vs 100 Hz) over 64/164 well-excited & coh>=0.5 bins; 55/64 qualifying bins are >3 dB below H1 peak (relative end-to-end without electrical H1(f) reference)",
       "freq_points": {
         "20": {
-          "rel_db_vs_100hz": -5.58,
+          "rel_db_vs_100hz_h1": -35.03,
+          "rel_db_vs_100hz_psd_ratio_proxy": -5.58,
           "coherence": 0.0009,
+          "low_coherence": true,
           "unreliable": false
         },
         "30": {
-          "rel_db_vs_100hz": -6.84,
+          "rel_db_vs_100hz_h1": -7.94,
+          "rel_db_vs_100hz_psd_ratio_proxy": -6.84,
           "coherence": 0.6496,
+          "low_coherence": false,
           "unreliable": false
         },
         "50": {
-          "rel_db_vs_100hz": 13.75,
+          "rel_db_vs_100hz_h1": 13.6,
+          "rel_db_vs_100hz_psd_ratio_proxy": 13.75,
           "coherence": 0.7962,
+          "low_coherence": false,
           "unreliable": false
         },
         "75": {
-          "rel_db_vs_100hz": -1.25,
+          "rel_db_vs_100hz_h1": -0.68,
+          "rel_db_vs_100hz_psd_ratio_proxy": -1.25,
           "coherence": 0.9397,
+          "low_coherence": false,
           "unreliable": false
         },
         "100": {
-          "rel_db_vs_100hz": 0.43,
+          "rel_db_vs_100hz_h1": 0.41,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.43,
           "coherence": 0.8194,
+          "low_coherence": false,
           "unreliable": false
         },
         "120": {
-          "rel_db_vs_100hz": 6.37,
+          "rel_db_vs_100hz_h1": 6.87,
+          "rel_db_vs_100hz_psd_ratio_proxy": 6.37,
           "coherence": 0.9246,
+          "low_coherence": false,
           "unreliable": false
         },
         "150": {
-          "rel_db_vs_100hz": 15.04,
+          "rel_db_vs_100hz_h1": 15.56,
+          "rel_db_vs_100hz_psd_ratio_proxy": 15.04,
           "coherence": 0.9302,
+          "low_coherence": false,
           "unreliable": false
         },
         "200": {
-          "rel_db_vs_100hz": 20.74,
+          "rel_db_vs_100hz_h1": 20.52,
+          "rel_db_vs_100hz_psd_ratio_proxy": 20.74,
           "coherence": 0.7828,
+          "low_coherence": false,
           "unreliable": false
         },
         "250": {
-          "rel_db_vs_100hz": 2.79,
+          "rel_db_vs_100hz_h1": -1.47,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.79,
           "coherence": 0.3101,
+          "low_coherence": true,
           "unreliable": false
         },
         "300": {
-          "rel_db_vs_100hz": 2.12,
+          "rel_db_vs_100hz_h1": -10.36,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.12,
           "coherence": 0.047,
+          "low_coherence": true,
           "unreliable": false
         },
         "400": {
-          "rel_db_vs_100hz": 7.72,
+          "rel_db_vs_100hz_h1": -12.49,
+          "rel_db_vs_100hz_psd_ratio_proxy": 7.72,
           "coherence": 0.0078,
+          "low_coherence": true,
           "unreliable": false
         },
         "500": {
-          "rel_db_vs_100hz": null,
+          "rel_db_vs_100hz_h1": null,
+          "rel_db_vs_100hz_psd_ratio_proxy": null,
           "coherence": 0.0009,
+          "low_coherence": true,
           "unreliable": true,
           "reason": "insufficient_reference_psd_excitation"
         }
@@ -317,73 +367,98 @@
       ],
       "pxx_excitation_threshold": 9.417006862994515e-08,
       "reliable_bins_count": 151,
+      "h1_high_coh_bins_count": 70,
       "total_band_bins_count": 164,
       "unreliable_eval_freqs_hz": [
         500
       ],
-      "peak_freq_hz": 205.08,
-      "peak_rel_100hz_db": 22.29,
+      "peak_freq_hz": 208.01,
+      "peak_rel_100hz_db_h1": 22.78,
       "mean_coherence_20_500": 0.4088,
-      "minus_3db_cutoff_note": "Peak at 205.1 Hz (+22.29 dB vs 100 Hz) over 151/164 well-excited bins; 141/151 reliable bins are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "minus_3db_cutoff_note": "H1 peak at 208.0 Hz (+22.78 dB vs 100 Hz) over 70/164 well-excited & coh>=0.5 bins; 61/70 qualifying bins are >3 dB below H1 peak (relative end-to-end without electrical H1(f) reference)",
       "freq_points": {
         "20": {
-          "rel_db_vs_100hz": -6.81,
+          "rel_db_vs_100hz_h1": -20.79,
+          "rel_db_vs_100hz_psd_ratio_proxy": -6.81,
           "coherence": 0.0316,
+          "low_coherence": true,
           "unreliable": false
         },
         "30": {
-          "rel_db_vs_100hz": -6.57,
+          "rel_db_vs_100hz_h1": -7.31,
+          "rel_db_vs_100hz_psd_ratio_proxy": -6.57,
           "coherence": 0.6823,
+          "low_coherence": false,
           "unreliable": false
         },
         "50": {
-          "rel_db_vs_100hz": 14.3,
+          "rel_db_vs_100hz_h1": 14.29,
+          "rel_db_vs_100hz_psd_ratio_proxy": 14.3,
           "coherence": 0.7878,
+          "low_coherence": false,
           "unreliable": false
         },
         "75": {
-          "rel_db_vs_100hz": -1.14,
+          "rel_db_vs_100hz_h1": -0.4,
+          "rel_db_vs_100hz_psd_ratio_proxy": -1.14,
           "coherence": 0.9384,
+          "low_coherence": false,
           "unreliable": false
         },
         "100": {
-          "rel_db_vs_100hz": 0.54,
+          "rel_db_vs_100hz_h1": 0.33,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.54,
           "coherence": 0.7537,
+          "low_coherence": false,
           "unreliable": false
         },
         "120": {
-          "rel_db_vs_100hz": 7.26,
+          "rel_db_vs_100hz_h1": 8.06,
+          "rel_db_vs_100hz_psd_ratio_proxy": 7.26,
           "coherence": 0.9511,
+          "low_coherence": false,
           "unreliable": false
         },
         "150": {
-          "rel_db_vs_100hz": 15.73,
+          "rel_db_vs_100hz_h1": 16.42,
+          "rel_db_vs_100hz_psd_ratio_proxy": 15.73,
           "coherence": 0.9281,
+          "low_coherence": false,
           "unreliable": false
         },
         "200": {
-          "rel_db_vs_100hz": 21.26,
+          "rel_db_vs_100hz_h1": 21.12,
+          "rel_db_vs_100hz_psd_ratio_proxy": 21.26,
           "coherence": 0.7664,
+          "low_coherence": false,
           "unreliable": false
         },
         "250": {
-          "rel_db_vs_100hz": 3.12,
+          "rel_db_vs_100hz_h1": -0.03,
+          "rel_db_vs_100hz_psd_ratio_proxy": 3.12,
           "coherence": 0.387,
+          "low_coherence": true,
           "unreliable": false
         },
         "300": {
-          "rel_db_vs_100hz": 0.51,
+          "rel_db_vs_100hz_h1": -8.37,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.51,
           "coherence": 0.1031,
+          "low_coherence": true,
           "unreliable": false
         },
         "400": {
-          "rel_db_vs_100hz": 8.2,
+          "rel_db_vs_100hz_h1": -12.09,
+          "rel_db_vs_100hz_psd_ratio_proxy": 8.2,
           "coherence": 0.0074,
+          "low_coherence": true,
           "unreliable": false
         },
         "500": {
-          "rel_db_vs_100hz": null,
+          "rel_db_vs_100hz_h1": null,
+          "rel_db_vs_100hz_psd_ratio_proxy": null,
           "coherence": 0.0009,
+          "low_coherence": true,
           "unreliable": true,
           "reason": "insufficient_reference_psd_excitation"
         }
@@ -398,73 +473,98 @@
       ],
       "pxx_excitation_threshold": 9.417006862994515e-08,
       "reliable_bins_count": 151,
+      "h1_high_coh_bins_count": 67,
       "total_band_bins_count": 164,
       "unreliable_eval_freqs_hz": [
         500
       ],
-      "peak_freq_hz": 213.87,
-      "peak_rel_100hz_db": 22.04,
+      "peak_freq_hz": 208.01,
+      "peak_rel_100hz_db_h1": 23.41,
       "mean_coherence_20_500": 0.3955,
-      "minus_3db_cutoff_note": "Peak at 213.9 Hz (+22.04 dB vs 100 Hz) over 151/164 well-excited bins; 141/151 reliable bins are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "minus_3db_cutoff_note": "H1 peak at 208.0 Hz (+23.41 dB vs 100 Hz) over 67/164 well-excited & coh>=0.5 bins; 57/67 qualifying bins are >3 dB below H1 peak (relative end-to-end without electrical H1(f) reference)",
       "freq_points": {
         "20": {
-          "rel_db_vs_100hz": -6.15,
+          "rel_db_vs_100hz_h1": -17.3,
+          "rel_db_vs_100hz_psd_ratio_proxy": -6.15,
           "coherence": 0.0476,
+          "low_coherence": true,
           "unreliable": false
         },
         "30": {
-          "rel_db_vs_100hz": -6.69,
+          "rel_db_vs_100hz_h1": -6.99,
+          "rel_db_vs_100hz_psd_ratio_proxy": -6.69,
           "coherence": 0.6009,
+          "low_coherence": false,
           "unreliable": false
         },
         "50": {
-          "rel_db_vs_100hz": 14.19,
+          "rel_db_vs_100hz_h1": 15.29,
+          "rel_db_vs_100hz_psd_ratio_proxy": 14.19,
           "coherence": 0.8006,
+          "low_coherence": false,
           "unreliable": false
         },
         "75": {
-          "rel_db_vs_100hz": -2.25,
+          "rel_db_vs_100hz_h1": -0.54,
+          "rel_db_vs_100hz_psd_ratio_proxy": -2.25,
           "coherence": 0.9222,
+          "low_coherence": false,
           "unreliable": false
         },
         "100": {
-          "rel_db_vs_100hz": 0.87,
+          "rel_db_vs_100hz_h1": 0.61,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.87,
           "coherence": 0.5863,
+          "low_coherence": false,
           "unreliable": false
         },
         "120": {
-          "rel_db_vs_100hz": 7.26,
+          "rel_db_vs_100hz_h1": 9.1,
+          "rel_db_vs_100hz_psd_ratio_proxy": 7.26,
           "coherence": 0.9501,
+          "low_coherence": false,
           "unreliable": false
         },
         "150": {
-          "rel_db_vs_100hz": 15.44,
+          "rel_db_vs_100hz_h1": 17.18,
+          "rel_db_vs_100hz_psd_ratio_proxy": 15.44,
           "coherence": 0.9281,
+          "low_coherence": false,
           "unreliable": false
         },
         "200": {
-          "rel_db_vs_100hz": 21.06,
+          "rel_db_vs_100hz_h1": 21.95,
+          "rel_db_vs_100hz_psd_ratio_proxy": 21.06,
           "coherence": 0.763,
+          "low_coherence": false,
           "unreliable": false
         },
         "250": {
-          "rel_db_vs_100hz": 2.96,
+          "rel_db_vs_100hz_h1": 0.15,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.96,
           "coherence": 0.327,
+          "low_coherence": true,
           "unreliable": false
         },
         "300": {
-          "rel_db_vs_100hz": 0.4,
+          "rel_db_vs_100hz_h1": -5.24,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.4,
           "coherence": 0.1695,
+          "low_coherence": true,
           "unreliable": false
         },
         "400": {
-          "rel_db_vs_100hz": 8.2,
+          "rel_db_vs_100hz_h1": -7.72,
+          "rel_db_vs_100hz_psd_ratio_proxy": 8.2,
           "coherence": 0.0159,
+          "low_coherence": true,
           "unreliable": false
         },
         "500": {
-          "rel_db_vs_100hz": null,
+          "rel_db_vs_100hz_h1": null,
+          "rel_db_vs_100hz_psd_ratio_proxy": null,
           "coherence": 0.0004,
+          "low_coherence": true,
           "unreliable": true,
           "reason": "insufficient_reference_psd_excitation"
         }
@@ -479,73 +579,98 @@
       ],
       "pxx_excitation_threshold": 9.417006862994515e-08,
       "reliable_bins_count": 151,
+      "h1_high_coh_bins_count": 53,
       "total_band_bins_count": 164,
       "unreliable_eval_freqs_hz": [
         500
       ],
-      "peak_freq_hz": 459.96,
-      "peak_rel_100hz_db": 26.82,
+      "peak_freq_hz": 161.13,
+      "peak_rel_100hz_db_h1": 5.54,
       "mean_coherence_20_500": 0.3384,
-      "minus_3db_cutoff_note": "Peak at 460.0 Hz (+26.82 dB vs 100 Hz) over 151/164 well-excited bins; 150/151 reliable bins are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "minus_3db_cutoff_note": "H1 peak at 161.1 Hz (+5.54 dB vs 100 Hz) over 53/164 well-excited & coh>=0.5 bins; 42/53 qualifying bins are >3 dB below H1 peak (relative end-to-end without electrical H1(f) reference)",
       "freq_points": {
         "20": {
-          "rel_db_vs_100hz": -8.26,
+          "rel_db_vs_100hz_h1": -27.67,
+          "rel_db_vs_100hz_psd_ratio_proxy": -8.26,
           "coherence": 0.0102,
+          "low_coherence": true,
           "unreliable": false
         },
         "30": {
-          "rel_db_vs_100hz": -13.46,
+          "rel_db_vs_100hz_h1": -19.03,
+          "rel_db_vs_100hz_psd_ratio_proxy": -13.46,
           "coherence": 0.2657,
+          "low_coherence": true,
           "unreliable": false
         },
         "50": {
-          "rel_db_vs_100hz": 2.35,
+          "rel_db_vs_100hz_h1": 1.33,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.35,
           "coherence": 0.7017,
+          "low_coherence": false,
           "unreliable": false
         },
         "75": {
-          "rel_db_vs_100hz": -12.19,
+          "rel_db_vs_100hz_h1": -13.17,
+          "rel_db_vs_100hz_psd_ratio_proxy": -12.19,
           "coherence": 0.7129,
+          "low_coherence": false,
           "unreliable": false
         },
         "100": {
-          "rel_db_vs_100hz": 0.2,
+          "rel_db_vs_100hz_h1": 0.17,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.2,
           "coherence": 0.881,
+          "low_coherence": false,
           "unreliable": false
         },
         "120": {
-          "rel_db_vs_100hz": -0.11,
+          "rel_db_vs_100hz_h1": -0.55,
+          "rel_db_vs_100hz_psd_ratio_proxy": -0.11,
           "coherence": 0.8017,
+          "low_coherence": false,
           "unreliable": false
         },
         "150": {
-          "rel_db_vs_100hz": 2.57,
+          "rel_db_vs_100hz_h1": 1.98,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.57,
           "coherence": 0.7749,
+          "low_coherence": false,
           "unreliable": false
         },
         "200": {
-          "rel_db_vs_100hz": -2.15,
+          "rel_db_vs_100hz_h1": -7.54,
+          "rel_db_vs_100hz_psd_ratio_proxy": -2.15,
           "coherence": 0.2568,
+          "low_coherence": true,
           "unreliable": false
         },
         "250": {
-          "rel_db_vs_100hz": 2.94,
+          "rel_db_vs_100hz_h1": -2.49,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.94,
           "coherence": 0.2544,
+          "low_coherence": true,
           "unreliable": false
         },
         "300": {
-          "rel_db_vs_100hz": 8.01,
+          "rel_db_vs_100hz_h1": -1.69,
+          "rel_db_vs_100hz_psd_ratio_proxy": 8.01,
           "coherence": 0.0961,
+          "low_coherence": true,
           "unreliable": false
         },
         "400": {
-          "rel_db_vs_100hz": 5.06,
+          "rel_db_vs_100hz_h1": -11.98,
+          "rel_db_vs_100hz_psd_ratio_proxy": 5.06,
           "coherence": 0.0178,
+          "low_coherence": true,
           "unreliable": false
         },
         "500": {
-          "rel_db_vs_100hz": null,
+          "rel_db_vs_100hz_h1": null,
+          "rel_db_vs_100hz_psd_ratio_proxy": null,
           "coherence": 0.0011,
+          "low_coherence": true,
           "unreliable": true,
           "reason": "insufficient_reference_psd_excitation"
         }
@@ -560,73 +685,98 @@
       ],
       "pxx_excitation_threshold": 9.417006862994515e-08,
       "reliable_bins_count": 151,
+      "h1_high_coh_bins_count": 27,
       "total_band_bins_count": 164,
       "unreliable_eval_freqs_hz": [
         500
       ],
-      "peak_freq_hz": 459.96,
-      "peak_rel_100hz_db": 27.46,
+      "peak_freq_hz": 49.8,
+      "peak_rel_100hz_db_h1": 2.4,
       "mean_coherence_20_500": 0.2236,
-      "minus_3db_cutoff_note": "Peak at 460.0 Hz (+27.46 dB vs 100 Hz) over 151/164 well-excited bins; 150/151 reliable bins are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "minus_3db_cutoff_note": "H1 peak at 49.8 Hz (+2.40 dB vs 100 Hz) over 27/164 well-excited & coh>=0.5 bins; 14/27 qualifying bins are >3 dB below H1 peak (relative end-to-end without electrical H1(f) reference)",
       "freq_points": {
         "20": {
-          "rel_db_vs_100hz": 9.41,
+          "rel_db_vs_100hz_h1": 1.42,
+          "rel_db_vs_100hz_psd_ratio_proxy": 9.41,
           "coherence": 0.1413,
+          "low_coherence": true,
           "unreliable": false
         },
         "30": {
-          "rel_db_vs_100hz": -1.69,
+          "rel_db_vs_100hz_h1": -12.04,
+          "rel_db_vs_100hz_psd_ratio_proxy": -1.69,
           "coherence": 0.0958,
+          "low_coherence": true,
           "unreliable": false
         },
         "50": {
-          "rel_db_vs_100hz": 1.81,
+          "rel_db_vs_100hz_h1": 0.43,
+          "rel_db_vs_100hz_psd_ratio_proxy": 1.81,
           "coherence": 0.6466,
+          "low_coherence": false,
           "unreliable": false
         },
         "75": {
-          "rel_db_vs_100hz": -10.47,
+          "rel_db_vs_100hz_h1": -13.02,
+          "rel_db_vs_100hz_psd_ratio_proxy": -10.47,
           "coherence": 0.5015,
+          "low_coherence": false,
           "unreliable": false
         },
         "100": {
-          "rel_db_vs_100hz": -0.02,
+          "rel_db_vs_100hz_h1": -0.16,
+          "rel_db_vs_100hz_psd_ratio_proxy": -0.02,
           "coherence": 0.8592,
+          "low_coherence": false,
           "unreliable": false
         },
         "120": {
-          "rel_db_vs_100hz": 0.95,
+          "rel_db_vs_100hz_h1": 0.08,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.95,
           "coherence": 0.7267,
+          "low_coherence": false,
           "unreliable": false
         },
         "150": {
-          "rel_db_vs_100hz": 8.02,
+          "rel_db_vs_100hz_h1": 1.65,
+          "rel_db_vs_100hz_psd_ratio_proxy": 8.02,
           "coherence": 0.2048,
+          "low_coherence": true,
           "unreliable": false
         },
         "200": {
-          "rel_db_vs_100hz": 9.24,
+          "rel_db_vs_100hz_h1": -8.83,
+          "rel_db_vs_100hz_psd_ratio_proxy": 9.24,
           "coherence": 0.0141,
+          "low_coherence": true,
           "unreliable": false
         },
         "250": {
-          "rel_db_vs_100hz": 3.41,
+          "rel_db_vs_100hz_h1": -2.42,
+          "rel_db_vs_100hz_psd_ratio_proxy": 3.41,
           "coherence": 0.2321,
+          "low_coherence": true,
           "unreliable": false
         },
         "300": {
-          "rel_db_vs_100hz": 9.44,
+          "rel_db_vs_100hz_h1": -2.44,
+          "rel_db_vs_100hz_psd_ratio_proxy": 9.44,
           "coherence": 0.0585,
+          "low_coherence": true,
           "unreliable": false
         },
         "400": {
-          "rel_db_vs_100hz": 11.47,
+          "rel_db_vs_100hz_h1": -10.32,
+          "rel_db_vs_100hz_psd_ratio_proxy": 11.47,
           "coherence": 0.0059,
+          "low_coherence": true,
           "unreliable": false
         },
         "500": {
-          "rel_db_vs_100hz": null,
+          "rel_db_vs_100hz_h1": null,
+          "rel_db_vs_100hz_psd_ratio_proxy": null,
           "coherence": 0.0003,
+          "low_coherence": true,
           "unreliable": true,
           "reason": "insufficient_reference_psd_excitation"
         }
@@ -641,73 +791,98 @@
       ],
       "pxx_excitation_threshold": 9.417006862994515e-08,
       "reliable_bins_count": 151,
+      "h1_high_coh_bins_count": 50,
       "total_band_bins_count": 164,
       "unreliable_eval_freqs_hz": [
         500
       ],
-      "peak_freq_hz": 459.96,
-      "peak_rel_100hz_db": 26.87,
+      "peak_freq_hz": 161.13,
+      "peak_rel_100hz_db_h1": 6.18,
       "mean_coherence_20_500": 0.3335,
-      "minus_3db_cutoff_note": "Peak at 460.0 Hz (+26.87 dB vs 100 Hz) over 151/164 well-excited bins; 150/151 reliable bins are >3 dB below peak (relative end-to-end without electrical H1(f) reference)",
+      "minus_3db_cutoff_note": "H1 peak at 161.1 Hz (+6.18 dB vs 100 Hz) over 50/164 well-excited & coh>=0.5 bins; 43/50 qualifying bins are >3 dB below H1 peak (relative end-to-end without electrical H1(f) reference)",
       "freq_points": {
         "20": {
-          "rel_db_vs_100hz": -10.23,
+          "rel_db_vs_100hz_h1": -31.12,
+          "rel_db_vs_100hz_psd_ratio_proxy": -10.23,
           "coherence": 0.0072,
+          "low_coherence": true,
           "unreliable": false
         },
         "30": {
-          "rel_db_vs_100hz": -14.48,
+          "rel_db_vs_100hz_h1": -17.37,
+          "rel_db_vs_100hz_psd_ratio_proxy": -14.48,
           "coherence": 0.467,
+          "low_coherence": true,
           "unreliable": false
         },
         "50": {
-          "rel_db_vs_100hz": 2.08,
+          "rel_db_vs_100hz_h1": 0.99,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.08,
           "coherence": 0.6842,
+          "low_coherence": false,
           "unreliable": false
         },
         "75": {
-          "rel_db_vs_100hz": -12.08,
+          "rel_db_vs_100hz_h1": -13.01,
+          "rel_db_vs_100hz_psd_ratio_proxy": -12.08,
           "coherence": 0.7151,
+          "low_coherence": false,
           "unreliable": false
         },
         "100": {
-          "rel_db_vs_100hz": -0.0,
+          "rel_db_vs_100hz_h1": -0.08,
+          "rel_db_vs_100hz_psd_ratio_proxy": -0.0,
           "coherence": 0.8641,
+          "low_coherence": false,
           "unreliable": false
         },
         "120": {
-          "rel_db_vs_100hz": 0.28,
+          "rel_db_vs_100hz_h1": 0.44,
+          "rel_db_vs_100hz_psd_ratio_proxy": 0.28,
           "coherence": 0.9127,
+          "low_coherence": false,
           "unreliable": false
         },
         "150": {
-          "rel_db_vs_100hz": 2.93,
+          "rel_db_vs_100hz_h1": 2.19,
+          "rel_db_vs_100hz_psd_ratio_proxy": 2.93,
           "coherence": 0.7421,
+          "low_coherence": false,
           "unreliable": false
         },
         "200": {
-          "rel_db_vs_100hz": 1.8,
+          "rel_db_vs_100hz_h1": -7.19,
+          "rel_db_vs_100hz_psd_ratio_proxy": 1.8,
           "coherence": 0.1115,
+          "low_coherence": true,
           "unreliable": false
         },
         "250": {
-          "rel_db_vs_100hz": 4.27,
+          "rel_db_vs_100hz_h1": -1.75,
+          "rel_db_vs_100hz_psd_ratio_proxy": 4.27,
           "coherence": 0.2208,
+          "low_coherence": true,
           "unreliable": false
         },
         "300": {
-          "rel_db_vs_100hz": 8.58,
+          "rel_db_vs_100hz_h1": -2.43,
+          "rel_db_vs_100hz_psd_ratio_proxy": 8.58,
           "coherence": 0.0705,
+          "low_coherence": true,
           "unreliable": false
         },
         "400": {
-          "rel_db_vs_100hz": 12.06,
+          "rel_db_vs_100hz_h1": -8.82,
+          "rel_db_vs_100hz_psd_ratio_proxy": 12.06,
           "coherence": 0.0073,
+          "low_coherence": true,
           "unreliable": false
         },
         "500": {
-          "rel_db_vs_100hz": null,
+          "rel_db_vs_100hz_h1": null,
+          "rel_db_vs_100hz_psd_ratio_proxy": null,
           "coherence": 0.0009,
+          "low_coherence": true,
           "unreliable": true,
           "reason": "insufficient_reference_psd_excitation"
         }
@@ -795,6 +970,96 @@
       "filter_variant": "bp_notch_spectral",
       "snr_full_db": 29.68,
       "snr_steady_db": 32.82,
+      "lag_ms": 143.0,
+      "signed_ncc": -0.5982,
+      "abs_ncc": 0.5982,
+      "envelope_ncc": 0.9444,
+      "coherence_20_250": 0.6306,
+      "s1s2_match_pct": 0.0,
+      "s1s2_matched_peaks": 0,
+      "s1s2_ref_peaks": 16,
+      "norm_rmse": 1.7888
+    },
+    {
+      "trial": "Nov25_Cardboard_P01_SameDayQuiet",
+      "filter_variant": "raw",
+      "snr_full_db": 0.2,
+      "snr_steady_db": 17.3,
+      "lag_ms": 143.0,
+      "signed_ncc": -0.2456,
+      "abs_ncc": 0.2456,
+      "envelope_ncc": 0.5908,
+      "coherence_20_250": 0.6315,
+      "s1s2_match_pct": 25.0,
+      "s1s2_matched_peaks": 4,
+      "s1s2_ref_peaks": 16,
+      "norm_rmse": 1.6033
+    },
+    {
+      "trial": "Nov25_Cardboard_P01_SameDayQuiet",
+      "filter_variant": "bp_20_500",
+      "snr_full_db": 0.21,
+      "snr_steady_db": 17.13,
+      "lag_ms": 143.0,
+      "signed_ncc": -0.5858,
+      "abs_ncc": 0.5858,
+      "envelope_ncc": 0.9569,
+      "coherence_20_250": 0.6327,
+      "s1s2_match_pct": 62.5,
+      "s1s2_matched_peaks": 10,
+      "s1s2_ref_peaks": 16,
+      "norm_rmse": 1.7816
+    },
+    {
+      "trial": "Nov25_Cardboard_P01_SameDayQuiet",
+      "filter_variant": "bp_25_400",
+      "snr_full_db": 0.18,
+      "snr_steady_db": 16.54,
+      "lag_ms": 143.5,
+      "signed_ncc": -0.5352,
+      "abs_ncc": 0.5352,
+      "envelope_ncc": 0.949,
+      "coherence_20_250": 0.6368,
+      "s1s2_match_pct": 68.8,
+      "s1s2_matched_peaks": 11,
+      "s1s2_ref_peaks": 16,
+      "norm_rmse": 1.7524
+    },
+    {
+      "trial": "Nov25_Cardboard_P01_SameDayQuiet",
+      "filter_variant": "bp_20_250",
+      "snr_full_db": 0.08,
+      "snr_steady_db": 14.59,
+      "lag_ms": 144.0,
+      "signed_ncc": -0.4703,
+      "abs_ncc": 0.4703,
+      "envelope_ncc": 0.8572,
+      "coherence_20_250": 0.6092,
+      "s1s2_match_pct": 93.8,
+      "s1s2_matched_peaks": 15,
+      "s1s2_ref_peaks": 16,
+      "norm_rmse": 1.7148
+    },
+    {
+      "trial": "Nov25_Cardboard_P01_SameDayQuiet",
+      "filter_variant": "bp_20_500_notch50",
+      "snr_full_db": 0.19,
+      "snr_steady_db": 17.48,
+      "lag_ms": 143.0,
+      "signed_ncc": -0.5855,
+      "abs_ncc": 0.5855,
+      "envelope_ncc": 0.9531,
+      "coherence_20_250": 0.6337,
+      "s1s2_match_pct": 56.2,
+      "s1s2_matched_peaks": 9,
+      "s1s2_ref_peaks": 16,
+      "norm_rmse": 1.7821
+    },
+    {
+      "trial": "Nov25_Cardboard_P01_SameDayQuiet",
+      "filter_variant": "bp_notch_spectral",
+      "snr_full_db": 0.12,
+      "snr_steady_db": 22.26,
       "lag_ms": 143.0,
       "signed_ncc": -0.5982,
       "abs_ncc": 0.5982,
