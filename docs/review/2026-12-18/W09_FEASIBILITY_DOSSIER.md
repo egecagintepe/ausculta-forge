@@ -8,13 +8,17 @@
 
 ## 1. Chronological P01 Trial Summary (Preserved Official Verdicts)
 
-| Date | Trial ID / Series | Coupling / Setup | Official Raw Gate | Steady 20–500 Hz SNR | Signed NCC (Raw) | Coherence 20–250 Hz | S1/S2 Match (Official) |
+*Metric definition: "SNR" below is `20·log10(RMS(capture)/RMS(quiet))` computed between two separate recordings—an `(S+N)/N` cross-recording level ratio, not a same-window SNR.*
+
+| Date | Trial ID / Series | Coupling / Setup | Official Raw Gate | Steady 20–500 Hz Level Ratio | Signed NCC (Raw) | Coherence 20–250 Hz | S1/S2 Match (Official) |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **2026-11-25** | `trial_20261125_095717_275ae8` | Cardboard suspended plate + silicone | Exploratory POC | `23.47 dB` | `-0.2456` | `0.6315` | `10/16` (`62.5%` w/ `bp_20_500`) |
-| **2026-12-02** | `trial_20261202_101416_1bcb7c` (`PCG_V2`) | Silicone + plastic sleeve | `INCONCLUSIVE` | `15.48 dB` | `-0.0472` | `0.1585` | `42.9%` raw / `57.1%` bp |
+| **2026-11-25** | `trial_20261125_095717_275ae8` | Cardboard suspended plate + silicone | Exploratory POC | `17.30 dB` (same-day `093843`) / `23.47 dB` (cross-session Dec 02) | `-0.2456` | `0.6315` | `25.0%` raw / `62.5%` (`10/16`) `bp_20_500` |
+| **2026-12-02** | `trial_20261202_101416_1bcb7c` (`PCG_V2`) | Silicone + plastic sleeve | `INCONCLUSIVE` | `15.48 dB` | `-0.0472` | `0.1585` | `42.9%` raw / `57.1%` `bp_20_500` |
 | **2026-12-02** | `trial_20261202_102828_b0fbfb` (Stage B) | Silicone + plastic sleeve | `INCONCLUSIVE` | `12.26 dB` | `0.02345` | `0.3054` | `58.82%` |
-| **2026-12-02** | `stage_d_10repeat` (`N=10` repeats) | Fixed sleeve geometry | Repeatability series | `~11.0 dB` (Rep 1) | `~0.03–0.16` | `~0.29` | `76.47%` mean (`RMS CV 1.59%`) |
-| **2026-12-09** | `trial_20261209_095843_7ccc5f` (`P01`) | Silicone + plastic sleeve, crowded lab | `PHYSICAL_GATE_INCONCLUSIVE` | `-2.63 dB` (`-2.5 dB` full) | `0.00640` | `0.0907` | `58.8%` |
+| **2026-12-02** | `stage_d_10repeat` (`N=10` repeats; Rep 1 shown) | Fixed sleeve geometry | Repeatability series | `11.02 dB` (`bp_20_500`: `11.25 dB`) | `-0.0468` (`bp_20_500`: `-0.3110`) | `0.2871` (`bp_20_500`: `0.2926`) | `76.47%` series mean (`RMS CV 1.59%`, `campaign_state.json`) |
+| **2026-12-09** | `trial_20261209_095843_7ccc5f` (`P01`) | Silicone + plastic sleeve, crowded lab | `PHYSICAL_GATE_INCONCLUSIVE` | `-2.63 dB` (`-2.5 dB` full; invalid under non-stationary noise) | `0.00640` | `0.0907` | `58.8%` |
+
+*(Alignment check on `Dec02_Silicone_PCG_V2`: estimated stimulus cardiac cycle `0.7731 s`; `bp_20_500` `NCC@953.5ms = -0.1906` vs `NCC@180.4ms = -0.0049`, confirming alignment did not skip a stronger `180 ms` beat.)*
 
 ---
 
@@ -36,8 +40,8 @@ After correcting the `match_fraction` → `matched_fraction` schema bug in `tool
 
 ## 3. Root-Cause Limitations & Controlled Semester II Improvement Plan
 
-1. **Why Dec 09 P01 Degraded vs Dec 02:** Crowded-lab `Q01_ON_1` steady noise floor (`0.003185 FS`) was **3.3–4.4× higher** than Dec 02 `Stage A ON` (`0.000722–0.000959 FS`), dropping steady-state SNR to `-2.63 dB`.
-2. **Low-Frequency Attenuation:** Sweep measurements show `-10.5 to -14.2 dB` attenuation below `75 Hz` relative to `100 Hz`, reducing fundamental S1/S2 energy and waveform NCC.
+1. **Why Dec 09 P01 Reported `-2.63 dB`:** Crowded-lab `Q01_ON_1` steady noise floor (`0.003185 FS`, with room speech) was **3.3–4.4× higher** than Dec 02 `Stage A ON` (`0.000722–0.000959 FS`), making the `Q01_ON_1` reference period louder than the P01 period—so the cross-recording `(S+N)/N` estimator is invalid under non-stationary noise and does **not** prove the PCG was below noise.
+2. **Low-Frequency Attenuation (`H1` Estimator):** Dec 09 `H1` sweeps show `-13.01 to -13.17 dB` at `75 Hz` relative to `100 Hz` (Dec 02 official sweeps: `-0.40 to -0.68 dB` at `75 Hz`), reducing fundamental S1/S2 energy on Dec 09.
 3. **Polarity / Phase Distortion:** Negative signed NCC (`-0.2456` Nov 25, `-0.311` Dec 02 Stage D `bp_20_500`) reflects acoustic/electrical phase inversion + tubing dispersion.
 4. **I²S Startup Transient:** Initial `~0.5–0.6 s` transient (`peak ~0.99 FS`) triggers clipping flags unless masked.
 5. **Controlled Improvement Plan (Semester II):**

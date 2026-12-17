@@ -30,7 +30,7 @@ AuscultaForge ekibi, EEE 495 1. Dönem sonunda **çalışan uçtan uca dijital o
 | **W08 Dayanıklılık** | **PASS** (12 dk 0-drop, >30 dk kümülatif, toparlanma) | **FAIL** (Kesintisiz 30 dk) | İlk oturum `1.111,063 sn`'de `25` gap + `1` CRC ile durdu; ham kanıt korundu. |
 | **W08 Osiloskop** | **PASS** (`BCLK`, `WS`, `64×` oran) | **INCONCLUSIVE / NOT_MEASURED** | Aktif WS gerilim aşımı (`-2,30..+4,93 V`) prob/toprak belirsizliği; akustik E2E gecikme ölçülmedi. |
 | **W09 P01 PCG** | **PARTIAL / INCONCLUSIVE** | **FAIL** (Resmi kapı) | Fiziksel aktarım ve S1/S2 ritmi gözlendi (`%58,8–%75`); resmi `NCC ≥ 0,35` kapısı sağlanamadı. |
-| **W10 Analog Karşılaştırma** | **DEFERRED (Dönem II)** | **NOT_EXECUTED** | `KECG2740PBJ` gecikmesi nedeniyle danışman onayıyla Dönem II'ye ertelendi (onay teyidi gerekli). |
+| **W10 Analog Karşılaştırma** | **DEFERRED (Dönem II)** | **NOT_EXECUTED** | `Kingstate KECG2740PBJ` parçaları ulaştı; Dönem II'ye erteleme danışmanla sözlü görüşüldü, 18 Aralık'ta yazılı onay (`DEC-01`) isteniyor. |
 | **W11 Temas Kaybı** | **PASS** (Fiziksel `%32,3` düşüş + 0 CRC) | **INCONCLUSIVE** (Otomatik dedektör) | Kalabalık gürültü ve geri sayım senkron kayması (`~1–2 sn`) nedeniyle dedektör penceresi kaçırdı. |
 | **Ek AI Araştırması** | **TAMAMLANDI (Araştırma)** | **NO CLINICAL CLAIM** | `HeartClean` 4 sn `\|NCC\|` artırdı; `HeartQC` ve `AST Seed 51` gürültülü donanımda alan kayması gösterdi. |
 

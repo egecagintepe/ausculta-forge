@@ -2,7 +2,7 @@
 
 1. **Module A — Rigid Coupler & Analogue Comparison (Weeks 1–4):**
    - Replace experimental plastic-bag sleeve with a rigid O-ring-sealed 3D-printed coupler (`INMP441` concentric with chestpiece tubing) and controlled mounting load to recover `<75 Hz` response.
-   - Build `Kingstate KECG2740PBJ` + `MCP6022` analogue front end (deferred from W10) and execute `N=10` paired alternating `INMP441` vs `KECG2740PBJ` phantom trials in a quiet enclosure.
+   - Build `Kingstate KECG2740PBJ` + `MCP6022` analogue front end (parts received; deferral to EEE 496 discussed verbally with the advisor, written confirmation requested on 18 Dec under `DEC-01`) and execute `N=10` paired alternating `INMP441` vs `KECG2740PBJ` phantom trials in a quiet enclosure.
    - Measure calibrated acoustic sensitivity / `H1(f)` electrical reference.
 2. **Module B — PCB Hardening, Differential Latency & 30-min Streaming (Weeks 2–6):**
    - Move from breadboard jumpers to a soldered prototype PCB (eliminating jumper intermittency and probe-ground ringing).

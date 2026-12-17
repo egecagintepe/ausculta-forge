@@ -33,10 +33,16 @@ Module A/B/C measurable requirements are consolidated in `REQUIREMENTS_TRACEABIL
 ---
 
 ## 2. Software Verification Status (Phase 4 & Final Review)
-- **Python Core Suite (`.venv`):** `669 passed, 8 skipped, 0 failed` (`--ignore=research/ml/tests/test_pipeline.py`), including `test_s1_s2_and_sweep_analysis.py` (`3 passed`), `test_g3_firmware_compat.py` (`1 passed`), and `test_research_ai_integration.py` (dependency-aware graceful fallback verified). Targeted hardware/analysis suite: `43 passed, 4 skipped, 0 failed`.
+- **Python Core Suite (`.venv`):** `671 passed, 8 skipped, 0 failed` (`--ignore=research/ml/tests/test_pipeline.py`), including `test_s1_s2_and_sweep_analysis.py` (`4 passed`), `test_g3_firmware_compat.py` (`1 passed`), and `test_research_ai_integration.py` (dependency-aware graceful fallback verified).
 - **ML Pipeline Suite (`.venv_ml`):** `research/ml/tests/test_pipeline.py` (`4 passed`).
-- **Frontend Unit/Contract Suite (`software/frontend`):** `npm test -- --run` (`PASS`, exit code 0 — covers waveform/spectrogram math, audio playback lifecycle, biquad DSP transfer functions, UX stabilization, and AI UI contract).
+- **Frontend Unit/Contract Suite (`software/frontend`):** `npm.cmd run lint; npm.cmd test; npm.cmd run build` (`PASS`, `vite build` clean).
 - **Backend API Offline Demo (`run_offline_desktop_demo.py` -> `DEMO_EXECUTION_EVIDENCE.json`):** `PASS` (`40058_AV.wav` & `Nov25_Cardboard_P01` upload `200`, `20–500 Hz` + `50 Hz notch` filter toggle `200`, stream/record `200`, `analysis-summary` `200`, `manifest` export `200`, AI disabled fallback `403`).
-- **Live Visual Desktop GUI Verification (`http://127.0.0.1:3000/`):** **BLOCKED / PENDING** — Both FastAPI (`127.0.0.1:8000`) and Vite (`127.0.0.1:3000`, `VITE v6.4.3`) launched cleanly, but automated browser inspection could not attach (`Chrome DevToolsActivePort` ENOENT; Playwright not installed). Backend API validation is **not** conflated with live visual GUI verification; interactive visual check should be performed directly in Chrome before Friday's demo.
+- **Live Visual Desktop GUI Verification (`http://127.0.0.1:3000/`):** **PENDING (Manual Verification by Ege)** — Backend API offline demo (`DEMO_EXECUTION_EVIDENCE.json`: `PASS`) is **not** conflated with GUI visual verification. Manual GUI checklist (`.\scripts\dev.ps1` + 8-step screenshot check) is in `DEMO_RUNBOOK.md` §1B.
+- **17 December 2026 Advisor-Safe Corrections:**
+  - `CANONICAL_PROTOCOL_SPEC.md`: corrected Profile B flags (`0x0081` I²S, `0x00A1` G1 synthetic; `0x10`/`0x40` not set in `g1.c`), 40 B header + int32 payload + CRC-32 (`1,068 B`), `g1.c` timestamping, `session.py` error states, and `B-OPEN-01`.
+  - Sweep `H1(f) = |Pxy/Pxx|` estimator added (`γ² ≥ 0.5` & excited bins only; Dec 02 `75 Hz: -0.40..-0.68 dB`, peak `208.01 Hz`; Dec 09 `75 Hz: -13.01..-13.17 dB`, peak `161.13 Hz`; `alignment_delay_ms` ~680–695 ms on Sweep 1 reflects programmatic `winsound` cold-start latency, not manual start).
+  - SNR metric defined explicitly as `(S+N)/N` cross-recording level ratio (`Nov25` same-day `17.30 dB` added alongside `23.47 dB` cross-session).
+  - AI wording corrected (`HeartClean` improved `|NCC|` in 7/9 windows; `AST parity` test in `.venv_ml`: `2 failed, 2 passed, 7 deselected`, so physical AST scores are not interpretable).
+  - Matrix column renamed to `Team_Proposed_Academic_Status` with row-specific rules (`W06-B-TIMESTAMP` cites `w06_timestamp_continuity_audit.json`).
 - **Cleanliness:** Private WAVs, incidental room speech, and `auscultaforge_research_models_v1` weights (`research_models/`, `.venv_ml/`) are `.gitignore`d and excluded from GitHub.
 - **Pending Sign-Offs:** Module B (Ozan) & Module C (Ege) protocol sign-off (`CANONICAL_PROTOCOL_SPEC.md`: `PENDING`) and Advisor Decisions `DEC-01..DEC-07` (`ADVISOR_DECISIONS_REQUIRED.md`: `PENDING`).

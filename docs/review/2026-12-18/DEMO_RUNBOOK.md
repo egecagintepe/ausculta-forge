@@ -10,7 +10,19 @@
    ```powershell
    .\.venv\Scripts\python.exe -c "import sys; sys.path.insert(0, 'software'); from pcg_app.app import create_app; a = create_app(); print('FastAPI app OK:', len(a.routes), 'routes')"
    ```
-2. Confirm frontend production build or unit suite (`software/frontend`): `npm test -- --run`.
+2. Confirm frontend TypeScript/unit suite (`software/frontend`): `npm.cmd test` (runs the `tsx` regression chain; `-- --run` is a Vitest flag not used here) and `npm.cmd run lint; npm.cmd run build`.
+
+---
+
+## 1B. Manual GUI Verification Checklist (Run by Ege)
+1. Launch `.\scripts\dev.ps1`.
+2. Load `40058_AV.wav` and `Nov25_Cardboard_P01`.
+3. Check the waveform, spectrogram and playback.
+4. Toggle bandpass `20–500 Hz` and the `50 Hz` notch.
+5. Record and stop, then confirm the session appears in the library.
+6. Export the manifest.
+7. Open the Research AI panel and confirm it shows `"disabled"`.
+8. Take one screenshot per step, with no private speech audio.
 
 ---
 
