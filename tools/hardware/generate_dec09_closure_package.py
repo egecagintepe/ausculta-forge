@@ -63,8 +63,8 @@ def _generate_figures(dsp: dict[str, Any], ai: dict[str, Any], timeline: dict[st
         fig, ax = plt.subplots(figsize=(10, 5))
         for s in sweeps:
             pts = s["freq_points"]
-            freqs = [int(k) for k, v in pts.items() if v.get("rel_db_vs_100hz") is not None]
-            vals = [pts[str(k)]["rel_db_vs_100hz"] for k in freqs]
+            freqs = [int(k) for k, v in pts.items() if v.get("rel_db_vs_100hz_h1") is not None]
+            vals = [pts[str(k)]["rel_db_vs_100hz_h1"] for k in freqs]
             ls = "--" if "Dec02" in s["label"] else "-"
             ax.semilogx(freqs, vals, marker="o", linestyle=ls, label=s["label"])
         ax.axhline(-3.0, color="gray", linestyle=":", label="-3 dB ref")
@@ -189,73 +189,101 @@ def _update_w01_w12_matrix() -> dict[str, int]:
 
         if wk in ("W01", "W02", "W03", "W04"):
             if strict_status == "PARTIAL":
-                acad_status = "ACADEMIC_PASS_WITH_DOC_RECONCILIATION"
-                dec09_note = "Execution & engineering work completed in W01-W04; attribution reconciled"
+                acad_status = "PROPOSED_PENDING_DEC07"
+                dec09_note = "Execution & engineering work completed in W01-W04; attribution pending DEC-07 confirmation"
         elif wk == "W05":
             evidence_class = "PHYSICAL_EVIDENCE"
-            if "NOISE" in rid or "QUIET" in rid or "PSD" in rid:
-                acad_status = "ACADEMIC_PASS"
-                dec09_note = "Dec 02 clean QUIET_V3 + OFF/ON & Dec 09 3x30s OFF/ON (with crowded-lab speech contamination note)"
+            if rid == "W05-A-NOISE":
+                acad_status = "PARTIAL_DIGITAL_ONLY_ANALOGUE_DEFERRED"
+                dec09_note = "Digital INMP441 quiet floor measured (Dec 02/09); analogue shorted-input deferred to Semester II (DEC-01)"
+            elif "NOISE" in rid or "QUIET" in rid or "PSD" in rid:
+                acad_status = "PROPOSED_ACADEMIC_PASS"
+                dec09_note = "Dec 02 clean QUIET_V3 + OFF/ON & Dec 09 3x30s OFF/ON (crowded-lab speech contamination note)"
         elif wk == "W06":
-            evidence_class = "PHYSICAL_EVIDENCE"
-            acad_status = "ACADEMIC_PARTIAL_RELATIVE_ONLY"
-            dec09_note = "Relative sweep gain & bandwidth measured; electrical H1(f) & analog SPL unmeasured"
+            if rid.startswith("W06-A-"):
+                evidence_class = "PHYSICAL_EVIDENCE"
+                acad_status = "PARTIAL_RELATIVE_ONLY"
+                dec09_note = "Relative sweep gain & bandwidth measured; electrical H1(f) & analog SPL unmeasured"
+            elif rid == "W06-B-TIMESTAMP":
+                evidence_class = "PHYSICAL_EVIDENCE"
+                acad_status = "PARTIAL_AGGREGATE_AUDIT_ONLY"
+                r["Evidence file / Git commit / session ID"] = "docs/lab/2026-12-02/w06_timestamp_continuity_audit.json"
+                r["Actual implementation state"] = "23 sessions audited: mean frame delta 5.3333 ms, 0 seq/ts faults (aggregate endpoints only)"
+                r["Missing evidence"] = "Raw per-frame timestamp array logging (only aggregate endpoints persisted)"
+                dec09_note = "Cited w06_timestamp_continuity_audit.json (23 sessions, 5.3333 ms delta, 0 seq/ts faults)"
         elif wk == "W07":
             evidence_class = "PHYSICAL_EVIDENCE"
-            acad_status = "ACADEMIC_PASS"
+            if strict_status in ("VERIFIED_PASS", "PARTIAL"):
+                acad_status = "PROPOSED_ACADEMIC_PASS"
             dec09_note = "Silicone phantom + 12-ohm exciter + PAM8403 + stethoscope coupling demonstrated"
         elif wk == "W08":
-            if "ENDUR" in rid or "30" in rid or "USB" in rid or "THROUGHPUT" in rid:
+            if rid == "W08-B-ENDURANCE" or "ENDUR" in rid or "30" in rid or "USB" in rid or "THROUGHPUT" in rid:
                 evidence_class = "PHYSICAL_EVIDENCE"
-                acad_status = "ACADEMIC_PASS_SUBCRITERIA"
                 strict_status = "PARTIAL"
-                dec09_note = "Combined >30.50 min (2 sessions), 12-min zero-loss PASS, post-error recovery PASS, ~0.0073% loss; uninterrupted 30-min FAIL"
+                r["Status"] = "PARTIAL"
+                r["Actual implementation state"] = "Dec 09 G3: 12-min zero-loss PASS (34.56M), 30.50-min cumulative (2 sessions, 0.00729% loss); uninterrupted 30-min FAIL at 1,111.063s"
+                r["Physical verification state"] = "Executed physically on Dec 09 (G3 1.2.0)"
+                r["Actual execution date"] = "2026-12-09"
+                r["Missing evidence"] = "Uninterrupted 30-min zero-loss endurance (deferred to Semester II hardening)"
+                acad_status = "PARTIAL_SUBCRITERIA_PENDING_DEC02"
+                dec09_note = "Combined >30.50 min (2 sessions), 12-min zero-loss PASS, post-error recovery PASS; uninterrupted 30-min FAIL"
             elif "LATENCY" in rid or "DELAY" in rid:
                 evidence_class = "THEORETICAL_PLUS_PARTIAL_SCOPE"
                 acad_status = "INCONCLUSIVE_NOT_MEASURED"
                 dec09_note = "BCLK 3.07-3.08 MHz & WS 47.994-48.008 kHz PASS; acoustic E2E latency NOT_MEASURED"
         elif wk == "W09":
             evidence_class = "PHYSICAL_EVIDENCE"
-            acad_status = "ACADEMIC_PARTIAL_PHYSICAL_INCONCLUSIVE"
+            acad_status = "PARTIAL_PHYSICAL_INCONCLUSIVE"
             dec09_note = "Physical PCG transmission demonstrated (Dec 02 SNR 15.48 dB); strict NCC/Coherence/S1-S2 gates not yet passed"
         elif wk == "W10":
-            evidence_class = "SIMULATION_AND_PHYSICAL_HYBRID"
-            acad_status = "ACADEMIC_PASS_WITH_AI_LIMITATIONS"
-            dec09_note = "Classical DSP + HeartQC/HeartClean/HeartSeg/AST Seed 51 evaluated on physical WAVs; domain shift documented"
+            if rid == "W10-A-COMPARE":
+                evidence_class = "DEFERRED"
+                acad_status = "DEFERRED_TO_SEMESTER_II_PENDING_DEC01"
+                dec09_note = "KECG2740PBJ parts received; analogue comparison deferred verbally to Semester II (pending Dec 18 DEC-01)"
+            elif rid.startswith("W10-C-"):
+                evidence_class = "SIMULATION_AND_PHYSICAL_HYBRID"
+                acad_status = "PARTIAL_WITH_AI_LIMITATIONS"
+                dec09_note = "Classical DSP + HeartQC/HeartClean/HeartSeg/AST Seed 51 evaluated on physical WAVs; domain shift documented"
+            else:
+                evidence_class = "PHYSICAL_EVIDENCE"
+                acad_status = "PARTIAL_DIGITAL_BASELINE_ONLY"
+                dec09_note = "INMP441 digital baseline established; analogue transducer comparison pending DEC-01"
 
         # Reconcile specific obsolete NOT_EXECUTED / PLANNED original rows against Dec 02 & Dec 09 evidence
         if rid == "W08-A-SWEEP":
             strict_status = "PARTIAL"
             r["Status"] = "PARTIAL"
-            r["Actual implementation state"] = "3x Dec02 sweeps (coh 0.391-0.409) + 3x Dec09 sweeps (coh 0.224-0.338); relative |H(f)| only"
+            r["Actual implementation state"] = "3x Dec02 sweeps (coh 0.391-0.409) + 3x Dec09 sweeps (coh 0.224-0.338); relative H1(f) only"
             r["Physical verification state"] = "Executed physically on Dec 02 & Dec 09 (relative end-to-end 20-500 Hz)"
             r["Missing evidence"] = "Electrical H1(f) reference and calibrated acoustic SPL"
             r["Recommended action"] = "Obtain Dec 18 advisor confirmation on relative sweep (DEC-04); measure H1(f) in Semester II"
             r["Actual execution date"] = "2026-12-02; 2026-12-09"
             evidence_class = "PHYSICAL_EVIDENCE"
-            acad_status = "ACADEMIC_PARTIAL_RELATIVE_ONLY"
+            acad_status = "PARTIAL_RELATIVE_ONLY"
             dec09_note = "Relative end-to-end 20-500 Hz sweeps executed; electrical H1(f) and calibrated SPL missing"
         elif rid in ("W11-A-TEN", "W11-A-SPREAD"):
             strict_status = "VERIFIED_PASS"
             r["Status"] = "VERIFIED_PASS"
             r["Actual implementation state"] = "Dec 02 Stage D N=10 repeats: RMS CV 1.59%, mean S1/S2 agreement 76.47%"
             r["Physical verification state"] = "Executed physically on Dec 02 (10 valid Stage D repeats on silicone phantom)"
+            r["Documentation state"] = "Documented in W11_A_repeatability-test.md"
             r["Missing evidence"] = "None for 10-repeat amplitude stability; rigid coupler planned for Semester II"
             r["Recommended action"] = "Retain Dec 02 Stage D repeatability evidence and W11_A_repeatability-test.md"
             r["Actual execution date"] = "2026-12-02"
             evidence_class = "PHYSICAL_EVIDENCE"
-            acad_status = "ACADEMIC_PASS"
+            acad_status = "PROPOSED_ACADEMIC_PASS"
             dec09_note = "Reconciled with Dec 02 Stage D 10-repeat series (W11_A_repeatability-test.md)"
         elif rid in ("W11-B-STRESS", "W11-B-FAILURE"):
             strict_status = "VERIFIED_PASS"
             r["Status"] = "VERIFIED_PASS"
             r["Actual implementation state"] = "Dec 09 G2 USB backpressure (0/20/100/500 ms + recovery) & G3 post-error recovery PASS"
             r["Physical verification state"] = "Executed physically on Dec 09 (G2 USB backpressure + G3 post-error recovery)"
+            r["Documentation state"] = "Documented in g2_usb_stress.json and DEC09_FINAL_REPORT_TR.md"
             r["Missing evidence"] = "Uninterrupted 30-min zero-loss endurance (Attempt 1 stopped at 1,111.063s; 12-min PASS)"
             r["Recommended action"] = "Retain Dec 09 stress/recovery logs; harden 30-min streaming in Semester II"
             r["Actual execution date"] = "2026-12-09"
             evidence_class = "PHYSICAL_EVIDENCE"
-            acad_status = "ACADEMIC_PASS"
+            acad_status = "PROPOSED_ACADEMIC_PASS"
             dec09_note = "USB stress & error recovery physically verified; 30-min uninterrupted endurance remains technical limitation"
         elif rid == "W12-A-LEVEL":
             strict_status = "PARTIAL"
@@ -266,16 +294,16 @@ def _update_w01_w12_matrix() -> dict[str, int]:
             r["Recommended action"] = "Retain natural OFF/ON 50 Hz PSD tables; schedule controlled injection only if required"
             r["Actual execution date"] = "2026-12-02; 2026-12-09"
             evidence_class = "PHYSICAL_EVIDENCE"
-            acad_status = "ACADEMIC_PASS"
+            acad_status = "PARTIAL_NATURAL_MAINS_ONLY"
             dec09_note = "Natural OFF/ON mains harmonics measured; controlled mains injection NOT_EXECUTED"
         elif rid == "W12-B-FREEZE":
             strict_status = "PARTIAL"
             r["Status"] = "PARTIAL"
-            r["Actual implementation state"] = "Canonical protocol spec documented (1068 B/frame, CRC, seq, us timestamp); B/C sign-off PENDING"
+            r["Actual implementation state"] = "Canonical protocol spec documented (1068 B/frame, CRC-32, seq, us timestamp); B/C sign-off PENDING"
             r["Physical verification state"] = "Verified in G2 1.1.0 & G3 1.2.0 physical captures"
             r["Missing evidence"] = "Module B (Ozan) and Module C (Ege) protocol sign-off"
             r["Recommended action"] = "Obtain B/C sign-off on CANONICAL_PROTOCOL_SPEC.md"
-            r["Actual execution date"] = "2026-12-15"
+            r["Actual execution date"] = "PENDING (doc drafted 2026-12-15, revised 2026-12-17)"
             evidence_class = "DOCUMENTATION"
             acad_status = "PARTIAL_PENDING_SIGNOFF"
             dec09_note = "Protocol spec complete in CANONICAL_PROTOCOL_SPEC.md; Module B & C sign-off pending"
@@ -288,28 +316,33 @@ def _update_w01_w12_matrix() -> dict[str, int]:
             r["Recommended action"] = "Retain N=16 confusion matrix; recalibrate contact-loss detector in Semester II"
             r["Actual execution date"] = "2026-12-02; 2026-12-09"
             evidence_class = "SIMULATION_AND_PHYSICAL_HYBRID"
-            acad_status = "ACADEMIC_PARTIAL_DIGITAL_ONLY"
+            acad_status = "PARTIAL_DIGITAL_ONLY"
             dec09_note = "Digital injection per-class rates verified; physical contact-loss automated detector INCONCLUSIVE"
+
+        # Enforce hard rule: if Strict_Engineering_Status is non-passing gate, proposed academic status must NOT contain PASS
+        if strict_status in ("NOT_EXECUTED", "PLANNED", "BLOCKED", "REQUIRES_SCOPE_RECONCILIATION", "REQUIRES_ADVISOR_DECISION"):
+            if "PASS" in acad_status:
+                acad_status = f"PENDING_{strict_status}"
 
         r_new = dict(r)
         r_new["Strict_Engineering_Status"] = strict_status
-        r_new["Academic_Subcriteria_Status"] = acad_status
+        r_new["Team_Proposed_Academic_Status"] = acad_status
         r_new["Evidence_Classification"] = evidence_class
         r_new["Dec09_Closure_Note"] = dec09_note
         out_rows.append(r_new)
         counts[acad_status] = counts.get(acad_status, 0) + 1
 
-    # Add explicit W11 & W12 December 9 closure rows
+    # Add explicit W11 & W12 December 9 closure rows (values & source files cited directly from manifests)
     extra_rows = [
-        ("W11-ENDUR-CUMULATIVE", "W11", "Accumulate >30 min physical G3 capture", "Dec 09 Lab Directive", "B / Ozan + C / Ege", ">30 min total WAV", "PASS", "30.50 min (87,828,224 samples) across 2 sessions", "PHYSICAL_EVIDENCE", "PASS", "ACADEMIC_PASS", "Two separate sessions (18.5 min + 12 min); NOT uninterrupted 30 min"),
-        ("W11-ENDUR-12MIN-ZEROLOSS", "W11", "12-min uninterrupted zero-loss G3 capture", "Dec 09 Lab Directive", "B / Ozan + C / Ege", "0 CRC, 0 gaps over 12 min", "PASS", "34,560,000 samples, 135,000 frames, 0 CRC, 0 gaps", "PHYSICAL_EVIDENCE", "PASS", "ACADEMIC_PASS", "g3_endurance_part2_12min PASSED"),
-        ("W11-ENDUR-30MIN-UNINT", "W11", "30-min uninterrupted zero-loss G3 capture", "Original W11 Endurance Gate", "B / Ozan + C / Ege", "86,400,000 samples uninterrupted", "FAIL", "Aborted at 1,111.063s (25 gaps, 1 CRC seq 208104)", "PHYSICAL_EVIDENCE", "FAIL", "PHYSICAL_FAIL_PRESERVED", "Technical limitation documented; raw WAV preserved"),
-        ("W11-SCOPE-CLOCKS", "W11", "Oscilloscope I2S BCLK/WS frequency & 64x ratio", "Dec 09 Lab Directive", "B / Ozan + A / Kaan", "BCLK~3.072 MHz, WS~48 kHz", "PASS", "BCLK 3.07-3.08 MHz, WS 47.994-48.008 kHz (64x)", "PHYSICAL_EVIDENCE", "PASS", "ACADEMIC_PASS", "Voltage overshoot (-2.30..4.93 V) INCONCLUSIVE; E2E latency NOT_MEASURED"),
-        ("W11-CONTACT-LOSS-PHYS", "W11", "Physical contact-loss capture & RMS drop", "Dec 09 Lab Directive", "A / Kaan + C / Ege", "0 CRC, observable RMS drop", "PARTIAL", "0 CRC, 0 drops; 32.3% RMS drop (0.002772->0.001876)", "PHYSICAL_EVIDENCE", "PARTIAL", "ACADEMIC_PASS_DETECTOR_INCONCLUSIVE", "Physical energy drop observed; automated detector & countdown sync INCONCLUSIVE"),
-        ("W12-50HZ-INTERFERENCE", "W12", "50 Hz spectral interference analysis from OFF/ON", "Dec 09 Lab Directive", "A / Kaan + C / Ege", "Quantify 50/100/150 Hz prominence", "PASS", "Dec02 ON +13.8..15.4 dB @50Hz; Dec09 ON +17.1..20.7 dB @50Hz", "PHYSICAL_EVIDENCE", "PASS", "ACADEMIC_PASS", "Derived from real OFF/ON captures; controlled mains injection NOT_EXECUTED"),
+        ("W11-ENDUR-CUMULATIVE", "W11", "Accumulate >30 min physical G3 capture", "Dec 09 Lab Directive", "B / Ozan + C / Ege", ">30 min total WAV", "PASS", "30.50 min (87,828,224 samples) across 2 sessions", "g3_endurance/endurance_manifest.json; g3_endurance_part2_12min/endurance_manifest.json", "PHYSICAL_EVIDENCE", "PASS", "PROPOSED_ACADEMIC_PASS_PENDING_DEC02", "Two separate sessions (18.5 min + 12 min); NOT uninterrupted 30 min"),
+        ("W11-ENDUR-12MIN-ZEROLOSS", "W11", "12-min uninterrupted zero-loss G3 capture", "Dec 09 Lab Directive", "B / Ozan + C / Ege", "0 CRC, 0 gaps over 12 min", "PASS", "34,560,000 samples, 135,000 frames, 0 CRC, 0 gaps", "g3_endurance_part2_12min/endurance_manifest.json", "PHYSICAL_EVIDENCE", "PASS", "PROPOSED_ACADEMIC_PASS", "g3_endurance_part2_12min PASSED"),
+        ("W11-ENDUR-30MIN-UNINT", "W11", "30-min uninterrupted zero-loss G3 capture", "Original W11 Endurance Gate", "B / Ozan + C / Ege", "86,400,000 samples uninterrupted", "FAIL", "Aborted at 1,111.063s (25 gaps, 1 CRC seq 208104)", "g3_endurance/endurance_manifest.json", "PHYSICAL_EVIDENCE", "FAIL", "PHYSICAL_FAIL_PRESERVED", "Technical limitation documented; raw WAV preserved"),
+        ("W11-SCOPE-CLOCKS", "W11", "Oscilloscope I2S BCLK/WS frequency & 64x ratio", "Dec 09 Lab Directive", "B / Ozan + A / Kaan", "BCLK~3.072 MHz, WS~48 kHz", "PASS", "BCLK 3.07-3.08 MHz, WS 47.994-48.008 kHz (64x)", "oscilloscope_measurements.json", "PHYSICAL_EVIDENCE", "PASS", "PROPOSED_ACADEMIC_PASS", "Voltage overshoot (-2.30..4.93 V) INCONCLUSIVE; E2E latency NOT_MEASURED"),
+        ("W11-CONTACT-LOSS-PHYS", "W11", "Physical contact-loss capture & RMS drop", "Dec 09 Lab Directive", "A / Kaan + C / Ege", "0 CRC, observable RMS amplitude drop", "PARTIAL", "0 CRC, 0 drops; 32.3% RMS amplitude drop (0.002772->0.001876; squared-RMS ~54.2%)", "contact_loss_real/contact_loss_report.json", "PHYSICAL_EVIDENCE", "PARTIAL", "PARTIAL_DETECTOR_INCONCLUSIVE", "Physical RMS amplitude drop observed; automated detector & countdown sync INCONCLUSIVE"),
+        ("W12-50HZ-INTERFERENCE", "W12", "50 Hz spectral interference analysis from OFF/ON", "Dec 09 Lab Directive", "A / Kaan + C / Ege", "Quantify 50/100/150 Hz prominence", "PASS", "Dec02 ON +13.79..+15.39 dB @50Hz; Dec09 ON +17.07..+20.74 dB @50Hz", "docs/lab/2026-12-09/reports/w05_w12_noise_50hz_table.csv", "PHYSICAL_EVIDENCE", "PASS", "PROPOSED_ACADEMIC_PASS", "Derived from real OFF/ON captures; controlled mains injection NOT_EXECUTED"),
     ]
     base_cols = list(out_rows[0].keys())
-    for rid, wk, wording, src, owner, crit, st, impl, eclass, s_st, a_st, note in extra_rows:
+    for rid, wk, wording, src, owner, crit, st, impl, ev_src, eclass, s_st, a_st, note in extra_rows:
         row_d = {c: "—" for c in base_cols}
         row_d.update({
             "Requirement ID": rid,
@@ -320,9 +353,10 @@ def _update_w01_w12_matrix() -> dict[str, int]:
             "Acceptance criterion": crit,
             "Status": st,
             "Actual implementation state": impl,
+            "Evidence file / Git commit / session ID": ev_src,
             "Actual execution date": "2026-12-09",
             "Strict_Engineering_Status": s_st,
-            "Academic_Subcriteria_Status": a_st,
+            "Team_Proposed_Academic_Status": a_st,
             "Evidence_Classification": eclass,
             "Dec09_Closure_Note": note,
         })
