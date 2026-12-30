@@ -27,7 +27,22 @@ experiments/final_ingestion_2026-12-30/
 
 ---
 
-## 2. Doğrulama Komutları (Dosyalar Geldiğinde)
+## 2. Tek Komutla Otomatik İçe Alma ve Doğrulama (Önerilen)
+
+```powershell
+.\.venv\Scripts\python.exe tools\hardware\ingest_final_evidence_zip.py --zip <paket.zip>
+```
+
+Bu komut:
+- ZIP arşivini zip-slip korumalı olarak `experiments\final_ingestion_2026-12-30\` altına açar (var olan dolu klasörün üzerine sessizce yazmaz; gerekirse `--fresh` ekle).
+- Her dosya için `sha256_manifest.json` üretir.
+- `"synthetic": true` / `"not_real_lab_data": true` (veya `synthetic/` yolu altındaki) dosyaları **`REJECTED_SYNTHETIC`** olarak işaretler ve gerçek kanıt saymaz.
+- `"contains_potential_room_speech": true` / `"privacy_flagged": true` dosyalarını **`PRIVACY_EXCLUDED_FROM_GITHUB`** olarak raporlar.
+- Deney 06, 07–08, 11, 12, 13 doğrulayıcılarını otomatik çalıştırıp `INGESTION_VERIFICATION_REPORT.json` ve `INGESTION_VERIFICATION_REPORT.md` dosyalarını üretir.
+
+---
+
+## 3. Tekil Doğrulama Komutları (İsteğe Bağlı)
 
 ```powershell
 # 1. Deney 12 — Tek oturum 30 dk kesintisiz endurance manifest doğrulaması
@@ -55,7 +70,7 @@ experiments/final_ingestion_2026-12-30/
 
 ---
 
-## 3. Kapanış Öncesi Kontrol Listesi
+## 4. Kapanış Öncesi Kontrol Listesi
 
 - [ ] `validate_endurance_manifest.py` → `valid: true`, `samples_received: 86400000`, `frames_received: 337500`, `sequence_gaps: 0`, `crc_errors: 0`, `duplicate_frames: 0`.
 - [ ] `analyze_mains_layouts.py` → 3 düzen de `COMPUTED`, `notch_enabled: false`.
