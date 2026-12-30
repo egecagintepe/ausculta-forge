@@ -195,6 +195,7 @@ def _analyze_sweep_transfer(cap_wav: Path, ref_wav: Path, label: str) -> dict[st
         )
     return {
         "label": label,
+        "reference_label": "Relative to 100 Hz",
         "alignment_delay_ms": round(float(align["delay_ms"]), 2),
         "aligned_capture_window_s": aligned_window_s,
         "pxx_excitation_threshold": pxx_thresh,

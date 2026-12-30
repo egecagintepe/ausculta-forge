@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import queue
 import shutil
 import sys
 import threading
@@ -226,39 +227,71 @@ def run_endurance_session(
     }
     started_at = time.monotonic()
     samples_written = 0
+    max_host_read_stall_ms = 0.0
     if not simulate and (not port or port.upper() in {"SIMULATED", "SIMULATED_ESP32_S3", "LOOPBACK"}):
         report.update(mode="BLOCKED", status="FAILED", error="A physical serial port is required.")
     elif shutil.disk_usage(output_dir).free < target_samples * 3 + 65536:
         report.update(mode="BLOCKED", status="FAILED", error="Insufficient space for the requested WAV.")
     else:
+        write_q: queue.Queue[np.ndarray | None] = queue.Queue(maxsize=256)
+        writer_errors: list[str] = []
+        last_enqueue_ns = [time.perf_counter_ns()]
+
         try:
             with wav_path.open("xb") as file, wave.open(file, "wb") as wav:
                 wav.setparams((1, 3, sample_rate_hz, 0, "NONE", "not compressed"))
 
-                def append(samples: np.ndarray) -> None:
+                def _writer_loop() -> None:
                     nonlocal samples_written
-                    _write_pcm24(wav, samples)
-                    samples_written += len(samples)
-                    if progress_callback and (samples_written >= target_samples or samples_written // 256 % 188 == 0):
-                        progress_callback({
-                            "frames_received": samples_written // FRAME_SAMPLES,
-                            "total_expected_frames": target_frames,
-                            "samples_received": samples_written, "target_samples": target_samples,
-                            "elapsed_s": round(time.monotonic() - started_at, 2),
-                        })
+                    try:
+                        while True:
+                            item = write_q.get()
+                            if item is None:
+                                break
+                            _write_pcm24(wav, item)
+                            samples_written += len(item)
+                            if progress_callback and (samples_written >= target_samples or samples_written // 256 % 188 == 0):
+                                progress_callback({
+                                    "frames_received": samples_written // FRAME_SAMPLES,
+                                    "total_expected_frames": target_frames,
+                                    "samples_received": samples_written, "target_samples": target_samples,
+                                    "elapsed_s": round(time.monotonic() - started_at, 2),
+                                })
+                    except Exception as exc:
+                        writer_errors.append(str(exc))
 
-                if simulate:
-                    report["mode"] = "SIMULATED_ACCELERATED" if accelerated else "SIMULATED"
-                    chunk = FRAME_SAMPLES * (188 if accelerated else 10)
-                    for start in range(0, target_samples, chunk):
-                        t = np.arange(start, min(start + chunk, target_samples)) / sample_rate_hz
-                        signal = 0.25 * np.sin(2 * np.pi * 120 * t) + 0.10 * np.sin(2 * np.pi * 240 * t)
-                        append(np.rint(signal * 8388608).astype(np.int32))
-                        if not accelerated:
-                            time.sleep(len(t) / sample_rate_hz)
-                    report.update(status="PASSED", sequence_gaps=0, crc_errors=0, frames_received=target_frames)
-                else:
-                    report.update(capture_wire_session(port, target_samples, on_packet=lambda p: append(p.raw_samples)))
+                writer_thread = threading.Thread(target=_writer_loop, daemon=True)
+                writer_thread.start()
+
+                def append(samples: np.ndarray) -> None:
+                    nonlocal max_host_read_stall_ms
+                    t_enq0 = time.perf_counter_ns()
+                    if writer_errors:
+                        raise RuntimeError(f"Background writer failed: {writer_errors[0]}")
+                    write_q.put(np.asarray(samples, dtype=np.int32), timeout=5.0)
+                    stall_ms = (time.perf_counter_ns() - t_enq0) / 1_000_000.0
+                    if stall_ms > max_host_read_stall_ms:
+                        max_host_read_stall_ms = stall_ms
+                    last_enqueue_ns[0] = t_enq0
+
+                try:
+                    if simulate:
+                        report["mode"] = "SIMULATED_ACCELERATED" if accelerated else "SIMULATED"
+                        chunk = FRAME_SAMPLES * (188 if accelerated else 10)
+                        for start in range(0, target_samples, chunk):
+                            t = np.arange(start, min(start + chunk, target_samples)) / sample_rate_hz
+                            signal = 0.25 * np.sin(2 * np.pi * 120 * t) + 0.10 * np.sin(2 * np.pi * 240 * t)
+                            append(np.rint(signal * 8388608).astype(np.int32))
+                            if not accelerated:
+                                time.sleep(len(t) / sample_rate_hz)
+                        report.update(status="PASSED", sequence_gaps=0, crc_errors=0, frames_received=target_frames)
+                    else:
+                        report.update(capture_wire_session(port, target_samples, on_packet=lambda p: append(p.raw_samples)))
+                finally:
+                    write_q.put(None)
+                    writer_thread.join(timeout=15.0)
+                    if writer_errors:
+                        report.update(status="FAILED", error=f"Background writer failed: {writer_errors[0]}")
         except KeyboardInterrupt:
             report["status"] = "INTERRUPTED_PARTIAL_PRESERVED"
         except OSError as exc:
@@ -267,6 +300,7 @@ def run_endurance_session(
     report["timestamp_utc_end"] = datetime.now(timezone.utc).isoformat()
     report["samples_received"] = samples_written
     report["host_elapsed_seconds"] = round(time.monotonic() - started_at, 3)
+    report["max_host_read_stall_ms"] = round(max_host_read_stall_ms, 3)
     if wav_path.is_file():
         report.update(raw_wav_path=str(wav_path), raw_wav_sha256=_sha256_file(wav_path),
                       file_size_bytes=wav_path.stat().st_size)
