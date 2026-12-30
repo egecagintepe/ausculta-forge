@@ -110,6 +110,8 @@ class HostProtocolSession:
         # Independent Host Sample Accounting
         self.host_samples_accepted: int = 0
         self.host_audio_frames_accepted: int = 0
+        self.host_duplicate_frames: int = 0
+        self.last_packet_was_duplicate: bool = False
         self.host_sample_value_errors: int = 0
         self.host_index_discontinuities: int = 0
         self.expected_next_sample_index: int = 0
@@ -158,6 +160,8 @@ class HostProtocolSession:
 
         self.host_samples_accepted = 0
         self.host_audio_frames_accepted = 0
+        self.host_duplicate_frames = 0
+        self.last_packet_was_duplicate = False
         self.host_sample_value_errors = 0
         self.host_index_discontinuities = 0
         self.expected_next_sample_index = 0
@@ -331,6 +335,8 @@ class HostProtocolSession:
         # Deterministic sample counter reset
         self.host_samples_accepted = 0
         self.host_audio_frames_accepted = 0
+        self.host_duplicate_frames = 0
+        self.last_packet_was_duplicate = False
         self.host_sample_value_errors = 0
         self.host_index_discontinuities = 0
         self.expected_next_sample_index = 0
@@ -340,6 +346,7 @@ class HostProtocolSession:
         self.state = SessionState.STREAMING
 
     def _handle_audio_frame(self, pkt: DecodedPacket) -> None:
+        self.last_packet_was_duplicate = False
         if self.state not in (SessionState.STREAMING, SessionState.STOPPING):
             self.error_log.append(f"AUDIO frame received in invalid state {self.state}")
             self._emit_diagnostic("AF-PRT-007", f"AUDIO frame received in invalid state {self.state}")
@@ -356,12 +363,16 @@ class HostProtocolSession:
         if self.last_audio_sequence is not None:
             expected_seq = (self.last_audio_sequence + 1) & 0xFFFFFFFF
             if pkt.sequence_id == self.last_audio_sequence:
+                self.host_duplicate_frames += 1
+                self.last_packet_was_duplicate = True
                 self._emit_diagnostic(
                     "AF-STR-002",
                     f"Duplicate audio frame sequence received: {pkt.sequence_id}",
                     severity="WARNING",
                     subsystem="STREAMING",
+                    counter_snapshot={"host_duplicate_frames": self.host_duplicate_frames},
                 )
+                return
             elif pkt.sequence_id != expected_seq:
                 self._emit_diagnostic(
                     "AF-STR-001",

@@ -44,7 +44,9 @@ class CaptureCounters:
     frames: int = 0
     samples: int = 0
     sequence_gaps: int = 0
+    duplicate_frames: int = 0
     next_sequence: int = 0
+    last_sequence: int | None = None
     index_errors: int = 0
     timestamp_errors: int = 0
     format_errors: int = 0
@@ -52,10 +54,15 @@ class CaptureCounters:
     first_timestamp_us: int | None = None
     last_timestamp_us: int | None = None
 
-    def observe(self, packet: Any, *, strict_clock: bool, simulated: bool) -> None:
+    def observe(self, packet: Any, *, strict_clock: bool, simulated: bool) -> bool:
+        if self.last_sequence is not None and packet.sequence_id == self.last_sequence:
+            self.duplicate_frames += 1
+            return False
         if packet.sequence_id != self.next_sequence:
-            self.sequence_gaps += max(1, packet.sequence_id - self.next_sequence)
-        self.next_sequence = packet.sequence_id + 1
+            gap = (packet.sequence_id - self.next_sequence) & 0xFFFFFFFF
+            self.sequence_gaps += max(1, gap)
+        self.last_sequence = packet.sequence_id
+        self.next_sequence = (packet.sequence_id + 1) & 0xFFFFFFFF
         if packet.sample_index_start != self.samples:
             self.index_errors += 1
         if not packet.is_profile_b or packet.sample_rate_hz != NOMINAL_FS or packet.sample_count != FRAME_SAMPLES:
@@ -75,6 +82,7 @@ class CaptureCounters:
         self.last_timestamp_us = ts
         self.frames += 1
         self.samples += packet.sample_count
+        return True
 
 
 def capture_wire_session(
@@ -108,9 +116,9 @@ def capture_wire_session(
                 fail("Device sent audio beyond the requested sample count.")
             return
         try:
-            if on_packet is not None:
+            accepted = counts.observe(packet, strict_clock=strict_clock, simulated=offline)
+            if accepted and on_packet is not None:
                 on_packet(packet)
-            counts.observe(packet, strict_clock=strict_clock, simulated=offline)
         except Exception as exc:
             fail(f"Recording failed: {exc}")
             return
@@ -162,8 +170,8 @@ def capture_wire_session(
     )
     passed = (
         counts.samples == target_samples and counts.frames == target_samples // FRAME_SAMPLES
-        and not any((error, interrupted, crc_errors, counts.sequence_gaps, counts.index_errors,
-                     counts.timestamp_errors, counts.format_errors, counts.flagged_frames))
+        and not any((error, interrupted, crc_errors, counts.sequence_gaps, counts.duplicate_frames,
+                     counts.index_errors, counts.timestamp_errors, counts.format_errors, counts.flagged_frames))
         and clean_stop
     )
     return {

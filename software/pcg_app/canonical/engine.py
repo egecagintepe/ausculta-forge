@@ -413,8 +413,8 @@ class CanonicalSessionEngine:
                                 pending_cmd = None
                                 self._notify_state_change()
 
-                        # Handle audio stream packets
-                        if pkt.msg_type == MSG_TYPE_AUDIO_DATA and self.on_audio_packet and self.session.state in (SessionState.STREAMING,SessionState.STOPPING):
+                        # Handle audio stream packets (skip duplicates rejected by session state machine)
+                        if pkt.msg_type == MSG_TYPE_AUDIO_DATA and self.on_audio_packet and self.session.state in (SessionState.STREAMING,SessionState.STOPPING) and not self.session.last_packet_was_duplicate:
                             try:
                                 if self.on_audio_packet(pkt) is False:
                                     raise RuntimeError("StreamManager rejected acquisition samples")
