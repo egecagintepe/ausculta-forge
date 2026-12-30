@@ -34,6 +34,7 @@ jobs:
           software/tests/test_wp6_endurance_and_repeatability.py
           software/tests/test_wp7_final_campaign.py
           software/tests/test_wp8_thesis_results.py
+          software/tests/test_live_campaign_e2e.py
       - run: python firmware/candidates/g3_endurance/tests/validate_model.py --output /tmp/af-g3.json
 
   frontend:
