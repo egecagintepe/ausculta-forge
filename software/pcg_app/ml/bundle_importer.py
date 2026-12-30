@@ -95,7 +95,13 @@ def default_bundle_dir() -> Path:
     env_dir = os.environ.get("AUSCULTAFORGE_RESEARCH_AI_BUNDLE_DIR")
     if env_dir:
         return Path(env_dir)
-    return default_bundle_root() / BUNDLE_VERSION_V1
+    primary = default_bundle_root() / BUNDLE_VERSION_V1
+    if primary.exists():
+        return primary
+    repo_local = Path(__file__).resolve().parents[3] / "research_models" / "v1"
+    if (repo_local / "MANIFEST.json").is_file():
+        return repo_local
+    return primary
 
 
 def _validate_rel_posix_path(raw_name: str) -> str:

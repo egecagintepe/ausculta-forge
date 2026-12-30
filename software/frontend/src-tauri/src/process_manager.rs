@@ -198,8 +198,10 @@ impl BackendManager {
                 }
             }
 
-            // Virtual environment Python
+            // Virtual environment Python (prefer .venv_ml if present for Research AI support)
             let dev_pythons = [
+                PathBuf::from("..").join("..").join(".venv_ml").join("Scripts").join("python.exe"),
+                PathBuf::from(".venv_ml").join("Scripts").join("python.exe"),
                 PathBuf::from("..").join("..").join(".venv").join("Scripts").join("python.exe"),
                 PathBuf::from(".venv").join("Scripts").join("python.exe"),
                 PathBuf::from("python.exe"),

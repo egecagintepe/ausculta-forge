@@ -17,8 +17,12 @@ Write-Host "==========================================================" -Foregro
 Write-Host "  AuscultaForge — Desktop Development Environment" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
-# 1. Check Python virtual environment
+# 1. Check Python virtual environment (prefer .venv_ml when present for Research AI)
+$mlPythonExe = Join-Path $repoRoot ".venv_ml\Scripts\python.exe"
 $pythonExe = Join-Path $repoRoot ".venv\Scripts\python.exe"
+if (Test-Path $mlPythonExe) {
+    $pythonExe = $mlPythonExe
+}
 if (-not (Test-Path $pythonExe)) {
     Write-Host "[ERROR] Python virtual environment not found at .venv" -ForegroundColor Red
     Write-Host "Please create and configure the virtual environment first:" -ForegroundColor Yellow
