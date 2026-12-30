@@ -593,6 +593,7 @@ def compute_causal_ncc_alignment_v2(
     startup_trim_s: float = 0.6,
     lag_search_ms: tuple[float, float] = (0.0, 1200.0),
     applied_polarity: int = 1,
+    search_abs_peak: bool = False,
 ) -> dict[str, Any]:
     """Zero-phase bandpass + startup-trimmed causal lag estimation for P01 evaluation v2.
 
@@ -601,9 +602,10 @@ def compute_causal_ncc_alignment_v2(
     restricted to the causal range ``lag_search_ms`` in original capture coordinates and uses
     local-energy-normalized cross-correlation to avoid edge bias.
 
-    ``applied_polarity`` (+1 or -1) is fixed from a pilot calibration (default +1) and is
-    NEVER flipped per trial. Both ``signed_ncc`` (with ``applied_polarity`` applied) and
-    ``abs_ncc`` (diagnostic magnitude) are returned.
+    When ``search_abs_peak=False`` (official default), the lag is chosen strictly by
+    maximizing ``applied_polarity * ncc_curve``. The unconstrained ``abs(ncc_curve)`` peak is
+    returned separately in ``diagnostic_abs_peak_lag_ms`` and ``diagnostic_abs_peak_ncc``.
+    ``search_abs_peak=True`` is reserved for dedicated polarity pilot calibration.
     """
     if applied_polarity not in (1, -1):
         raise ValueError(f"applied_polarity must be +1 or -1, got {applied_polarity}")
@@ -639,6 +641,8 @@ def compute_causal_ncc_alignment_v2(
             "raw_signed_ncc": 0.0,
             "signed_ncc": 0.0,
             "abs_ncc": 0.0,
+            "diagnostic_abs_peak_lag_ms": None,
+            "diagnostic_abs_peak_ncc": 0.0,
             "envelope_ncc": 0.0,
             "applied_polarity": int(applied_polarity),
             "trim_samples": trim_samples,
@@ -691,7 +695,15 @@ def compute_causal_ncc_alignment_v2(
     denom = np.sqrt(np.maximum(ref_e * cap_e, 1e-30))
     ncc_curve = np.clip(dots / denom, -1.0, 1.0)
 
-    best_pos = int(np.argmax(np.abs(ncc_curve)))
+    diag_abs_pos = int(np.argmax(np.abs(ncc_curve)))
+    diag_abs_lag_samples = trim_samples + int(k_vals[diag_abs_pos])
+    diag_abs_lag_ms = float(diag_abs_lag_samples * 1000.0 / sample_rate_hz)
+    diag_abs_ncc = float(ncc_curve[diag_abs_pos])
+
+    if search_abs_peak:
+        best_pos = diag_abs_pos
+    else:
+        best_pos = int(np.argmax(float(applied_polarity) * ncc_curve))
     best_k = int(k_vals[best_pos])
     best_rs = int(ref_starts[best_pos])
     best_cs = int(cap_starts[best_pos])
@@ -735,6 +747,8 @@ def compute_causal_ncc_alignment_v2(
         "raw_signed_ncc": round(raw_signed_ncc, 5),
         "signed_ncc": round(signed_ncc, 5),
         "abs_ncc": round(abs_ncc, 5),
+        "diagnostic_abs_peak_lag_ms": round(diag_abs_lag_ms, 3),
+        "diagnostic_abs_peak_ncc": round(diag_abs_ncc, 5),
         "envelope_ncc": round(env_ncc, 5),
         "applied_polarity": int(applied_polarity),
         "trim_samples": trim_samples,
@@ -762,6 +776,7 @@ def calibrate_polarity_pilot_from_arrays(
         startup_trim_s=float(cfg["startup_trim_s"]),
         lag_search_ms=tuple(cfg["lag_search_ms"]),
         applied_polarity=1,
+        search_abs_peak=True,
     )
     raw_ncc = float(align["raw_signed_ncc"])
     if align["is_silent_or_invalid"] or abs(raw_ncc) < min_abs_ncc:

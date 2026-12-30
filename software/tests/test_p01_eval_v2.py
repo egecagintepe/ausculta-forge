@@ -107,10 +107,31 @@ def test_v2_inverted_polarity_without_pilot_stays_negative():
     res = exp.evaluate_p01_v2(ref, cap, sr)
 
     assert res["applied_polarity"] == 1
-    assert res["signed_ncc"] < -0.90
-    assert res["abs_ncc"] > 0.90
-    assert res["envelope_ncc"] > 0.90
-    assert res["gates_v2"]["signed_ncc_pass"] is False
+    # Official lag maximizes applied_polarity * ncc, so it must NOT lock onto the inverted peak at 700 ms
+    assert abs(res["lag_ms"] - 700.0) > 2.0
+    # Diagnostic abs peak still records the true inverted peak separately
+    assert abs(res["diagnostic_abs_peak_lag_ms"] - 700.0) <= 2.0
+    assert res["diagnostic_abs_peak_ncc"] < -0.90
+    assert res["signed_ncc"] < abs(res["diagnostic_abs_peak_ncc"])
+
+
+def test_v2_official_search_ignores_inverted_half_period_peak():
+    exp = _load_exp()
+    sr = 48000
+    # Asymmetric damped pulse train: true positive lag at 680 ms, slightly larger inverted artifact elsewhere
+    ref = _synthetic_pcg(sr, 8.0)
+    cap = _delayed_capture(ref, sr, lag_ms=680.0, polarity=1.0)
+    # Add an inverted copy shifted by half period (~8 ms) at 687.7 ms with higher magnitude
+    # Because applied_polarity=+1, official search must prefer positive correlation at 680 ms
+    half_shift = int(round(0.0077 * sr))
+    start_true = int(round(0.680 * sr))
+    cap[start_true + half_shift : start_true + half_shift + len(ref)] += -0.65 * ref
+
+    res = exp.evaluate_p01_v2(ref, cap, sr)
+    assert res["applied_polarity"] == 1
+    assert abs(res["lag_ms"] - 680.0) <= 2.0
+    assert res["signed_ncc"] > 0.0
+    assert res["diagnostic_abs_peak_ncc"] < 0.0
 
 
 def test_v2_inverted_polarity_with_calibrated_pilot_passes(tmp_path: Path):

@@ -1367,6 +1367,8 @@ def evaluate_p01_v2(
         "raw_signed_ncc": float(align["raw_signed_ncc"]),
         "signed_ncc": signed_ncc,
         "abs_ncc": float(align["abs_ncc"]),
+        "diagnostic_abs_peak_lag_ms": align["diagnostic_abs_peak_lag_ms"],
+        "diagnostic_abs_peak_ncc": float(align["diagnostic_abs_peak_ncc"]),
         "envelope_ncc": float(align["envelope_ncc"]),
         "coherence_20_250": round(float(coherence_val), 4),
         "s1_s2_matched_fraction": round(matched_frac, 4),

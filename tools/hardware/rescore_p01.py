@@ -141,6 +141,8 @@ def run_rescore(root: Path = REPO_ROOT, out_dir: Optional[Path] = None) -> dict[
             "v2_lag_ms": None,
             "v2_signed_ncc": None,
             "v2_abs_ncc": None,
+            "v2_diag_abs_peak_lag_ms": None,
+            "v2_diag_abs_peak_ncc": None,
             "v2_envelope_ncc": None,
             "v2_coherence_20_250": None,
             "v2_s1_s2_matched_fraction": None,
@@ -180,6 +182,8 @@ def run_rescore(root: Path = REPO_ROOT, out_dir: Optional[Path] = None) -> dict[
             "v2_lag_ms": res_v2["lag_ms"],
             "v2_signed_ncc": res_v2["signed_ncc"],
             "v2_abs_ncc": res_v2["abs_ncc"],
+            "v2_diag_abs_peak_lag_ms": res_v2["diagnostic_abs_peak_lag_ms"],
+            "v2_diag_abs_peak_ncc": res_v2["diagnostic_abs_peak_ncc"],
             "v2_envelope_ncc": res_v2["envelope_ncc"],
             "v2_coherence_20_250": res_v2["coherence_20_250"],
             "v2_s1_s2_matched_fraction": res_v2["s1_s2_matched_fraction"],
@@ -190,9 +194,10 @@ def run_rescore(root: Path = REPO_ROOT, out_dir: Optional[Path] = None) -> dict[
             "v2_overall_signal_pass": res_v2["gates_v2"]["overall_signal_pass"],
         })
 
-        # Never silently flip polarity; tag any inverted diagnostic strictly POST_HOC.
-        if res_v2["raw_signed_ncc"] < 0 and res_v2["abs_ncc"] >= 0.20:
-            base_row["post_hoc_inverted_signed_ncc"] = round(-res_v2["raw_signed_ncc"], 5)
+        # Never silently flip polarity; tag any inverted diagnostic peak strictly POST_HOC.
+        diag_ncc = float(res_v2["diagnostic_abs_peak_ncc"])
+        if diag_ncc < 0 and abs(diag_ncc) >= 0.20:
+            base_row["post_hoc_inverted_signed_ncc"] = round(-diag_ncc, 5)
             base_row["post_hoc_inverted_tag"] = "POST_HOC"
 
         rows.append(base_row)
