@@ -245,6 +245,9 @@ def run_quiet_baseline_session(
         "samples": res["samples"],
         "rms_fs": res["rms_fs"],
         "peak_fs": res["peak_fs"],
+        "crc_failures": int(res.get("crc_failures", 0)),
+        "dropped_frames": int(res.get("dropped_frames", 0)),
+        "in_stream_dropped_samples": int(res.get("in_stream_dropped_samples", 0)),
         "operator": operator,
         "notes": notes,
     }
