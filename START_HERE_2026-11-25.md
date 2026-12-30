@@ -1,3 +1,5 @@
+> **Redirect:** Superseded for Semester I closeout — see [docs/lab/final-campaign/LAB_DAY_GUIDE_TR.md](docs/lab/final-campaign/LAB_DAY_GUIDE_TR.md) and `START_LAB_FINAL.ps1`.
+
 # START HERE — AuscultaForge 25 November 2026 Lab Session
 
 **Primary Goal (P0):** Execute the Week 9 Physical Phantom Feasibility Gate: Play known CirCor recording `40058_AV.wav` through PC audio out $\rightarrow$ PAM8403 amplifier $\rightarrow$ 12 $\Omega$ exciter $\rightarrow$ 3D transfer plate $\rightarrow$ fully cured silicone phantom $\rightarrow$ dual-head stethoscope chestpiece $\rightarrow$ sealed acoustic cavity $\rightarrow$ INMP441 MEMS microphone $\rightarrow$ ESP32-S3 $\rightarrow$ USB CDC serial stream $\rightarrow$ PC host analyzer $\rightarrow$ timestamped, signed evidence ZIP.

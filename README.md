@@ -95,12 +95,32 @@ flowchart LR
 
 # 3. Launch Desktop Workstation (FastAPI :8000 + React UI :3000)
 .\scripts\dev.ps1
+
+# 4. Run unified Final Lab Campaign (or offline simulation)
+.\START_LAB_FINAL.ps1 -Simulate -NonInteractive
+# Live hardware example:
+.\START_LAB_FINAL.ps1 -Port COM10 -Operator "Kaan_Ozan_Ege"
+
+# 5. Build thesis-ready CSV + 300 dpi PNG/SVG results from a campaign directory
+.\.venv\Scripts\python.exe tools\hardware\build_thesis_results.py --campaign-dir experiments\final_lab_campaign
 ```
+
+## Firmware Baseline & Known Limits
+
+- **Final Firmware:** `G3` (`1.2.0`) — frozen for Semester I; rollback baseline: `G2` (`1.1.0`). Do not flash without verified rollback package and operator approval.
+- **Acoustic Cutoff:** `INMP441` lower `-3 dB` acoustic cutoff is `~60 Hz` (`60 Hz–15 kHz`); sub-60 Hz S1 energy experiences roll-off.
+- **BTL Safety:** `PAM8403` speaker outputs are bridge-tied load (BTL) and must **never** be connected to a grounded oscilloscope probe or common GND.
+- **E2E Latency:** Hardware-synchronized DAC-to-ADC latency requires an external marker or common clock; without it, tools report `NOT_MEASURED` and label software timing strictly `host_observed_lag_ms`.
+- **Single-Session 30-Min Endurance:** Late-December single-session `86,400,000`-sample manifest is pending from Ozan (Dec 9 combined `30.50 min` run does not satisfy single-session acceptance).
+- **Documentation Entry Points:** [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) · [LAB_DAY_GUIDE_TR.md](docs/lab/final-campaign/LAB_DAY_GUIDE_TR.md) · [CANONICAL_PROTOCOL_SPEC.md](docs/review/2026-12-18/CANONICAL_PROTOCOL_SPEC.md) · [p01_v1_v2_rescore.csv](docs/review/p01_v1_v2_rescore.csv)
 
 ### Automated Verification
 ```powershell
 # Core Python, protocol & hardware-harness suites
 .\.venv\Scripts\python.exe -m pytest -q --ignore=research/ml/tests/test_pipeline.py
+
+# Optional ML / AI bundle verification (separate .venv_ml environment)
+.\.venv_ml\Scripts\python.exe -m pytest -q research/ml/tests/test_pipeline.py software/tests/test_research_ai_integration.py
 
 # Frontend lint, tests & production build
 Push-Location software/frontend; npm.cmd run lint; npm.cmd test; npm.cmd run build; Pop-Location

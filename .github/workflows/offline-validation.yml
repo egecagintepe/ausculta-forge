@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r software/requirements.txt matplotlib
+      - run: python -m pip install -r software/requirements.txt matplotlib soundfile
       - run: >-
           python -m pytest -q
           software/tests/test_recording.py
@@ -24,6 +24,16 @@ jobs:
           software/tests/test_physical_campaign_resume.py
           software/tests/test_w11_offline_processing.py
           software/tests/test_endurance_and_usb_stress.py
+          software/tests/test_duplicate_packet_handling.py
+          software/tests/test_g3_firmware_compat.py
+          software/tests/test_s1_s2_and_sweep_analysis.py
+          software/tests/test_p01_eval_v2.py
+          software/tests/test_wp3_mains_analysis.py
+          software/tests/test_wp4_e2e_latency.py
+          software/tests/test_wp5_contact_and_quality.py
+          software/tests/test_wp6_endurance_and_repeatability.py
+          software/tests/test_wp7_final_campaign.py
+          software/tests/test_wp8_thesis_results.py
       - run: python firmware/candidates/g3_endurance/tests/validate_model.py --output /tmp/af-g3.json
 
   frontend:

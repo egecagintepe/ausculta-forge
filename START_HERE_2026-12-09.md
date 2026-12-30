@@ -1,3 +1,5 @@
+> **Redirect:** Superseded for Semester I closeout — see [docs/lab/final-campaign/LAB_DAY_GUIDE_TR.md](docs/lab/final-campaign/LAB_DAY_GUIDE_TR.md) and `START_LAB_FINAL.ps1`.
+
 # AuscultaForge · 9 Aralık Çarşamba laboratuvar kılavuzu
 
 **Hazırlık GO. Fiziksel kabul ve flash yetkisi açık.** Kaan düzenek, kuplaj ve ölçüm koşullarını yönetir. Ozan bağlantı, cihaz kimliği, yetkili firmware geçişi ve osiloskop ölçümünü yönetir. Ege uygulamayı, deney sırasını ve kanıt dosyalarını yönetir.

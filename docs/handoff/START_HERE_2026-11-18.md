@@ -1,3 +1,5 @@
+> **Redirect:** Superseded for Semester I closeout — see [../lab/final-campaign/LAB_DAY_GUIDE_TR.md](../lab/final-campaign/LAB_DAY_GUIDE_TR.md) and `START_LAB_FINAL.ps1`.
+
 # Çarşamba 18 Kasım — Başlangıç Rehberi (Kaan & Ozan)
 
 - **Amaç:** Ege olmadan 18 Kasım Çarşamba günü mevcut çalışan G1 ESP32-S3 sistemini kendi bilgisayarınızda doğrulamak, ardından fiziksel güvenlik kapılarını geçerek ilk INMP441 (G2) kaydını güvenli şekilde almaktır.
