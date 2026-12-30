@@ -569,3 +569,218 @@ def run_phantom_characterization(
         metrological_disclaimer=METROLOGICAL_DISCLAIMER_PHANTOM,
         provenance=provenance,
     )
+
+
+DEFAULT_P01_EVAL_V2_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "p01_eval_v2.json"
+
+
+def load_p01_eval_v2_config(config_path: Optional[Path] = None) -> tuple[dict[str, Any], str]:
+    """Load P01 evaluation v2 configuration JSON and return ``(config, sha256_hex)``."""
+    cfg_path = Path(config_path) if config_path is not None else DEFAULT_P01_EVAL_V2_CONFIG_PATH
+    raw_bytes = cfg_path.read_bytes()
+    cfg_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    cfg = json.loads(raw_bytes.decode("utf-8"))
+    return cfg, cfg_sha256
+
+
+def compute_causal_ncc_alignment_v2(
+    reference: np.ndarray,
+    captured: np.ndarray,
+    sample_rate_hz: int,
+    *,
+    bandpass_hz: tuple[float, float] = (20.0, 500.0),
+    bandpass_order: int = 4,
+    startup_trim_s: float = 0.6,
+    lag_search_ms: tuple[float, float] = (0.0, 1200.0),
+    applied_polarity: int = 1,
+) -> dict[str, Any]:
+    """Zero-phase bandpass + startup-trimmed causal lag estimation for P01 evaluation v2.
+
+    The first ``startup_trim_s`` of ``captured`` is discarded BEFORE zero-phase Butterworth
+    filtering so turn-on transients cannot ring into the steady-state window. Lag search is
+    restricted to the causal range ``lag_search_ms`` in original capture coordinates and uses
+    local-energy-normalized cross-correlation to avoid edge bias.
+
+    ``applied_polarity`` (+1 or -1) is fixed from a pilot calibration (default +1) and is
+    NEVER flipped per trial. Both ``signed_ncc`` (with ``applied_polarity`` applied) and
+    ``abs_ncc`` (diagnostic magnitude) are returned.
+    """
+    if applied_polarity not in (1, -1):
+        raise ValueError(f"applied_polarity must be +1 or -1, got {applied_polarity}")
+    if sample_rate_hz <= 0:
+        raise ValueError(f"sample_rate_hz must be positive, got {sample_rate_hz}")
+
+    ref = np.asarray(reference, dtype=np.float64)
+    cap = np.asarray(captured, dtype=np.float64)
+    if ref.size == 0 or cap.size == 0:
+        raise ValueError("Reference and captured signals must be non-empty.")
+
+    trim_samples = max(0, int(round(startup_trim_s * sample_rate_hz)))
+    if trim_samples >= cap.size - 32:
+        raise ValueError("Captured signal too short after startup_trim_s exclusion.")
+
+    cap_trimmed = cap[trim_samples:]
+    lo, hi = float(bandpass_hz[0]), float(bandpass_hz[1])
+    if not (0.0 < lo < hi < 0.49 * sample_rate_hz):
+        raise ValueError(f"Invalid bandpass_hz {bandpass_hz} for sample_rate_hz={sample_rate_hz}")
+    sos = scipy.signal.butter(int(bandpass_order), [lo, hi], btype="bandpass", fs=sample_rate_hz, output="sos")
+    ref_bp = scipy.signal.sosfiltfilt(sos, ref)
+    cap_trim_bp = scipy.signal.sosfiltfilt(sos, cap_trimmed)
+
+    # Check silent / constant signal after trimming & filtering
+    ref_std_all = float(np.std(ref_bp))
+    cap_std_all = float(np.std(cap_trim_bp))
+    if ref_std_all <= 1e-12 or cap_std_all <= 1e-12 or not np.isfinite(cap_std_all):
+        return {
+            "is_silent_or_invalid": True,
+            "lag_samples": trim_samples,
+            "lag_ms": round(trim_samples * 1000.0 / sample_rate_hz, 3),
+            "overlap_samples": 0,
+            "raw_signed_ncc": 0.0,
+            "signed_ncc": 0.0,
+            "abs_ncc": 0.0,
+            "envelope_ncc": 0.0,
+            "applied_polarity": int(applied_polarity),
+            "trim_samples": trim_samples,
+            "ref_aligned_bp": np.zeros(0, dtype=np.float64),
+            "cap_aligned_bp": np.zeros(0, dtype=np.float64),
+        }
+
+    # Causal lag range in original capture coordinates: cap[t] ~ ref[t - L] for L in [min_lag, max_lag].
+    # cap_trimmed starts at original index trim_samples, so k = L - trim_samples can be negative
+    # (when 0 <= L < trim_samples, compare cap_trim[0:] against ref[trim_samples - L:]).
+    min_lag_samples = max(0, int(round(lag_search_ms[0] * sample_rate_hz / 1000.0)))
+    max_lag_samples = int(round(lag_search_ms[1] * sample_rate_hz / 1000.0))
+    n_ref = len(ref_bp)
+    n_cap = len(cap_trim_bp)
+    min_ov_req = max(64, int(0.25 * min(n_ref, n_cap)))
+
+    # FFT cross-correlation: full_corr[zero_idx + k] = sum cap_trim_bp[n + k] * ref_bp[n]
+    full_corr = scipy.signal.correlate(cap_trim_bp, ref_bp, mode="full", method="fft")
+    zero_idx = n_ref - 1
+
+    # Cumulative sums of squares for exact overlap-window normalization
+    ref_csum2 = np.concatenate(([0.0], np.cumsum(ref_bp * ref_bp)))
+    cap_csum2 = np.concatenate(([0.0], np.cumsum(cap_trim_bp * cap_trim_bp)))
+
+    k_lo = max(-(n_ref - min_ov_req), min_lag_samples - trim_samples)
+    k_hi = min(n_cap - min_ov_req, max_lag_samples - trim_samples)
+    if k_lo > k_hi:
+        lag_candidates = np.array([min_lag_samples], dtype=np.int64)
+        k_vals = lag_candidates - trim_samples
+    else:
+        k_vals = np.arange(k_lo, k_hi + 1, dtype=np.int64)
+
+    ref_starts = np.maximum(0, -k_vals)
+    cap_starts = np.maximum(0, k_vals)
+    overlaps = np.minimum(n_ref - ref_starts, n_cap - cap_starts)
+    valid = overlaps >= min_ov_req
+    k_vals = k_vals[valid]
+    ref_starts = ref_starts[valid]
+    cap_starts = cap_starts[valid]
+    overlaps = overlaps[valid]
+    if k_vals.size == 0:
+        k_vals = np.array([0], dtype=np.int64)
+        ref_starts = np.array([0], dtype=np.int64)
+        cap_starts = np.array([0], dtype=np.int64)
+        overlaps = np.array([min(n_ref, n_cap)], dtype=np.int64)
+
+    dots = full_corr[zero_idx + k_vals]
+    ref_e = ref_csum2[ref_starts + overlaps] - ref_csum2[ref_starts]
+    cap_e = cap_csum2[cap_starts + overlaps] - cap_csum2[cap_starts]
+    denom = np.sqrt(np.maximum(ref_e * cap_e, 1e-30))
+    ncc_curve = np.clip(dots / denom, -1.0, 1.0)
+
+    best_pos = int(np.argmax(np.abs(ncc_curve)))
+    best_k = int(k_vals[best_pos])
+    best_rs = int(ref_starts[best_pos])
+    best_cs = int(cap_starts[best_pos])
+    best_ov = int(overlaps[best_pos])
+    lag_samples = trim_samples + best_k
+    lag_ms = float(lag_samples * 1000.0 / sample_rate_hz)
+
+    ref_al = ref_bp[best_rs : best_rs + best_ov]
+    cap_al = cap_trim_bp[best_cs : best_cs + best_ov]
+
+    # Exact Pearson NCC (centered) on aligned filtered segments
+    rc = ref_al - np.mean(ref_al)
+    cc = cap_al - np.mean(cap_al)
+    r_std = float(np.std(rc))
+    c_std = float(np.std(cc))
+    if r_std > 1e-12 and c_std > 1e-12:
+        raw_signed_ncc = float(np.clip(np.mean(rc * cc) / (r_std * c_std), -1.0, 1.0))
+    else:
+        raw_signed_ncc = 0.0
+
+    signed_ncc = float(applied_polarity * raw_signed_ncc)
+    abs_ncc = float(abs(raw_signed_ncc))
+
+    # Polarity-invariant envelope NCC via Hilbert magnitude
+    env_r = np.abs(scipy.signal.hilbert(ref_al))
+    env_c = np.abs(scipy.signal.hilbert(cap_al))
+    er_c = env_r - np.mean(env_r)
+    ec_c = env_c - np.mean(env_c)
+    er_std = float(np.std(er_c))
+    ec_std = float(np.std(ec_c))
+    if er_std > 1e-12 and ec_std > 1e-12:
+        env_ncc = float(np.clip(np.mean(er_c * ec_c) / (er_std * ec_std), -1.0, 1.0))
+    else:
+        env_ncc = 0.0
+
+    return {
+        "is_silent_or_invalid": False,
+        "lag_samples": lag_samples,
+        "lag_ms": round(lag_ms, 3),
+        "overlap_samples": best_ov,
+        "raw_signed_ncc": round(raw_signed_ncc, 5),
+        "signed_ncc": round(signed_ncc, 5),
+        "abs_ncc": round(abs_ncc, 5),
+        "envelope_ncc": round(env_ncc, 5),
+        "applied_polarity": int(applied_polarity),
+        "trim_samples": trim_samples,
+        "ref_aligned_bp": ref_al,
+        "cap_aligned_bp": cap_al,
+    }
+
+
+def calibrate_polarity_pilot_from_arrays(
+    reference: np.ndarray,
+    captured: np.ndarray,
+    sample_rate_hz: int,
+    *,
+    config_path: Optional[Path] = None,
+    min_abs_ncc: float = 0.20,
+) -> dict[str, Any]:
+    """Determine a single fixed polarity (+1 or -1) from a dedicated pilot capture."""
+    cfg, cfg_sha256 = load_p01_eval_v2_config(config_path)
+    align = compute_causal_ncc_alignment_v2(
+        reference,
+        captured,
+        sample_rate_hz,
+        bandpass_hz=tuple(cfg["bandpass_hz"]),
+        bandpass_order=int(cfg["bandpass_order"]),
+        startup_trim_s=float(cfg["startup_trim_s"]),
+        lag_search_ms=tuple(cfg["lag_search_ms"]),
+        applied_polarity=1,
+    )
+    raw_ncc = float(align["raw_signed_ncc"])
+    if align["is_silent_or_invalid"] or abs(raw_ncc) < min_abs_ncc:
+        return {
+            "status": "INCONCLUSIVE_WEAK_PILOT",
+            "polarity": int(cfg.get("default_polarity", 1)),
+            "pilot_raw_signed_ncc": raw_ncc,
+            "pilot_abs_ncc": float(align["abs_ncc"]),
+            "pilot_lag_ms": float(align["lag_ms"]),
+            "min_abs_ncc": min_abs_ncc,
+            "config_sha256": cfg_sha256,
+        }
+    polarity = 1 if raw_ncc >= 0.0 else -1
+    return {
+        "status": "CALIBRATED",
+        "polarity": polarity,
+        "pilot_raw_signed_ncc": raw_ncc,
+        "pilot_abs_ncc": float(align["abs_ncc"]),
+        "pilot_lag_ms": float(align["lag_ms"]),
+        "min_abs_ncc": min_abs_ncc,
+        "config_sha256": cfg_sha256,
+    }

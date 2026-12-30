@@ -1,0 +1,19 @@
+{
+  "schema_version": "2.0.0",
+  "status": "PROPOSED_PENDING_ADVISOR",
+  "bandpass_hz": [20.0, 500.0],
+  "bandpass_order": 4,
+  "filter_type": "butterworth_zero_phase_sosfiltfilt",
+  "startup_trim_s": 0.6,
+  "lag_search_ms": [0.0, 1200.0],
+  "default_polarity": 1,
+  "coherence_band_hz": [20.0, 250.0],
+  "v1_thresholds_preserved": {
+    "ncc_min": 0.35,
+    "coherence_min": 0.40,
+    "s1_s2_match_fraction_min": 0.70,
+    "mean_timing_jitter_ms_max": 45.0,
+    "level_ratio_db_min": 12.0
+  },
+  "notes": "Proposed P01 evaluation v2 (pending advisor approval). Trims the initial 0.6 s capture startup transient before zero-phase 4th-order Butterworth 20-500 Hz filtering (full-file peak/clipping reported separately). Searches causal lags in [0, 1200] ms with local-energy-normalized cross-correlation. Uses fixed polarity (+1 default, or calibrated once from a dedicated pilot run; never flipped per trial). Preserves v1 thresholds unchanged."
+}

@@ -46,9 +46,13 @@ try:
     from pcg_core.dsp import StreamingBandpass
     from pcg_core.metrics import rms, peak_abs
     from pcg_core.phantom import (
+        DEFAULT_P01_EVAL_V2_CONFIG_PATH,
         METROLOGICAL_DISCLAIMER_PHANTOM,
+        calibrate_polarity_pilot_from_arrays,
+        compute_causal_ncc_alignment_v2,
         detect_clipping,
         estimate_phantom_alignment,
+        load_p01_eval_v2_config,
     )
     from pcg_core.recording import verify_session_integrity
     from pcg_core.stimulus import prepare_reference_wav_stimulus, StimulusRecord
@@ -606,6 +610,7 @@ def execute_phantom_pcg_experiment(
     notes: str = "",
     target_duration_s: float = 10.0,
     target_sample_rate_hz: int = 48000,
+    polarity_pilot_path: Optional[Path] = None,
 ) -> dict[str, Any]:
     """Execute complete reproducible acoustic phantom PCG feasibility trial."""
     now_utc = datetime.now(timezone.utc)
@@ -1143,6 +1148,32 @@ def execute_phantom_pcg_experiment(
         "metrological_disclaimer": METROLOGICAL_DISCLAIMER_PHANTOM,
     }
 
+    if polarity_pilot_path is not None:
+        quiet_arr_v2: Optional[np.ndarray] = None
+        if quiet_session_path is not None and Path(quiet_session_path).exists():
+            qp = Path(quiet_session_path)
+            if qp.suffix.lower() == ".json":
+                qmeta = json.loads(qp.read_text(encoding="utf-8"))
+                qwav = qp.parent / qmeta.get("raw_wav_relpath", "raw.wav")
+                if qwav.is_file():
+                    qp = qwav
+            if qp.suffix.lower() == ".wav" and qp.is_file():
+                import soundfile as _sf
+                qdata, qsr = _sf.read(str(qp), dtype="float64", always_2d=False)
+                if qdata.ndim > 1:
+                    qdata = qdata.mean(axis=1)
+                if int(qsr) != target_sample_rate_hz:
+                    _g = math.gcd(int(qsr), target_sample_rate_hz)
+                    qdata = scipy.signal.resample_poly(qdata, target_sample_rate_hz // _g, int(qsr) // _g)
+                quiet_arr_v2 = np.asarray(qdata, dtype=np.float64)
+        report["evaluation_v2"] = evaluate_p01_v2(
+            reference=stim_samples,
+            captured=captured_samples,
+            sample_rate_hz=target_sample_rate_hz,
+            quiet=quiet_arr_v2,
+            polarity_pilot_path=polarity_pilot_path,
+        )
+
     # Write JSON Report
     report_json_path = run_dir / "phantom_pcg_experiment_report.json"
     with report_json_path.open("w", encoding="utf-8") as f:
@@ -1222,6 +1253,170 @@ def execute_phantom_pcg_experiment(
     return report
 
 
+def evaluate_p01_v2(
+    reference: np.ndarray,
+    captured: np.ndarray,
+    sample_rate_hz: int,
+    *,
+    quiet: Optional[np.ndarray] = None,
+    config_path: Optional[Path] = None,
+    polarity_pilot_path: Optional[Path] = None,
+    applied_polarity_override: Optional[int] = None,
+) -> dict[str, Any]:
+    """Evaluate a P01 capture using the proposed v2 pipeline (pending advisor approval).
+
+    Preserves v1 thresholds unchanged and reports full-file peak/clipping separately from
+    the startup-trimmed steady-state analysis window.
+    """
+    cfg, cfg_sha256 = load_p01_eval_v2_config(config_path)
+    thresholds = cfg["v1_thresholds_preserved"]
+    bp_lo, bp_hi = float(cfg["bandpass_hz"][0]), float(cfg["bandpass_hz"][1])
+    bp_order = int(cfg["bandpass_order"])
+    trim_s = float(cfg["startup_trim_s"])
+    lag_range = (float(cfg["lag_search_ms"][0]), float(cfg["lag_search_ms"][1]))
+    coh_band = (float(cfg["coherence_band_hz"][0]), float(cfg["coherence_band_hz"][1]))
+
+    polarity_source = "default_config"
+    applied_polarity = int(cfg.get("default_polarity", 1))
+    if applied_polarity_override is not None:
+        if applied_polarity_override not in (1, -1):
+            raise ValueError(f"applied_polarity_override must be +1 or -1, got {applied_polarity_override}")
+        applied_polarity = int(applied_polarity_override)
+        polarity_source = "explicit_override"
+    elif polarity_pilot_path is not None:
+        pilot_data = json.loads(Path(polarity_pilot_path).read_text(encoding="utf-8"))
+        if pilot_data.get("status") != "CALIBRATED" or pilot_data.get("polarity") not in (1, -1):
+            raise ValueError(f"Invalid or uncalibrated polarity pilot file: {polarity_pilot_path}")
+        applied_polarity = int(pilot_data["polarity"])
+        polarity_source = f"pilot:{Path(polarity_pilot_path).name}"
+
+    cap_arr = np.asarray(captured, dtype=np.float64)
+    ref_arr = np.asarray(reference, dtype=np.float64)
+    full_clip = detect_clipping(cap_arr.astype(np.float32))
+    full_peak = float(np.max(np.abs(cap_arr))) if cap_arr.size else 0.0
+
+    align = compute_causal_ncc_alignment_v2(
+        ref_arr,
+        cap_arr,
+        sample_rate_hz,
+        bandpass_hz=(bp_lo, bp_hi),
+        bandpass_order=bp_order,
+        startup_trim_s=trim_s,
+        lag_search_ms=lag_range,
+        applied_polarity=applied_polarity,
+    )
+
+    is_invalid = bool(align["is_silent_or_invalid"])
+    ref_al = align["ref_aligned_bp"]
+    cap_al = align["cap_aligned_bp"]
+
+    if not is_invalid and ref_al.size >= 64:
+        cap_al_pol = cap_al * applied_polarity
+        coherence_val = compute_coherence_pcg_band(
+            ref_al, cap_al_pol, sample_rate_hz=sample_rate_hz, band_hz=coh_band
+        )
+        s1s2_ok, s1s2_status, s1s2_detail = verify_s1_s2_morphological_correspondence(
+            ref_signal=ref_al,
+            cap_signal=cap_al_pol,
+            sample_rate_hz=sample_rate_hz,
+            delay_ms=0.0,
+            min_match_fraction=float(thresholds["s1_s2_match_fraction_min"]),
+            max_mean_timing_jitter_ms=float(thresholds["mean_timing_jitter_ms_max"]),
+        )
+    else:
+        coherence_val = 0.0
+        s1s2_ok = False
+        s1s2_status = "INCONCLUSIVE_SILENT_OR_INVALID"
+        s1s2_detail = {"matched_fraction": 0.0, "mean_timing_jitter_ms": 999.0}
+
+    steady_level_ratio_db: Optional[float] = None
+    if quiet is not None and not is_invalid and cap_al.size >= 64:
+        q_arr = np.asarray(quiet, dtype=np.float64)
+        trim_n = max(0, int(round(trim_s * sample_rate_hz)))
+        q_trim = q_arr[trim_n:] if q_arr.size > trim_n + 64 else q_arr
+        sos = scipy.signal.butter(bp_order, [bp_lo, bp_hi], btype="bandpass", fs=sample_rate_hz, output="sos")
+        q_bp = scipy.signal.sosfiltfilt(sos, q_trim)
+        q_rms = float(rms(q_bp))
+        c_rms = float(rms(cap_al))
+        if q_rms > 1e-12 and c_rms > 1e-12:
+            steady_level_ratio_db = round(float(20.0 * math.log10(c_rms / q_rms)), 3)
+
+    signed_ncc = float(align["signed_ncc"])
+    matched_frac = float(s1s2_detail.get("matched_fraction", 0.0))
+    mean_jitter_ms = float(s1s2_detail.get("mean_timing_jitter_ms", 999.0))
+
+    gate_ncc = (not is_invalid) and (signed_ncc >= float(thresholds["ncc_min"]))
+    gate_coh = (not is_invalid) and (coherence_val >= float(thresholds["coherence_min"]))
+    gate_s1s2 = bool(s1s2_ok)
+    gate_level = (steady_level_ratio_db is not None) and (steady_level_ratio_db >= float(thresholds["level_ratio_db_min"]))
+    gate_all_signal = gate_ncc and gate_coh and gate_s1s2 and (gate_level if quiet is not None else False)
+
+    return {
+        "schema_version": cfg["schema_version"],
+        "evaluation_status": cfg["status"],
+        "config_path": str(config_path or DEFAULT_P01_EVAL_V2_CONFIG_PATH),
+        "config_sha256": cfg_sha256,
+        "startup_trim_s": trim_s,
+        "bandpass_hz": [bp_lo, bp_hi],
+        "lag_search_ms": list(lag_range),
+        "polarity_source": polarity_source,
+        "applied_polarity": applied_polarity,
+        "lag_samples": int(align["lag_samples"]),
+        "lag_ms": float(align["lag_ms"]),
+        "overlap_samples": int(align["overlap_samples"]),
+        "raw_signed_ncc": float(align["raw_signed_ncc"]),
+        "signed_ncc": signed_ncc,
+        "abs_ncc": float(align["abs_ncc"]),
+        "envelope_ncc": float(align["envelope_ncc"]),
+        "coherence_20_250": round(float(coherence_val), 4),
+        "s1_s2_matched_fraction": round(matched_frac, 4),
+        "mean_timing_jitter_ms": round(mean_jitter_ms, 2),
+        "s1_s2_status": s1s2_status,
+        "steady_level_ratio_db": steady_level_ratio_db,
+        "full_file_peak_fs": round(full_peak, 6),
+        "full_file_clipping": full_clip,
+        "v1_thresholds_preserved": thresholds,
+        "gates_v2": {
+            "signed_ncc_pass": gate_ncc,
+            "coherence_pass": gate_coh,
+            "s1_s2_morphology_pass": gate_s1s2,
+            "level_ratio_pass": gate_level if quiet is not None else None,
+            "overall_signal_pass": gate_all_signal,
+        },
+        "is_silent_or_invalid": is_invalid,
+    }
+
+
+def calibrate_polarity_pilot(
+    reference_wav_path: Path,
+    captured_wav_path: Path,
+    output_json_path: Path,
+    *,
+    config_path: Optional[Path] = None,
+) -> dict[str, Any]:
+    """Load WAV files via soundfile and save a calibrated pilot polarity JSON."""
+    import soundfile as sf
+
+    ref_data, ref_sr = sf.read(str(reference_wav_path), dtype="float64", always_2d=False)
+    cap_data, cap_sr = sf.read(str(captured_wav_path), dtype="float64", always_2d=False)
+    if ref_data.ndim > 1:
+        ref_data = ref_data.mean(axis=1)
+    if cap_data.ndim > 1:
+        cap_data = cap_data.mean(axis=1)
+    if ref_sr != cap_sr:
+        gcd = math.gcd(int(ref_sr), int(cap_sr))
+        ref_data = scipy.signal.resample_poly(ref_data, int(cap_sr) // gcd, int(ref_sr) // gcd)
+        ref_sr = cap_sr
+    res = calibrate_polarity_pilot_from_arrays(ref_data, cap_data, int(cap_sr), config_path=config_path)
+    res["reference_wav"] = str(reference_wav_path)
+    res["captured_wav"] = str(captured_wav_path)
+    res["timestamp_utc"] = datetime.now(timezone.utc).isoformat()
+    output_json_path = Path(output_json_path)
+    output_json_path.parent.mkdir(parents=True, exist_ok=True)
+    output_json_path.write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    return res
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="AuscultaForge Automated Acoustic Phantom PCG Experiment Runner."
@@ -1295,9 +1490,33 @@ def main() -> int:
         default="",
         help="Optional trial notes.",
     )
+    parser.add_argument(
+        "--polarity-pilot",
+        type=Path,
+        default=None,
+        help="Path to calibrated polarity pilot JSON used by proposed P01 evaluation v2.",
+    )
+    parser.add_argument(
+        "--calibrate-polarity-pilot",
+        type=Path,
+        default=None,
+        help="Output JSON path to calibrate a fixed polarity pilot from --reference and --captured-wav, then exit.",
+    )
     args = parser.parse_args()
 
     try:
+        if args.calibrate_polarity_pilot is not None:
+            if args.captured_wav is None:
+                print("[ERROR] --calibrate-polarity-pilot requires --captured-wav.", file=sys.stderr)
+                return 2
+            pilot_res = calibrate_polarity_pilot(
+                reference_wav_path=args.reference,
+                captured_wav_path=args.captured_wav,
+                output_json_path=args.calibrate_polarity_pilot,
+            )
+            print(json.dumps(pilot_res, indent=2, ensure_ascii=False))
+            return 0 if pilot_res["status"] == "CALIBRATED" else 1
+
         if args.discover_ports:
             ports = discover_usb_cdc_ports()
             print(json.dumps({"ports": ports}, indent=2, ensure_ascii=False))
@@ -1332,6 +1551,7 @@ def main() -> int:
             audio_routing_verified=args.verify_audio_routing,
             operator=args.operator,
             notes=args.notes,
+            polarity_pilot_path=args.polarity_pilot,
         )
         if args.simulate:
             return 0 if report.get("gate_status") == "SIMULATION_VERIFIED_PHYSICAL_PENDING" else 1
