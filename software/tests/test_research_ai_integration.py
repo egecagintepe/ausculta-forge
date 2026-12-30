@@ -259,6 +259,10 @@ class TestInputValidationAndCoreIsolation:
 class TestRealBundleOfflineParityAndJobs:
     @pytest.fixture(autouse=True)
     def _ensure_bundle_available(self) -> None:
+        import importlib.util
+
+        if importlib.util.find_spec("torch") is None:
+            pytest.skip("PyTorch not installed in this environment (use .venv_ml).")
         bdir = default_bundle_dir()
         if not bdir.exists():
             if not ARTIFACTS_ZIP.is_file():

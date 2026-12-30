@@ -418,9 +418,12 @@ class ResearchAIBundleRuntime:
             if self._small is not None and self._small.bundle_dir == bdir:
                 return self._small
             report = self.verify_bundle()
-            qc = torch.jit.load(str(bdir / "heartqc_cpu.pt"), map_location="cpu").eval()
-            cl = torch.jit.load(str(bdir / "heartclean_cpu.pt"), map_location="cpu").eval()
-            sg = torch.jit.load(str(bdir / "heartseg_tcn_cpu.pt"), map_location="cpu").eval()
+            with (bdir / "heartqc_cpu.pt").open("rb") as f:
+                qc = torch.jit.load(f, map_location="cpu").eval()
+            with (bdir / "heartclean_cpu.pt").open("rb") as f:
+                cl = torch.jit.load(f, map_location="cpu").eval()
+            with (bdir / "heartseg_tcn_cpu.pt").open("rb") as f:
+                sg = torch.jit.load(f, map_location="cpu").eval()
             self._small = LoadedSmallModels(
                 heartqc=qc,
                 heartclean=cl,
@@ -435,7 +438,7 @@ class ResearchAIBundleRuntime:
         os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
         import torch
-        from safetensors.torch import load_file
+        from safetensors.torch import load as load_safetensors_bytes
         from torch import nn
         from transformers import AutoFeatureExtractor, AutoModel
 
@@ -469,7 +472,7 @@ class ResearchAIBundleRuntime:
                 nn.Dropout(0.1),
                 nn.Linear(128, 1),
             )
-            head_state = load_file(str(bdir / "ast_head.safetensors"), device="cpu")
+            head_state = load_safetensors_bytes((bdir / "ast_head.safetensors").read_bytes())
             head.load_state_dict(head_state, strict=True)
             head = head.cpu().eval()
             head.requires_grad_(False)
