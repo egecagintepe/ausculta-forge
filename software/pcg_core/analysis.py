@@ -141,14 +141,28 @@ def compute_spectrogram_data(
         mask = (f >= low) & (f < high)
         return float(np.sum(psd_mean[mask]) / total_energy) if np.any(mask) else 0.0
 
+    # High-resolution Welch fallback for narrowband mains hum when spectrogram bins are too coarse
+    def _mains_band_energy(low: float, high: float) -> float:
+        mask = (f >= low) & (f <= high)
+        if np.any(mask) and total_energy > 0.0 and (len(f) > 1 and (f[1] - f[0]) <= 2.0):
+            return float(np.sum(psd_mean[mask]) / total_energy)
+        if len(samples) >= max(256, int(round(fs / 2.0))):
+            from scipy.signal import welch as _welch
+            wf, wpsd = _welch(samples, fs=fs, nperseg=min(len(samples), int(round(fs))))
+            wtot = float(np.sum(wpsd))
+            wmask = (wf >= low) & (wf <= high)
+            if wtot > 0.0 and np.any(wmask):
+                return float(np.sum(wpsd[wmask]) / wtot)
+        return 0.0
+
     energy_ratios = {
         "sub_audible_0_20hz": round(band_energy(0.0, 20.0), 4),
         "fundamental_pcg_20_150hz": round(band_energy(20.0, 150.0), 4),
         "characterization_pcg_20_500hz": round(band_energy(20.0, 500.0), 4),
         "extended_pcg_150_600hz": round(band_energy(150.0, 600.0), 4),
         "high_freq_above_600hz": round(band_energy(600.0, fs / 2.0), 4),
-        "mains_hum_50hz": round(band_energy(48.0, 52.0), 4),
-        "mains_hum_60hz": round(band_energy(58.0, 62.0), 4),
+        "mains_hum_50hz": round(_mains_band_energy(48.0, 52.0), 4),
+        "mains_hum_60hz": round(_mains_band_energy(58.0, 62.0), 4),
     }
 
     f_res = float(f[1] - f[0]) if len(f) > 1 else 0.0

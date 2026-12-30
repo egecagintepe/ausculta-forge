@@ -122,17 +122,23 @@ def assess_signal_quality(
         char_mask = (freqs >= 20.0) & (freqs <= 500.0)
         hf_mask = freqs > 600.0
 
+        mains50_computable = bool(np.any(mains50_mask))
+        mains60_computable = bool(np.any(mains60_mask))
         vlf_ratio = float(np.sum(fft_mags[vlf_mask]) / total_ac_pwr)
-        mains50_ratio = float(np.sum(fft_mags[mains50_mask]) / total_ac_pwr)
-        mains60_ratio = float(np.sum(fft_mags[mains60_mask]) / total_ac_pwr)
+        mains50_ratio = float(np.sum(fft_mags[mains50_mask]) / total_ac_pwr) if mains50_computable else 0.0
+        mains60_ratio = float(np.sum(fft_mags[mains60_mask]) / total_ac_pwr) if mains60_computable else 0.0
         char_ratio = float(np.sum(fft_mags[char_mask]) / total_ac_pwr)
         hf_ratio = float(np.sum(fft_mags[hf_mask]) / total_ac_pwr)
+        df_hz = float(freqs[1] - freqs[0]) if len(freqs) > 1 else None
     else:
+        mains50_computable = False
+        mains60_computable = False
         vlf_ratio = 0.0
         mains50_ratio = 0.0
         mains60_ratio = 0.0
         char_ratio = 0.0
         hf_ratio = 0.0
+        df_hz = None
 
     vlf_dim = {
         "mean_dc": round(mean_dc, 6),
@@ -145,6 +151,9 @@ def assess_signal_quality(
         "characterization_band_fraction_20_500hz": round(char_ratio, 4),
         "mains_hum_50hz_ratio": round(mains50_ratio, 4),
         "mains_hum_60hz_ratio": round(mains60_ratio, 4),
+        "mains_hum_50hz_status": "COMPUTED" if mains50_computable else "NOT_COMPUTABLE",
+        "mains_hum_60hz_status": "COMPUTED" if mains60_computable else "NOT_COMPUTABLE",
+        "spectral_resolution_hz": round(df_hz, 4) if df_hz is not None else None,
         "mains_hum_prominent": bool(mains50_ratio > 0.15 or mains60_ratio > 0.15),
         "high_frequency_fraction_above_600hz": round(hf_ratio, 4),
     }
