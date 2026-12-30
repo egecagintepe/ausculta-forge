@@ -23,4 +23,4 @@ Formally substituted PUI Audio with the **INMP441 I2S MEMS breakout board** purc
 
 ## Consequences & Trade-Offs
 * **Positive:** Components delivered immediately; pre-soldered 0.1" header allows rapid breadboard wiring.
-* **Negative:** Acoustic SNR is 61 dBA (slightly lower than the 68 dBA offered by high-end PUI industrial sensors, but entirely adequate for bench testing).
+* **Negative:** Acoustic SNR is 61 dBA (vs. 64 dBA for the originally specified PUI Audio DMM-4026-B-I2S-R per datasheet, 1 kHz / 94 dB SPL A-weighted), and INMP441's lower `-3 dB` acoustic cutoff is `~60 Hz` (`60 Hz–15 kHz` passband), so sub-60 Hz S1 energy experiences roll-off and must be interpreted accordingly.
