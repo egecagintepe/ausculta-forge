@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guided 10s physical contact-loss recording (3 trials) and timestamp-based evaluation."""
+"""Guided 10s physical contact-loss recording (3 trials) with non-blocking keypress marks."""
 
 from __future__ import annotations
 
@@ -47,24 +47,47 @@ def _run_countdown(t0: float, duration_s: float = 10.0) -> None:
         print(line, flush=True)
 
 
+def _default_nonblocking_key_poll() -> Optional[str]:
+    """Non-blocking single-key poll on Windows (msvcrt); never blocks stdin in tests/non-TTY."""
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            if msvcrt.kbhit():
+                ch = msvcrt.getwch()
+                if ch in ("\r", "\n", " "):
+                    return ch
+        return None
+    except Exception:
+        return None
+
+
 def _capture_operator_marks(
     t0: float,
     stop_event: threading.Event,
-    input_fn: Callable[[str], str],
     marks: dict[str, Optional[float]],
+    *,
+    key_poll_fn: Optional[Callable[[], Optional[str]]] = None,
+    poll_interval_s: float = 0.02,
 ) -> None:
-    """Capture operator 'lift' and 'restore' keypresses on the SAME monotonic clock as START_ACK."""
-    try:
-        input_fn("")
-        if not stop_event.is_set():
-            marks["lift_s"] = round(time.monotonic() - t0, 4)
-            print(f"  [MARK] lift = {marks['lift_s']:.3f}s", flush=True)
-        input_fn("")
-        if not stop_event.is_set():
-            marks["restore_s"] = round(time.monotonic() - t0, 4)
-            print(f"  [MARK] restore = {marks['restore_s']:.3f}s", flush=True)
-    except EOFError:
-        return
+    """Poll non-blockingly for 'lift' and 'restore' marks; exit cleanly on stop_event.
+
+    Unlike a blocking ``input()`` thread, unanswered trials NEVER swallow a subsequent
+    prompt's ENTER keypress.
+    """
+    poll = key_poll_fn or _default_nonblocking_key_poll
+    while not stop_event.is_set() and marks["restore_s"] is None:
+        key = poll()
+        if key is not None:
+            rel_s = round(time.monotonic() - t0, 4)
+            if marks["lift_s"] is None:
+                marks["lift_s"] = rel_s
+                print(f"  [MARK] lift = {rel_s:.3f}s", flush=True)
+            elif marks["restore_s"] is None:
+                marks["restore_s"] = rel_s
+                print(f"  [MARK] restore = {rel_s:.3f}s", flush=True)
+                break
+        stop_event.wait(timeout=poll_interval_s)
 
 
 def evaluate_contact_loss_wav(
@@ -142,31 +165,47 @@ def run_contact_loss_trials(
     out_dir: Path,
     trials: int = 3,
     input_fn: Callable[[str], str] = input,
+    non_interactive: bool = False,
+    reference_wav_path: Optional[Path] = None,
+    playback_factory: Callable[[Path], Any] = PlaybackController,
+    record_fn: Callable[..., dict[str, Any]] = record_g2_session,
+    key_poll_fn: Optional[Callable[[], Optional[str]]] = None,
 ) -> dict[str, Any]:
-    """Run ``trials`` guided 10s contact-loss recordings with START_ACK-anchored timestamps."""
-    ref_wav = REPO_ROOT / "data/raw/week6_real_pcg_20261026/circor/40058_AV.wav"
+    """Run ``trials`` guided 10s contact-loss recordings with readiness prompt & non-blocking marks."""
+    ref_wav = Path(reference_wav_path) if reference_wav_path is not None else (REPO_ROOT / "data/raw/week6_real_pcg_20261026/circor/40058_AV.wav")
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     trial_reports: list[dict[str, Any]] = []
 
     for idx in range(1, trials + 1):
         print(f"\n=== Temas Kaybi Deneyi {idx}/{trials} (0-3s temas, 3-5s kaldir, 5-10s geri koy) ===", flush=True)
+        if not non_interactive:
+            input_fn(f"  Deney {idx}/{trials} icin hazir misiniz? Baslatmak icin ENTER...")
         trial_dir = out_dir / f"trial_{idx:02d}"
         trial_dir.mkdir(parents=True, exist_ok=True)
-        pb = PlaybackController(ref_wav)
+        pb = playback_factory(ref_wav)
         marks: dict[str, Optional[float]] = {"lift_s": None, "restore_s": None}
         stop_marks = threading.Event()
         start_clock: dict[str, Optional[float]] = {"t0": None}
+        mark_thread_ref: list[threading.Thread] = []
 
         def _on_start() -> None:
             t0 = time.monotonic()
             start_clock["t0"] = t0
             pb.start()
-            threading.Thread(target=_run_countdown, args=(t0, 10.0), daemon=True).start()
-            threading.Thread(target=_capture_operator_marks, args=(t0, stop_marks, input_fn, marks), daemon=True).start()
+            if not non_interactive:
+                threading.Thread(target=_run_countdown, args=(t0, 10.0), daemon=True).start()
+            mt = threading.Thread(
+                target=_capture_operator_marks,
+                args=(t0, stop_marks, marks),
+                kwargs={"key_poll_fn": key_poll_fn},
+                daemon=True,
+            )
+            mt.start()
+            mark_thread_ref.append(mt)
 
         try:
-            res = record_g2_session(
+            res = record_fn(
                 root=REPO_ROOT,
                 port=port,
                 role=f"w11_physical_contact_loss_{idx:02d}",
@@ -177,6 +216,8 @@ def run_contact_loss_trials(
             )
         finally:
             stop_marks.set()
+            for mt in mark_thread_ref:
+                mt.join(timeout=1.0)
             pb.stop()
 
         wpath = Path(res["raw_wav_path"])
@@ -199,10 +240,10 @@ def run_contact_loss_trials(
         trial_reports.append(rep)
 
     summary = {
-        "schema_version": "2.0.0",
+        "schema_version": "2.1.0",
         "trials_requested": trials,
         "trials_completed": len(trial_reports),
-        "protocol": "0-3s contact / 3-5s lift / 5-10s restore (operator-marked START_ACK monotonic clock)",
+        "protocol": "0-3s contact / 3-5s lift / 5-10s restore (START_ACK monotonic clock, non-blocking key capture)",
         "trials": trial_reports,
     }
     (out_dir / "contact_loss_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
@@ -214,10 +255,17 @@ def main() -> int:
     parser.add_argument("--port", required=True)
     parser.add_argument("--operator", default="Kaan_Ozan_Ege")
     parser.add_argument("--trials", type=int, default=3)
+    parser.add_argument("--non-interactive", action="store_true")
     parser.add_argument("--out-dir", type=Path, default=REPO_ROOT / "experiments/w11_lab/dec02_contact_loss")
     args = parser.parse_args()
 
-    summary = run_contact_loss_trials(port=args.port, operator=args.operator, out_dir=args.out_dir, trials=args.trials)
+    summary = run_contact_loss_trials(
+        port=args.port,
+        operator=args.operator,
+        out_dir=args.out_dir,
+        trials=args.trials,
+        non_interactive=args.non_interactive,
+    )
     print(json.dumps(summary, indent=2))
     return 0
 
