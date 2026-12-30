@@ -45,6 +45,7 @@ MASTER_COLUMNS = [
     "metric",
     "target",
     "measured",
+    "target_met",
     "N",
     "range",
     "status",
@@ -124,12 +125,25 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
     rows: list[dict[str, Any]] = []
     figures: list[str] = []
 
-    def _add_row(exp: str, metric: str, target: str, measured: Any, n_valid: int, rng: str, status: str, src: str) -> None:
+    def _add_row(
+        exp: str,
+        metric: str,
+        target: str,
+        measured: Any,
+        n_valid: int,
+        rng: str,
+        status: str,
+        src: str,
+        target_met: str = "INFO",
+    ) -> None:
+        if measured == "NOT_MEASURED" and target_met == "INFO":
+            target_met = "NOT_MEASURED"
         rows.append({
             "experiment": exp,
             "metric": metric,
             "target": target,
             "measured": measured,
+            "target_met": target_met,
             "N": n_valid,
             "range": rng,
             "status": f"{status} (SIMULATED)" if (is_sim and status not in ("NOT_MEASURED",)) else status,
@@ -137,32 +151,58 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
             "git_commit_sha": git_sha,
         })
 
+    def _eval_target(vals: list[float], op: str, threshold: float) -> str:
+        if not vals:
+            return "NOT_MEASURED"
+        med = float(np.median(vals))
+        if op == ">=":
+            return "PASS" if med >= threshold else "FAIL"
+        if op == "<=":
+            return "PASS" if med <= threshold else "FAIL"
+        if op == "<":
+            return "PASS" if med < threshold else "FAIL"
+        return "INFO"
+
     # 1. P01 Pos A & Pos B (v1 and v2)
     p01_wave_pair: Optional[tuple[Path, Path, str]] = None
+    quality_parent_wavs: list[tuple[str, Path]] = []
     for pos_label, step_id in (("PosA", "step_02_pos_a_p01"), ("PosB", "step_05_pos_b_p01")):
         found = _latest_attempt_json(steps, step_id, "step_summary.json")
         if found is None:
-            _add_row(f"P01_{pos_label}", "v2_signed_ncc", ">= 0.35", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json")
+            _add_row(f"P01_{pos_label}", "v2_signed_ncc", ">= 0.35", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json", "NOT_MEASURED")
+            _add_row(f"P01_{pos_label}", "v2_steady_level_ratio_db", ">= 12.0 dB", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json", "NOT_MEASURED")
+            _add_row(f"P01_{pos_label}", "v2_mean_timing_jitter_ms", "<= 45.0 ms", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json", "NOT_MEASURED")
             continue
         p_path, p_data = found
         trials = p_data.get("p01") or []
-        v1_ncc = [float(t["alignment_and_similarity"]["normalized_cross_correlation"]) for t in trials if t.get("alignment_and_similarity")]
-        v2_ncc = [float(t["evaluation_v2"]["signed_ncc"]) for t in trials if t.get("evaluation_v2")]
-        v2_coh = [float(t["evaluation_v2"]["coherence_20_250"]) for t in trials if t.get("evaluation_v2")]
-        v2_s1s2 = [float(t["evaluation_v2"]["s1_s2_matched_fraction"]) for t in trials if t.get("evaluation_v2")]
-        v2_lag = [float(t["evaluation_v2"]["lag_ms"]) for t in trials if t.get("evaluation_v2")]
+        v1_ncc = [float(t["alignment_and_similarity"]["normalized_cross_correlation"]) for t in trials if t.get("alignment_and_similarity") and t["alignment_and_similarity"].get("normalized_cross_correlation") is not None]
+        v2_ncc = [float(t["evaluation_v2"]["signed_ncc"]) for t in trials if t.get("evaluation_v2") and t["evaluation_v2"].get("signed_ncc") is not None]
+        v2_coh = [float(t["evaluation_v2"]["coherence_20_250"]) for t in trials if t.get("evaluation_v2") and t["evaluation_v2"].get("coherence_20_250") is not None]
+        v2_s1s2 = [float(t["evaluation_v2"]["s1_s2_matched_fraction"]) for t in trials if t.get("evaluation_v2") and t["evaluation_v2"].get("s1_s2_matched_fraction") is not None]
+        v2_jitter = [float(t["evaluation_v2"]["mean_timing_jitter_ms"]) for t in trials if t.get("evaluation_v2") and t["evaluation_v2"].get("mean_timing_jitter_ms") is not None]
+        v2_level = [float(t["evaluation_v2"]["steady_level_ratio_db"]) for t in trials if t.get("evaluation_v2") and t["evaluation_v2"].get("steady_level_ratio_db") is not None]
+        v2_lag = [float(t["evaluation_v2"]["lag_ms"]) for t in trials if t.get("evaluation_v2") and t["evaluation_v2"].get("lag_ms") is not None]
 
         m_v1, r_v1 = _fmt_med_range(v1_ncc, 5)
         m_v2, r_v2 = _fmt_med_range(v2_ncc, 5)
         m_coh, r_coh = _fmt_med_range(v2_coh, 4)
         m_s1, r_s1 = _fmt_med_range(v2_s1s2, 4)
+        m_jit, r_jit = _fmt_med_range(v2_jitter, 2)
+        m_lvl, r_lvl = _fmt_med_range(v2_level, 2)
         m_lag, r_lag = _fmt_med_range(v2_lag, 2)
         src_rel = str(p_path.name)
-        _add_row(f"P01_{pos_label}", "v1_ncc", ">= 0.35", m_v1, len(v1_ncc), r_v1, "MEASURED" if v1_ncc else "NOT_MEASURED", src_rel)
-        _add_row(f"P01_{pos_label}", "v2_signed_ncc", ">= 0.35", m_v2, len(v2_ncc), r_v2, "MEASURED" if v2_ncc else "NOT_MEASURED", src_rel)
-        _add_row(f"P01_{pos_label}", "v2_coherence_20_250", ">= 0.40", m_coh, len(v2_coh), r_coh, "MEASURED" if v2_coh else "NOT_MEASURED", src_rel)
-        _add_row(f"P01_{pos_label}", "v2_s1_s2_matched_fraction", ">= 0.70", m_s1, len(v2_s1s2), r_s1, "MEASURED" if v2_s1s2 else "NOT_MEASURED", src_rel)
-        _add_row(f"P01_{pos_label}", "v2_lag_ms", "Report causal lag", m_lag, len(v2_lag), r_lag, "MEASURED" if v2_lag else "NOT_MEASURED", src_rel)
+        _add_row(f"P01_{pos_label}", "v1_ncc", ">= 0.35", m_v1, len(v1_ncc), r_v1, "MEASURED" if v1_ncc else "NOT_MEASURED", src_rel, _eval_target(v1_ncc, ">=", 0.35))
+        _add_row(f"P01_{pos_label}", "v2_signed_ncc", ">= 0.35", m_v2, len(v2_ncc), r_v2, "MEASURED" if v2_ncc else "NOT_MEASURED", src_rel, _eval_target(v2_ncc, ">=", 0.35))
+        _add_row(f"P01_{pos_label}", "v2_coherence_20_250", ">= 0.40", m_coh, len(v2_coh), r_coh, "MEASURED" if v2_coh else "NOT_MEASURED", src_rel, _eval_target(v2_coh, ">=", 0.40))
+        _add_row(f"P01_{pos_label}", "v2_s1_s2_matched_fraction", ">= 0.70", m_s1, len(v2_s1s2), r_s1, "MEASURED" if v2_s1s2 else "NOT_MEASURED", src_rel, _eval_target(v2_s1s2, ">=", 0.70))
+        _add_row(f"P01_{pos_label}", "v2_mean_timing_jitter_ms", "<= 45.0 ms", m_jit, len(v2_jitter), r_jit, "MEASURED" if v2_jitter else "NOT_MEASURED", src_rel, _eval_target(v2_jitter, "<=", 45.0))
+        _add_row(f"P01_{pos_label}", "v2_steady_level_ratio_db", ">= 12.0 dB", m_lvl, len(v2_level), r_lvl, "MEASURED" if v2_level else "NOT_MEASURED", src_rel, _eval_target(v2_level, ">=", 12.0))
+        _add_row(f"P01_{pos_label}", "v2_lag_ms", "Report causal lag", m_lag, len(v2_lag), r_lag, "MEASURED" if v2_lag else "NOT_MEASURED", src_rel, "INFO" if v2_lag else "NOT_MEASURED")
+
+        for t in trials:
+            cw = (t.get("capture") or {}).get("raw_wav_path")
+            if cw and Path(cw).is_file():
+                quality_parent_wavs.append((f"{pos_label}_{t.get('trial_id', len(quality_parent_wavs))}", Path(cw)))
 
         if pos_label == "PosA" and trials:
             t0 = trials[0]
@@ -200,7 +240,7 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
         sweeps = sw_data.get("sweeps") or []
         cohs = [float(s["mean_coherence_20_500"]) for s in sweeps if s.get("mean_coherence_20_500") is not None]
         m_coh, r_coh = _fmt_med_range(cohs, 4)
-        _add_row("Sweep_20_500Hz", "mean_coherence_20_500", ">= 0.50", m_coh, len(cohs), r_coh, "MEASURED" if cohs else "NOT_MEASURED", sw_path.name)
+        _add_row("Sweep_20_500Hz", "mean_coherence_20_500", ">= 0.50", m_coh, len(cohs), r_coh, "MEASURED" if cohs else "NOT_MEASURED", sw_path.name, _eval_target(cohs, ">=", 0.50))
         f_pts_list = []
         for s in sweeps:
             h1 = s.get("h1_transfer") or {}
@@ -270,7 +310,7 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
         valid_ev = [e for e in evals if e.get("status") == "EVALUATED" and e.get("loss_to_contact_rms_ratio") is not None]
         ratios = [float(e["loss_to_contact_rms_ratio"]) for e in valid_ev]
         m_rat, r_rat = _fmt_med_range(ratios, 4)
-        _add_row("Contact_Loss_3x", "loss_to_contact_rms_ratio", "< 0.70 (marked window)", m_rat, len(valid_ev), r_rat, "EVALUATED" if valid_ev else "INCONCLUSIVE", cl_path.name)
+        _add_row("Contact_Loss_3x", "loss_to_contact_rms_ratio", "< 0.70 (marked window)", m_rat, len(valid_ev), r_rat, "EVALUATED" if valid_ev else "INCONCLUSIVE", cl_path.name, _eval_target(ratios, "<", 0.70))
         if valid_ev:
             xs = np.arange(len(valid_ev))
             w = 0.25
@@ -330,25 +370,35 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
     ax.grid(alpha=0.25)
     figures.extend(_save_figure(fig, results_dir / "fig_mains_50hz_spectrum", watermark))
 
-    # 6. Quality detection (optional JSON inside campaign dir)
+    # 6. Quality detection (auto-generate quality_detection.json from campaign WAVs if absent)
     q_path = campaign_dir / "quality_detection.json"
+    if not q_path.is_file() and quality_parent_wavs:
+        from evaluate_quality_detection import evaluate_digital_and_physical
+
+        parents_payload = []
+        for pid, wpath in quality_parent_wavs:
+            sig, sr = _read_mono(wpath)
+            parents_payload.append({"parent_id": pid, "sample_rate_hz": sr, "signal": sig})
+        qd_res = evaluate_digital_and_physical(parents_payload)
+        q_path.write_text(json.dumps(qd_res, indent=2, ensure_ascii=False), encoding="utf-8")
+
     if q_path.is_file():
         qd = json.loads(q_path.read_text(encoding="utf-8"))
         test_tbl = ((qd.get("digital_injected") or {}).get("test_split")) or {}
         for cls, info in test_tbl.items():
             n_tot = int(info.get("TP", 0)) + int(info.get("FN", 0)) + int(info.get("FP", 0)) + int(info.get("TN", 0))
-            _add_row("Quality_Detection_Digital", f"{cls}_recall", "Report recall", info.get("recall", "NOT_COMPUTABLE"), n_tot, f"FPR={info.get('fpr')}", "EVALUATED", q_path.name)
+            _add_row("Quality_Detection_Digital", f"{cls}_recall", "Report recall", info.get("recall", "NOT_COMPUTABLE"), n_tot, f"FPR={info.get('fpr')}", "EVALUATED", q_path.name, "INFO")
     else:
-        _add_row("Quality_Detection_Digital", "per_class_recall_fpr", "Parent-split eval", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "quality_detection.json")
+        _add_row("Quality_Detection_Digital", "per_class_recall_fpr", "Parent-split eval", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "quality_detection.json", "NOT_MEASURED")
 
     # 7. WS voltage
     ws_found = _latest_attempt_json(steps, "step_08_ws_voltage_manual", "ws_voltage_manual.json")
     if ws_found is not None:
         wp, wd = ws_found
         is_m = wd.get("status") == "MEASURED"
-        _add_row("WS_Voltage_Oscilloscope", "vmin_vmax_v", "0-3.3 V logic", f"{wd.get('ws_v_min')} / {wd.get('ws_v_max')}" if is_m else "NOT_MEASURED", 1 if is_m else 0, "N/A", wd.get("status", "NOT_MEASURED"), wp.name)
+        _add_row("WS_Voltage_Oscilloscope", "vmin_vmax_v", "0-3.3 V logic", f"{wd.get('ws_v_min')} / {wd.get('ws_v_max')}" if is_m else "NOT_MEASURED", 1 if is_m else 0, "N/A", wd.get("status", "NOT_MEASURED"), wp.name, "INFO" if is_m else "NOT_MEASURED")
     else:
-        _add_row("WS_Voltage_Oscilloscope", "vmin_vmax_v", "0-3.3 V logic", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json")
+        _add_row("WS_Voltage_Oscilloscope", "vmin_vmax_v", "0-3.3 V logic", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json", "NOT_MEASURED")
 
     # 8. E2E Latency
     lat_found = _latest_attempt_json(steps, "step_09_e2e_latency", "e2e_latency_report.json")
@@ -357,8 +407,8 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
         lp, ld = lat_found
         has_ext = ld.get("e2e_latency_status") == "MEASURED_WITH_EXTERNAL_MARKER"
         m_ext = ld.get("marker_latency_ms_median")
-        _add_row("E2E_Latency", "marker_latency_ms", "External marker required", m_ext if has_ext else "NOT_MEASURED", int(ld.get("repeats_detected", 0)) if has_ext else 0, f"range={ld.get('marker_latency_ms_range')}" if has_ext else "N/A", ld.get("e2e_latency_status", "NOT_MEASURED"), lp.name)
-        _add_row("E2E_Latency", "host_observed_lag_ms", "Software timing only", ld.get("host_observed_lag_ms_median", "NOT_MEASURED"), int(ld.get("repeats_detected", 0)), f"range={ld.get('host_observed_lag_ms_range')}" if ld.get("host_observed_lag_ms_range") is not None else "N/A", "HOST_LAG_ONLY", lp.name)
+        _add_row("E2E_Latency", "marker_latency_ms", "External marker required", m_ext if has_ext else "NOT_MEASURED", int(ld.get("repeats_detected", 0)) if has_ext else 0, f"range={ld.get('marker_latency_ms_range')}" if has_ext else "N/A", ld.get("e2e_latency_status", "NOT_MEASURED"), lp.name, "PASS" if has_ext else "NOT_MEASURED")
+        _add_row("E2E_Latency", "host_observed_lag_ms", "Software timing only", ld.get("host_observed_lag_ms_median", "NOT_MEASURED"), int(ld.get("repeats_detected", 0)), f"range={ld.get('host_observed_lag_ms_range')}" if ld.get("host_observed_lag_ms_range") is not None else "N/A", "HOST_LAG_ONLY", lp.name, "INFO")
         hlags = [float(r["host_observed_lag_ms"]) for r in (ld.get("repeats") or []) if r.get("host_observed_lag_ms") is not None]
         if hlags:
             ax.hist(hlags, bins=min(10, max(3, len(hlags))), color="#7c3aed", alpha=0.8, edgecolor="white")
@@ -366,20 +416,37 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
         else:
             ax.text(0.5, 0.5, "NOT_MEASURED", ha="center", va="center", transform=ax.transAxes, fontsize=14)
     else:
-        _add_row("E2E_Latency", "marker_latency_ms", "External marker required", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json")
+        _add_row("E2E_Latency", "marker_latency_ms", "External marker required", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json", "NOT_MEASURED")
         ax.text(0.5, 0.5, "NOT_MEASURED", ha="center", va="center", transform=ax.transAxes, fontsize=14)
     ax.set_ylabel("Repeat Count")
     ax.set_title("Latency Repeat Distribution")
     ax.grid(axis="y", alpha=0.25)
     figures.extend(_save_figure(fig, results_dir / "fig_latency_distribution", watermark))
 
-    # 9. Endurance 30 min
+    # 9. Endurance 30 min — strictly validated by validate_endurance_manifest (never trust raw 'PASSED')
     end_found = _latest_attempt_json(steps, "step_10_endurance_30min", "endurance_manifest.json")
     if end_found is not None:
+        from validate_endurance_manifest import validate_endurance_manifest
+
         ep, ed = end_found
-        _add_row("Endurance_30min_SingleSession", "samples_received", "86,400,000 samples / 0 drops", ed.get("samples_received", "NOT_MEASURED"), 1 if ed.get("status") == "PASSED" else 0, f"gaps={ed.get('sequence_gaps')}, crc={ed.get('crc_errors')}", ed.get("status", "NOT_MEASURED"), ep.name)
+        val = validate_endurance_manifest(ed)
+        is_valid = bool(val["valid"])
+        err_summary = f"gaps={ed.get('sequence_gaps')}, crc={ed.get('crc_errors')}"
+        if not is_valid and val["errors"]:
+            err_summary = f"{err_summary}; {val['errors'][0]}"
+        _add_row(
+            "Endurance_30min_SingleSession",
+            "samples_received",
+            "86,400,000 samples / 0 drops",
+            ed.get("samples_received", "NOT_MEASURED"),
+            1 if is_valid else 0,
+            err_summary,
+            "PASS" if is_valid else "FAIL",
+            ep.name,
+            "PASS" if is_valid else "FAIL",
+        )
     else:
-        _add_row("Endurance_30min_SingleSession", "samples_received", "86,400,000 samples / 0 drops", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json")
+        _add_row("Endurance_30min_SingleSession", "samples_received", "86,400,000 samples / 0 drops", "NOT_MEASURED", 0, "N/A", "NOT_MEASURED", "campaign_state.json", "NOT_MEASURED")
 
     # Write per-experiment CSVs
     per_exp_csvs: list[str] = []
@@ -408,12 +475,12 @@ def build_thesis_results(campaign_dir: Path, *, out_dir: Optional[Path] = None) 
         f"- **Campaign Directory:** `{campaign_dir.name}`",
         f"- **Git Commit:** `{git_sha}`",
         "",
-        "| Experiment | Metric | Target | Measured | N | Range | Status | Source File | Git SHA |",
-        "|---|---|---|---|---:|---|---|---|---|",
+        "| Experiment | Metric | Target | Measured | Target Met | N | Range | Status | Source File | Git SHA |",
+        "|---|---|---|---|---|---:|---|---|---|---|",
     ])
     for r in rows:
         md_lines.append(
-            f"| {r['experiment']} | {r['metric']} | {r['target']} | {r['measured']} | "
+            f"| {r['experiment']} | {r['metric']} | {r['target']} | {r['measured']} | {r['target_met']} | "
             f"{r['N']} | {r['range']} | {r['status']} | {r['source_file']} | {r['git_commit_sha']} |"
         )
     master_md = results_dir / "master_results.md"
