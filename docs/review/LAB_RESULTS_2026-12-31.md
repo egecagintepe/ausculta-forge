@@ -147,3 +147,26 @@ Tüm yapılandırılmış ham veriler ve analiz betiği şu klasör altında ar�
 - **Genel Doğruluk (Accuracy):** `21/24 (%87.50)`
 - **Bozuk Dosya Yakalama Oranı (Recall):** `15/18 (%83.33)`
 - **Yanlış Pozitif Oranı (FPR):** `0/6 (%0.00)`
+
+---
+
+## 7. Görseller ve Ham WAV Envanteri (`Yeni klasör (8)`)
+
+Kaynak klasörde toplam **149 dosya** (`83.74 MB`) doğrulanmıştır: **86 `.wav`** (`9,644–1,440,044` byte), **38 `.json`**, **17 `.csv`** ve **8 `.jpeg`** görsel.
+
+Görseller içeriklerine uygun ve açık etiketli dosya adlarıyla `experiments/lab_results_20261231/photos/` altına kopyalanmıştır:
+
+| Orijinal Ad | Yeni Dosya Adı | Durum / İçerik Notu |
+|---|---|---|
+| `p1.jpeg` | `01_sweep_20_500hz_NOT_MEASURED.jpeg` | `NOT_MEASURED` (20–500 Hz sweep frekans yanıtı grafiği boş) |
+| `p2.jpeg` | `02_repeat_stability_10x_NOT_MEASURED.jpeg` | `NOT_MEASURED` (10 tekrar kararlılık grafiği boş) |
+| `p3.jpeg` | `03_oscilloscope_aux_to_pc_latency_SIMULATED_FIXTURE.jpeg` | **`[SIMULATED FIXTURE]`** etiketli AUX→PC gecikme osiloskop görüntüsü (Δt = 11.40 ms) |
+| `p4.jpeg` | `04_valid_measurement_coverage_SIMULATED.jpeg` | **`[SIMULATED]`** etiketli geçerli ölçüm kapsam çubuk grafiği |
+| `p5.jpeg` | `05_contact_loss_rms_NOT_MEASURED.jpeg` | `NOT_MEASURED` (temas kaybı RMS grafiği boş) |
+| `p6.jpeg` | `06_latency_repeat_distribution.jpeg` | Host-observed gecikme tekrar dağılımı histogramı (software timing only) |
+| `p7.jpeg` | `07_mains_50hz_spectrum_by_layout.jpeg` | 50 Hz şebeke gürültüsü spektrumu (`R0-T0`, `R1-T0`, `R1-T1`, Notch OFF) |
+| `p8.jpeg` | `08_p01_ref_vs_captured_waveform_syn_exp06_pos_a_p01_r01.jpeg` | P01 referans vs yakalanan dalga formu (`syn_exp06_pos_a_p01_r01`) |
+
+> [!NOTE]
+> Toplam 86 adet `.wav` dosyası git deposunu şişirmemek için doğrudan commit edilmemiş, yerel kaynak klasörde (`Yeni klasör (8)`) korunmuştur. Arşivlemek için GitHub Release veya paylaşılan Drive bağlantısı önerilir.
+
