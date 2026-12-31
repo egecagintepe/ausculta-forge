@@ -16,7 +16,8 @@ def predict_recordings(model_dir: Path, paths: list[str]) -> dict:
         s=make_spectrogram(p,sample_rate=meta['sample_rate'],nfft=meta['stft_n_fft'],
               hop=meta['stft_hop'],low_hz=meta['band_low_hz'],high_hz=meta['band_high_hz']).astype('float32')
         specs.append(s)
-    model=torch.jit.load(str(model_dir/'murmur_mil_cpu.pt'),map_location='cpu').eval()
+    with open(model_dir / 'murmur_mil_cpu.pt', 'rb') as model_fh:
+        model = torch.jit.load(model_fh, map_location='cpu').eval()
     # Match held-out inference protocol: 3 deterministic temporal windows per location.
     logits=[]
     with torch.no_grad():

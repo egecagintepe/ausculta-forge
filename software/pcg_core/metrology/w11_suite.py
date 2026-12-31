@@ -429,17 +429,26 @@ def generate_test07_artifact_variants(
         w = max(1, sr // 2)
         win_rms = [float(np.sqrt(np.mean(sig[k : k + w] ** 2))) for k in range(0, len(sig) - w + 1, w)]
         min_to_med = (min(win_rms) / max(float(np.median(win_rms)), 1e-9)) if win_rms else 1.0
-        freqs, psd = welch(sig, fs=sr, nperseg=min(4096, max(256, len(sig))))
+        nperseg = min(len(sig), max(256, int(round(sr))))
+        freqs, psd = welch(sig, fs=sr, nperseg=nperseg)
         hum_band = (freqs >= 48.0) & (freqs <= 52.0)
         tot_band = (freqs >= 20.0) & (freqs <= 500.0)
-        hum_ratio = float(np.sum(psd[hum_band]) / max(float(np.sum(psd[tot_band])), 1e-18))
+        tot_pwr = float(np.sum(psd[tot_band]))
+        if np.any(hum_band) and tot_pwr > 1e-18:
+            hum_ratio: float | None = float(np.sum(psd[hum_band]) / tot_pwr)
+            hum_status = "COMPUTED"
+        else:
+            hum_ratio = None
+            hum_status = "NOT_COMPUTABLE"
         return {
             "clipping_detected": near_clip_pct >= 0.05,
             "near_clip_pct": round(near_clip_pct, 4),
             "contact_loss_detected": min_to_med < 0.25,
             "min_to_median_rms": round(min_to_med, 4),
-            "hum_50hz_detected": hum_ratio >= 0.20,
-            "hum_50hz_ratio": round(hum_ratio, 4),
+            "hum_50hz_detected": bool(hum_ratio is not None and hum_ratio >= 0.20),
+            "hum_50hz_ratio": round(hum_ratio, 4) if hum_ratio is not None else 0.0,
+            "hum_50hz_status": hum_status,
+            "hum_50hz_df_hz": round(float(freqs[1] - freqs[0]), 4) if len(freqs) > 1 else None,
         }
 
     orig_eval = _evaluate_quality(x)

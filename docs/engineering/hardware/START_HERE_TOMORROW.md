@@ -1,3 +1,5 @@
+> **Redirect:** Superseded for Semester I closeout — see [../../lab/final-campaign/LAB_DAY_GUIDE_TR.md](../../lab/final-campaign/LAB_DAY_GUIDE_TR.md) and `START_LAB_FINAL.ps1`.
+
 # Yarın buradan başla — Ege ve Kaan
 
 **Durum: yazılım doğrulaması ayrı, fiziksel kabul bekliyor. Mikrofonu ilk başta bağlamayın.**

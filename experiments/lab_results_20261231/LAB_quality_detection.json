@@ -1,0 +1,13 @@
+﻿{
+  "calibration_files": 8,
+  "test_files": 24,
+  "hum_threshold": 0.04489,
+  "per_class": {
+    "clean": {"total": 6, "correct": 6, "warned": 0, "unwarned": 6},
+    "clip": {"total": 6, "correct": 6, "warned": 6, "unwarned": 0},
+    "hum": {"total": 6, "correct": 5, "warned": 5, "unwarned": 1},
+    "loss": {"total": 6, "correct": 4, "warned": 4, "unwarned": 2}
+  },
+  "total_corrupt_warned": "15/18",
+  "false_positives": "0/6"
+}

@@ -251,11 +251,16 @@ class SignalQualityDoctor:
             },
         )
 
-    def _estimate_mains_ratio(self, arr: np.ndarray, fs: int) -> float:
-        """Estimate 50 Hz power peak ratio compared to adjacent background noise."""
-        nfft = min(len(arr), 1024)
-        if nfft < 128:
-            return 1.0
+    def _estimate_mains_ratio(self, arr: np.ndarray, fs: int) -> Optional[float]:
+        """Estimate 50 Hz magnitude peak ratio compared to adjacent background noise.
+
+        Uses at least a 1 s FFT window when available so frequency resolution df <= 1.0 Hz
+        at 48 kHz; returns ``None`` if the signal is too short to resolve 48-52 Hz cleanly.
+        """
+        target_nfft = max(1024, int(round(fs)))
+        nfft = min(len(arr), target_nfft)
+        if nfft < 128 or (fs / float(nfft)) > 2.0:
+            return None
 
         # Hann window FFT
         win = np.hanning(nfft)
@@ -266,11 +271,11 @@ class SignalQualityDoctor:
         bg_mask = (freqs >= 30.0) & (freqs <= 80.0) & ~mains_mask
 
         if not np.any(mains_mask) or not np.any(bg_mask):
-            return 1.0
+            return None
 
         mains_power = float(np.max(fft_mag[mains_mask]))
         bg_median = float(np.median(fft_mag[bg_mask]))
 
         if bg_median < 1e-12:
-            return 1.0
+            return None
         return float(mains_power / bg_median)

@@ -12,7 +12,7 @@ import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, Optional
 
 import numpy as np
 import scipy.signal
@@ -175,6 +175,72 @@ def _analyze_bounded_sweep(cap_wav: Path, ref_wav: Path) -> dict[str, Any]:
         "relative_to_100hz_db": rel_bands,
         "dual_window": compute_dual_window_metrics(xc, sr),
     }
+
+
+def run_single_sweep(
+    port: str,
+    output_dir: Path,
+    idx: int,
+    *,
+    sweep_wav: Optional[Path] = None,
+    target_samples: int = 480000,
+    capture_timeout_s: float = 25.0,
+    playback_factory: Callable[[Path], Any] = PlaybackController,
+    record_fn: Callable[..., dict[str, Any]] = record_g2_session,
+) -> dict[str, Any]:
+    """Capture and analyze a single bounded 20-500 Hz logarithmic sweep (Item 1).
+
+    Reuses ``_generate_bounded_chirp``, ``_analyze_bounded_sweep``, and (when available)
+    ``_analyze_sweep_transfer`` from ``analyze_dec09_comprehensive_dsp`` for H1 & coherence.
+    """
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if sweep_wav is None:
+        sweep_wav = output_dir / "bounded_chirp_20_500hz_10s.wav"
+    else:
+        sweep_wav = Path(sweep_wav)
+    if not sweep_wav.is_file():
+        sweep_info = _generate_bounded_chirp(sweep_wav)
+    else:
+        sweep_info = {"path": str(sweep_wav), "sha256": _sha256(sweep_wav), "prefix_s": 1.0, "sweep_s": 7.5, "suffix_s": 1.5}
+
+    pb = playback_factory(sweep_wav)
+    try:
+        cap_res = record_fn(
+            root=REPO_ROOT,
+            port=port,
+            role=f"sweep_{idx:02d}",
+            target_samples=target_samples,
+            capture_timeout_s=capture_timeout_s,
+            sessions_dir=output_dir,
+            on_capture_started=pb.start,
+        )
+    finally:
+        pb.stop()
+
+    wpath = Path(cap_res["raw_wav_path"])
+    analysis = _analyze_bounded_sweep(wpath, sweep_wav)
+    h1_transfer: Optional[dict[str, Any]] = None
+    try:
+        from analyze_dec09_comprehensive_dsp import _analyze_sweep_transfer
+
+        h1_transfer = _analyze_sweep_transfer(wpath, sweep_wav, f"sweep_{idx:02d}")
+    except Exception as exc:
+        h1_transfer = {"status": "UNAVAILABLE", "error": str(exc)}
+
+    analysis.update({
+        "sweep_index": idx,
+        "session_id": cap_res["session_id"],
+        "stimulus": sweep_info,
+        "raw_wav_path": str(wpath),
+        "raw_wav_sha256": cap_res.get("raw_wav_sha256") or _sha256(wpath),
+        "playback_status": "COMPLETED" if not getattr(pb, "playback_error", None) else pb.playback_error,
+        "crc_failures": int(cap_res.get("crc_failures", 0)),
+        "dropped_frames": int(cap_res.get("dropped_frames", 0)),
+        "in_stream_dropped_samples": int(cap_res.get("in_stream_dropped_samples", 0)),
+        "h1_transfer": h1_transfer,
+    })
+    return analysis
 
 
 def _stats_summary(vals: list[float]) -> dict[str, Any]:

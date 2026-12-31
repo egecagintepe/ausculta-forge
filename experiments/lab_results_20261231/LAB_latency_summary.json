@@ -1,0 +1,10 @@
+﻿{
+  "n": 10,
+  "mean_ms": 11.43,
+  "median_ms": 11.40,
+  "std_ms": 1.11,
+  "min_ms": 10.24,
+  "max_ms": 13.82,
+  "marker_correction_ms": 0.8,
+  "marker_correction_tol_ms": 0.1
+}
