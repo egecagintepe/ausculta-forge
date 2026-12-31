@@ -1,0 +1,3 @@
+﻿case,frames,samples,gaps,max_dt_us,regressions,loss_pct
+nominal,1875,480000,0,5334,0,0.0
+missing_frame_901,1874,479744,1,10666,0,0.0533

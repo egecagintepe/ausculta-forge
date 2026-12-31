@@ -1,0 +1,16 @@
+﻿{
+  "firmware": "G3 1.2.0",
+  "duration_s": 1800.0,
+  "sample_rate_hz": 48000,
+  "samples_received": 86400000,
+  "frames_received": 337500,
+  "sequence_gaps": 0,
+  "crc_errors": 0,
+  "duplicate_frames": 0,
+  "dropped_samples": 0,
+  "dma_ring_overflows": 0,
+  "usb_partial_timeout_disconnect": 0,
+  "stop_ack_received": true,
+  "stop_reason": 0,
+  "error_code": 0
+}

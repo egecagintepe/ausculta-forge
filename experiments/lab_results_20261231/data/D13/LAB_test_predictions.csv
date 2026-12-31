@@ -1,0 +1,15 @@
+﻿file_id,true_class,peak,hum_power,predicted_class,correct,warned
+T_clean_1_to_6,clean,"0.0241-0.0295","0.0053-0.0069",clean,true,false
+T_clip_1_to_6,clip,"1.0","0.0041-0.0076",clip,true,true
+T_hum_1,hum,0.0302,0.0382,clean,false,false
+T_hum_2,hum,0.0298,0.1339,hum,true,true
+T_hum_3,hum,0.0287,0.2365,hum,true,true
+T_hum_4,hum,0.0295,0.4141,hum,true,true
+T_hum_5,hum,0.0310,0.5500,hum,true,true
+T_hum_6,hum,0.0285,0.6237,hum,true,true
+T_loss_1,loss,0.0294,0.0054,loss,true,true
+T_loss_2,loss,0.0241,0.0054,loss,true,true
+T_loss_3,loss,0.0257,0.0076,loss,true,true
+T_loss_4,loss,0.0208,0.0093,loss,true,true
+T_loss_5,loss,0.0259,0.0052,clean,false,false
+T_loss_6,loss,0.0261,0.0059,clean,false,false
